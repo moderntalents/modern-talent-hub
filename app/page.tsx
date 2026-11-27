@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LinkButton } from "@/components/ui/Button";
 import { getSessionProfile } from "@/lib/auth";
+import { AppDownloadLink } from "@/components/AppDownloadLink";
 
 export default async function SplashPage() {
   const session = await getSessionProfile();
@@ -29,6 +30,7 @@ export default async function SplashPage() {
         <LinkButton href="/login" variant="outline" className="w-full">
           I already have an account
         </LinkButton>
+        <AppDownloadLink className="text-sm font-semibold text-brand-cyan-deep" />
       </div>
       <p className="text-xs text-ink-faint">
         <Link href="/privacy" className="font-semibold text-brand-cyan-deep">

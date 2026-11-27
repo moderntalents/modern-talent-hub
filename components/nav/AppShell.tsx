@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { AppDownloadLink } from "@/components/AppDownloadLink";
 
 export interface NavItem {
   href: string;
@@ -73,6 +74,7 @@ export function AppShell({
         >
           Settings
         </Link>
+        <AppDownloadLink className="mt-1 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-soft hover:bg-surface-2" />
         <button
           onClick={signOut}
           className="mt-1 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-brand-red-deep hover:bg-surface-2"
