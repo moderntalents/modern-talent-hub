@@ -19,7 +19,7 @@ export default async function SplashPage() {
       <div>
         <h1 className="font-head text-2xl font-extrabold">Modern Talent Hub</h1>
         <p className="mt-1 text-sm text-ink-soft">
-          CBC subjects, lessons and Kenya&apos;s co-curricular marketplace — Sports, Martial Arts,
+          CBC subjects, lessons and Kenya&apos;s co-curricular learning hub — Sports, Martial Arts,
           Performing Arts &amp; Music, and Creative Tech &amp; Mind Games.
         </p>
       </div>

@@ -23,7 +23,7 @@ const dmMono = DM_Mono({
 export const metadata: Metadata = {
   title: "Modern Talent Hub",
   description:
-    "Modern Talent Hub (MTH) — a mobile-first Kenyan e-learning and talent marketplace app for Student, Teacher and Admin roles.",
+    "Modern Talent Hub (MTH) — a mobile-first Kenyan e-learning and talent development app for Student, Teacher and Admin roles.",
   manifest: "/manifest.json",
   icons: {
     icon: "/icons/favicon-32.png",

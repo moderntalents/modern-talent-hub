@@ -1,7 +1,7 @@
 {
   "name": "Modern Talent Hub",
   "short_name": "MTH",
-  "description": "Kenyan CBC e-learning and talent marketplace — lessons, activities and teacher payments.",
+  "description": "Kenyan CBC e-learning and talent development — lessons, activities and teacher payments.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
