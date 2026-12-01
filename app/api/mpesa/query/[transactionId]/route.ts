@@ -43,5 +43,23 @@ export async function POST(_request: Request, { params }: { params: Promise<{ tr
   const admin = createAdminClient();
   const result = await reconcilePendingPayment(admin, transactionId);
 
+  // "already_claimed" means the scheduled sweep (or another concurrent
+  // on-demand request) already holds the reconciliation claim for this
+  // payment right now — it is not a failure, and it is not this caller's
+  // turn to query Daraja. Treat it exactly like "still_pending": nothing is
+  // wrong, just check again shortly.
+  if (result.outcome === "already_claimed") {
+    return NextResponse.json({
+      ...result,
+      message: "Still checking this payment. Please check again in a moment.",
+    });
+  }
+  if (result.outcome === "still_pending") {
+    return NextResponse.json({
+      ...result,
+      message: "Still checking this payment. Please check again in a moment.",
+    });
+  }
+
   return NextResponse.json(result);
 }

@@ -97,8 +97,19 @@ describe("people who legitimately need the number keep access", () => {
   });
 });
 
+// Columns that must NEVER appear in PAYMENT_VISIBLE_COLUMNS or in the authenticated
+// SELECT grant: the payer's phone numbers (this file's own subject), and — since
+// 0027_stk_reconciliation_sweep.sql — the two internal reconciliation-claim bookkeeping
+// columns, which no page or student/coach-facing code has any legitimate reason to read.
+// Per 0015's own "fail-closed" note, a column added later is invisible to browsers by
+// default; this list is only for columns that must STAY invisible on purpose. Any other
+// new column is expected to show up in `all` and therefore in `expected` below, so an
+// accidental future exposure (something that should have been reviewed but wasn't added
+// here on purpose) still fails this test exactly as before.
+const NEVER_VISIBLE_COLUMNS = ["phone", "callback_phone", "reconciliation_claimed_at", "reconciliation_claim_token"];
+
 describe("the visible column list stays in step with the database", () => {
-  test("PAYMENT_VISIBLE_COLUMNS is exactly every column except phone and callback_phone, and matches the grant", async () => {
+  test("PAYMENT_VISIBLE_COLUMNS is exactly every column except the payer's phone numbers and internal reconciliation bookkeeping, and matches the grant", async () => {
     const all = (await db.query<{ c: string }>(
       "select column_name as c from information_schema.columns where table_schema = 'public' and table_name = 'payment_transactions' order by ordinal_position",
     )).rows.map((r) => r.c);
@@ -107,9 +118,29 @@ describe("the visible column list stays in step with the database", () => {
     )).rows.map((r) => r.c);
     const listed = PAYMENT_VISIBLE_COLUMNS.split(",").map((c) => c.trim());
 
-    const expected = all.filter((c) => c !== "phone" && c !== "callback_phone").sort();
+    const expected = all.filter((c) => !NEVER_VISIBLE_COLUMNS.includes(c)).sort();
     assert.deepEqual([...listed].sort(), expected);
     assert.deepEqual([...granted].sort(), expected);
+  });
+
+  test("no signed-in student, coach, or admin can select the internal reconciliation-claim columns directly", async () => {
+    for (const actor of [{ id: p.teacher }, { id: p.student }, { id: ID.ADMIN }] as Actor[]) {
+      assert.ok(
+        denied(await attempt(actor, "select reconciliation_claimed_at from payment_transactions where id = $1", [p.id])),
+        `reconciliation_claimed_at (${JSON.stringify(actor)})`,
+      );
+      assert.ok(
+        denied(await attempt(actor, "select reconciliation_claim_token from payment_transactions where id = $1", [p.id])),
+        `reconciliation_claim_token (${JSON.stringify(actor)})`,
+      );
+    }
+    // The server (service role) is unaffected — it still needs these for reconciliation.
+    const service = await attempt(
+      "service",
+      "select reconciliation_claimed_at, reconciliation_claim_token from payment_transactions where id = $1",
+      [p.id],
+    );
+    assert.ok(service.ok, service.ok ? "" : service.error);
   });
 
   test("no page or server file selects \"*\" from payment_transactions as the signed-in person", () => {

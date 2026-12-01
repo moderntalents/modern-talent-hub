@@ -880,6 +880,15 @@ export interface Database {
         Args: { p_withdrawal_id: string; p_reason: string };
         Returns: boolean;
       };
+      // Server-only, from 0027_stk_reconciliation_sweep.sql.
+      claim_payment_for_reconciliation: {
+        Args: { p_payment_id: string; p_lease_minutes: number };
+        Returns: string | null; // UUID fencing token, or null if not claimed
+      };
+      release_payment_reconciliation_claim: {
+        Args: { p_payment_id: string; p_claim_token: string };
+        Returns: boolean;
+      };
       // Server-only, from 0011_messaging.sql. Failures are raised as "messaging:<reason>".
       age_cleared: {
         Args: { p_profile: string };
