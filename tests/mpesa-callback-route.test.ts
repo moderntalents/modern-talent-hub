@@ -8,15 +8,28 @@ import assert from "node:assert/strict";
 import { POST } from "@/app/api/mpesa/callback/[secret]/route";
 
 const REAL_SECRET = "correct-horse-battery-staple";
+const STAGING_SECRET = "staging-only-pass-phrase";
 
 let originalSecret: string | undefined;
+let originalStagingSecret: string | undefined;
+let originalVercelEnv: string | undefined;
 beforeEach(() => {
   originalSecret = process.env.MPESA_CALLBACK_SECRET;
+  originalStagingSecret = process.env.MPESA_CALLBACK_SECRET_STAGING;
+  originalVercelEnv = process.env.VERCEL_ENV;
   process.env.MPESA_CALLBACK_SECRET = REAL_SECRET;
+  delete process.env.MPESA_CALLBACK_SECRET_STAGING;
+  delete process.env.VERCEL_ENV;
 });
 afterEach(() => {
   if (originalSecret === undefined) delete process.env.MPESA_CALLBACK_SECRET;
   else process.env.MPESA_CALLBACK_SECRET = originalSecret;
+
+  if (originalStagingSecret === undefined) delete process.env.MPESA_CALLBACK_SECRET_STAGING;
+  else process.env.MPESA_CALLBACK_SECRET_STAGING = originalStagingSecret;
+
+  if (originalVercelEnv === undefined) delete process.env.VERCEL_ENV;
+  else process.env.VERCEL_ENV = originalVercelEnv;
 });
 
 function request(body: unknown) {
@@ -56,5 +69,43 @@ describe("callback secret gate", () => {
     });
     const res = await POST(req, { params: Promise.resolve({ secret: REAL_SECRET }) });
     assert.equal(res.status, 400);
+  });
+});
+
+describe("staging secret gate (VERCEL_ENV=preview)", () => {
+  test("on preview, the staging secret passes the gate (reaches payload validation, not 404)", async () => {
+    process.env.VERCEL_ENV = "preview";
+    process.env.MPESA_CALLBACK_SECRET_STAGING = STAGING_SECRET;
+    const res = await POST(request({ not: "a callback" }), { params: Promise.resolve({ secret: STAGING_SECRET }) });
+    // 400 (unparseable payload), not 404 — proves the secret was accepted.
+    assert.equal(res.status, 400);
+  });
+
+  test("on preview, the production secret is rejected — the two secrets are not interchangeable", async () => {
+    process.env.VERCEL_ENV = "preview";
+    process.env.MPESA_CALLBACK_SECRET_STAGING = STAGING_SECRET;
+    const res = await POST(request({}), { params: Promise.resolve({ secret: REAL_SECRET }) });
+    assert.equal(res.status, 404);
+  });
+
+  test("on preview with no MPESA_CALLBACK_SECRET_STAGING configured, rejects (fails closed, not open)", async () => {
+    process.env.VERCEL_ENV = "preview";
+    // MPESA_CALLBACK_SECRET_STAGING deliberately left unset.
+    const res = await POST(request({}), { params: Promise.resolve({ secret: STAGING_SECRET }) });
+    assert.equal(res.status, 404);
+  });
+
+  test("outside preview (VERCEL_ENV unset, i.e. production), the production secret still works unchanged", async () => {
+    // VERCEL_ENV is unset by beforeEach — this guards against the preview branch
+    // ever accidentally applying to Production.
+    process.env.MPESA_CALLBACK_SECRET_STAGING = STAGING_SECRET;
+    const res = await POST(request({ not: "a callback" }), { params: Promise.resolve({ secret: REAL_SECRET }) });
+    assert.equal(res.status, 400);
+  });
+
+  test("outside preview, the staging secret is NOT accepted", async () => {
+    process.env.MPESA_CALLBACK_SECRET_STAGING = STAGING_SECRET;
+    const res = await POST(request({}), { params: Promise.resolve({ secret: STAGING_SECRET }) });
+    assert.equal(res.status, 404);
   });
 });

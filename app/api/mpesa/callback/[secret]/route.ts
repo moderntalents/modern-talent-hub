@@ -20,13 +20,26 @@ import { applyStkCallback, logCallback, parseStkCallback } from "@/lib/mpesa-pay
  *   MPESA_CALLBACK_SECRET=<that value>
  *   MPESA_CALLBACK_URL=https://<your-domain>/api/mpesa/callback/<that value>
  *
+ * On Preview deployments (VERCEL_ENV === "preview") this checks against
+ * MPESA_CALLBACK_SECRET_STAGING instead of MPESA_CALLBACK_SECRET.
+ * MPESA_CALLBACK_SECRET is a single value shared across Production and
+ * Preview in Vercel and is a write-only "Sensitive" variable there (Vercel
+ * never displays its value again once saved), so it cannot be safely
+ * rotated or reused for Preview without affecting Production. A separate,
+ * Preview-only secret lets Staging be tested, rotated, or exposed through a
+ * relay without ever touching the Production value. Production behavior is
+ * unchanged: it still reads MPESA_CALLBACK_SECRET exactly as before.
+ *
  * Everything past the secret check — matching, verifying, and crediting — is
  * done by lib/mpesa-payments.ts, so the exact same logic is what the tests
  * exercise directly against the database.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ secret: string }> }) {
   const { secret } = await params;
-  const expected = process.env.MPESA_CALLBACK_SECRET;
+  const expected =
+    process.env.VERCEL_ENV === "preview"
+      ? process.env.MPESA_CALLBACK_SECRET_STAGING
+      : process.env.MPESA_CALLBACK_SECRET;
 
   if (!expected || secret !== expected) {
     // Deliberately generic response — don't reveal whether the secret was
