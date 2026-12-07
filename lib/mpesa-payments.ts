@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeKenyanPhone } from "@/lib/phone";
 import { queryStkPushStatus } from "@/lib/mpesa";
+import { captureCriticalPaymentAlert } from "@/lib/sentry-alert";
 import type { Json, MpesaCallbackOutcome } from "@/lib/supabase/types";
 
 type AdminClient = ReturnType<typeof createAdminClient>;
@@ -296,6 +297,12 @@ export async function applyStkCallback(
     console.error(
       `[mpesa callback] PAID but could not complete payment ${row.id} (${parsed.checkoutRequestId}):`,
       completeError.message,
+    );
+    // Narrow, deliberately sparse alert: payment id + checkoutRequestId only
+    // (both non-secret identifiers already used in the console.error above).
+    // No amount, phone, or raw callback payload is included.
+    await captureCriticalPaymentAlert(
+      `PAID but could not complete payment ${row.id} (${parsed.checkoutRequestId})`,
     );
     await logOutcome("rejected", "completion update failed — needs manual review", row.id);
     return "rejected";
