@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --conditions=react-server --import tsx --test --test-concurrency=1 \"tests/**/*.test.ts\"",
+    "test": "node --conditions=react-server --import tsx --experimental-test-module-mocks --test --test-concurrency=1 \"tests/**/*.test.ts\"",
     "cap:sync": "cap sync android",
     "android:open": "cap open android"
   },
