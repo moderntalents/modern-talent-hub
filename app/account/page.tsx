@@ -9,6 +9,7 @@ import { CONTACT_EMAIL } from "@/lib/legal";
 import { ageGroup, ageInYears } from "@/lib/age";
 import { ageSummary } from "@/lib/age-summary";
 import { gradeRequired, phoneEditable } from "@/lib/profile-edit";
+import { getOwnPhone } from "@/lib/profile-phone";
 import { Card } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
 import { DeleteAccountPanel } from "./DeleteAccountPanel";
@@ -57,6 +58,7 @@ export default async function AccountPage() {
       ? supabase.from("teacher_profiles").select("specialty, bio").eq("profile_id", user.id).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
+  const phone = await getOwnPhone();
   const group = ageRecord ? ageGroup(ageInYears(ageRecord.date_of_birth)) : null;
   const ageDetails = role === "admin" || !status ? null : ageSummary(status.setup, ageRecord, CONTACT_EMAIL);
 
@@ -95,7 +97,7 @@ export default async function AccountPage() {
         gradeOptional={!gradeRequired(role, group)}
         initial={{
           fullName: profile.full_name,
-          phone: profile.phone ?? "",
+          phone: phone ?? "",
           grade: studentDetails?.grade ?? "",
           schoolName: studentDetails?.school_name ?? "",
           specialty: teacherDetails?.specialty ?? "",
