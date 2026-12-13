@@ -2,7 +2,7 @@
 // here and every page updates.
 
 export const CONTACT_EMAIL = "moderntalentshub@gmail.com";
-export const SITE_URL = "https://www.rutechbranding.ink";
+export const SITE_URL = "https://www.moderntalenthub.online";
 export const LEGAL_LAST_UPDATED = "30 September 2026";
 
 // How quickly a deletion request sent by email is completed. It is stated on the

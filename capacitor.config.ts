@@ -8,10 +8,10 @@ import type { CapacitorConfig } from "@capacitor/cli";
 //
 // Build/test steps: README.md -> "Android app (Google Play)".
 
-// The site's final address. rutechbranding.ink redirects to www, and Capacitor treats
+// The site's permanent address. The bare domain redirects to www, and Capacitor treats
 // a redirect to another host as "leaving the app" (it would open the phone's browser),
 // so the app is pointed at the www address directly.
-const SITE_URL = process.env.CAPACITOR_SERVER_URL || "https://www.rutechbranding.ink";
+const SITE_URL = process.env.CAPACITOR_SERVER_URL || "https://www.moderntalenthub.online";
 
 const config: CapacitorConfig = {
   // Permanent once the app is on Google Play — do not change after publishing.
@@ -25,7 +25,7 @@ const config: CapacitorConfig = {
     url: SITE_URL,
     cleartext: false,
     // Pages on these hosts stay inside the app; anything else opens in the browser.
-    allowNavigation: ["www.rutechbranding.ink", "rutechbranding.ink"],
+    allowNavigation: ["www.moderntalenthub.online", "moderntalenthub.online"],
     // Shown if the phone has no internet / the site can't be reached.
     errorPath: "offline.html",
   },

@@ -239,15 +239,17 @@ the account out everywhere, and points back to `/login`.
      the link with our mailer (`lib/mailer.ts`). **No Supabase dashboard setting is needed.**
   2. **Supabase's own email** (used automatically when those env vars are absent —
      `auth.resetPasswordForEmail`). Requires, in the Supabase dashboard:
-     **Authentication → URL Configuration**: Site URL `https://rutechbranding.ink`, and add
-     `https://rutechbranding.ink/reset-password` and `https://www.rutechbranding.ink/reset-password` (or the two `/**` forms) to
+     **Authentication → URL Configuration**: Site URL `https://www.moderntalenthub.online`, and add
+     `https://www.moderntalenthub.online/reset-password` (or the `/**` form) to
      Redirect URLs; **Authentication → Emails → SMTP Settings**: enable custom SMTP (Gmail:
      host `smtp.gmail.com`, port `465`, username = the Gmail address, password = a Gmail app
      password, sender = that Gmail address). Supabase's built-in mailer only reaches your own
      team members, so without custom SMTP real users get nothing. The default "Reset Password"
      template works as-is.
-- The link is built from `NEXT_PUBLIC_SITE_URL` (default `https://rutechbranding.ink`, see
-  `lib/site.ts`), never from the request's origin, and the code refuses a `*.vercel.app` value.
+- The link is built from `NEXT_PUBLIC_SITE_URL` (default `https://www.moderntalenthub.online`, see
+  `lib/site.ts`), never from the request's origin, and the code refuses a `*.vercel.app` value. A Vercel
+  **Preview** (Staging) ignores the setting and links to its own branch address, so Staging emails
+  never open the live site.
   `/reset-password` accepts both link shapes (`?token_hash=…` from route 1, `#access_token=…`
   from route 2).
 - The token is only spent when the new password is submitted (so email link-scanners can't use
@@ -381,12 +383,12 @@ environment (account creation and third-party credentials require you):
    - In the Supabase dashboard, **Authentication → Providers → Google**: toggle it **on** and
      paste the Client ID/Secret from the step above.
    - In **Authentication → URL Configuration**, set **Site URL** to the production site
-     (`https://www.rutechbranding.ink`), and add to **Redirect URLs** the exact callback path
+     (`https://www.moderntalenthub.online`), and add to **Redirect URLs** the exact callback path
      (not just the bare origin) for every place you run this app —
-     `https://www.rutechbranding.ink/auth/callback` for production,
+     `https://www.moderntalenthub.online/auth/callback` for production,
      `http://localhost:3000/auth/callback` for local dev, and
      `https://<your-vercel-domain>/auth/callback` for each Vercel/custom domain you deploy to
-     (a trailing wildcard like `https://www.rutechbranding.ink/**` also works and covers this
+     (a trailing wildcard like `https://www.moderntalenthub.online/**` also works and covers this
      without needing exact-match entries). `app/auth/callback/route.ts` is the code side of
      this — it already builds the redirect from `window.location.origin` at click time
      (`components/auth/GoogleButton.tsx`), so it automatically adapts to whichever domain the
@@ -444,7 +446,7 @@ configuration needed beyond the environment variables above.
 ## 5. Android app (Google Play)
 
 The Android app is prepared in [`android/`](android/) with [Capacitor](https://capacitorjs.com). It is
-a **native shell that loads the live website** (`https://www.rutechbranding.ink`), so the app always
+a **native shell that loads the live website** (`https://www.moderntalenthub.online`), so the app always
 shows the current site and every feature — login, 5-digit verification, forgot password, lessons,
 YouTube, PDFs, live classes, admin, Supabase — works exactly as on the web. Nothing was rebuilt.
 
@@ -474,8 +476,8 @@ intercepted link alone can't sign anyone in. Dashboard setup (required for both,
 | Where | Setting | Value |
 |---|---|---|
 | Supabase → Authentication → Providers → Google | Enable + Client ID + Client Secret | from Google Cloud (below) |
-| Supabase → Authentication → URL Configuration | Site URL | `https://www.rutechbranding.ink` |
-| Supabase → … → Redirect URLs | add all three | `https://www.rutechbranding.ink/auth/callback`, `https://rutechbranding.ink/auth/callback`, `com.moderntalentshub.app://auth-callback` |
+| Supabase → Authentication → URL Configuration | Site URL | `https://www.moderntalenthub.online` |
+| Supabase → … → Redirect URLs | add both | `https://www.moderntalenthub.online/auth/callback`, `com.moderntalentshub.app://auth-callback` |
 | Google Cloud → Credentials → OAuth client (Web application) | Authorized redirect URI (the only one) | `https://<your-supabase-ref>.supabase.co/auth/v1/callback` |
 | Google Cloud → OAuth consent screen | Publishing status | **In production** (otherwise only listed test users can sign in) |
 

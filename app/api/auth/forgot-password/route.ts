@@ -8,8 +8,8 @@ import { getSiteUrl } from "@/lib/site";
 
 // Password recovery, step 1: email the user a reset link. Always Supabase Auth
 // recovery — there are two ways the email gets sent, both ending on
-// /reset-password on the production site (lib/site.ts, never the request's
-// origin, so never a *.vercel.app address):
+// /reset-password at the address lib/site.ts gives (never the request's origin):
+// the live site in Production, the preview's own address on a Staging preview.
 //
 //  1. Our SMTP mailer (SMTP_USER / SMTP_PASS set in Vercel): we mint a Supabase
 //     recovery token with admin.generateLink and email a link ourselves.
