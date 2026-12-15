@@ -17,6 +17,8 @@ export async function submitAssignment(params: {
   if (!user) throw new Error("Sign in required.");
   if (!(await isAgeCleared(user.id))) throw new Error(AGE_GATE_MESSAGE);
 
+  // Never send the marks (grade, feedback, graded_at): only the lesson's teacher sets those, and the
+  // database refuses them from a student (migration 0030).
   const { error } = await supabase.from("assignment_submissions").upsert(
     {
       assignment_id: params.assignmentId,
@@ -24,8 +26,6 @@ export async function submitAssignment(params: {
       storage_path: params.storagePath,
       file_name: params.fileName,
       submitted_at: new Date().toISOString(),
-      grade: null,
-      graded_at: null,
     },
     { onConflict: "assignment_id,student_id" },
   );
