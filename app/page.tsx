@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LinkButton } from "@/components/ui/Button";
 import { getSessionProfile } from "@/lib/auth";
-import { AppDownloadLink } from "@/components/AppDownloadLink";
 
 export default async function SplashPage() {
   const session = await getSessionProfile();
@@ -12,7 +11,7 @@ export default async function SplashPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-6 p-6 text-center">
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col items-center justify-center gap-6 p-6 text-center">
       <div className="inline-flex items-center gap-3 rounded-[22px] border border-line bg-surface px-7 py-5 shadow-[var(--shadow)]">
         <Image src="/icons/logo-source.png" alt="Modern Talent Hub" width={172} height={120} priority />
       </div>
@@ -30,7 +29,6 @@ export default async function SplashPage() {
         <LinkButton href="/login" variant="outline" className="w-full">
           I already have an account
         </LinkButton>
-        <AppDownloadLink className="text-sm font-semibold text-brand-cyan-deep" />
       </div>
       <p className="text-xs text-ink-faint">
         <Link href="/privacy" className="font-semibold text-brand-cyan-deep">

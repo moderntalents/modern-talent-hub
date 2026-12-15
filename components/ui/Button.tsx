@@ -11,7 +11,7 @@ const variantClasses: Record<Variant, string> = {
 };
 
 const baseCommon =
-  "inline-flex items-center justify-center gap-2 rounded-full min-h-11 text-sm font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none";
+  "keep-words inline-flex items-center justify-center gap-2 rounded-full min-h-11 text-sm font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none";
 const base = `${baseCommon} px-5`;
 /** Narrower sides, for buttons that sit two to a row on a phone. */
 const baseCompact = `${baseCommon} px-3`;

@@ -135,6 +135,15 @@ body {
      meant to scroll sideways, like the activity tabs, scroll inside their own box.) "clip" rather than
      "hidden" so sticky headers keep working. */
   overflow-x: clip;
+  /* Long unbroken text (an email address, a web link, a file name) wraps instead of running off the
+     screen. "anywhere" rather than "break-word" so text beside a label or button also shrinks to fit. */
+  overflow-wrap: anywhere;
+}
+
+/* Buttons and status labels keep their words whole; the text next to them wraps instead. */
+button,
+.keep-words {
+  overflow-wrap: normal;
 }
 
 h1,

@@ -95,8 +95,8 @@ export default async function StudentTeacherProfilePage({
 
       <Card className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:gap-6 sm:text-left">
         <Avatar name={teacher.name} src={teacher.avatarSrc} size="xl" />
-        <div className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:items-start">
-          <div>
+        <div className="flex w-full min-w-0 flex-1 flex-col items-center gap-2 sm:items-start">
+          <div className="w-full">
             <h1 className="font-head text-xl font-extrabold break-words">{teacher.name}</h1>
             <p className="mt-1 text-sm font-medium text-ink-soft break-words">{subtitleOf(teacher)}</p>
           </div>

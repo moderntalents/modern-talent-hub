@@ -63,7 +63,7 @@ export default async function AccountPage() {
   const ageDetails = role === "admin" || !status ? null : ageSummary(status.setup, ageRecord, CONTACT_EMAIL);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col gap-5 p-6">
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-5 p-6">
       <div>
         <Link href={`/${role}`} className="text-sm font-semibold text-brand-cyan-deep">
           ← Back to my dashboard

@@ -56,7 +56,7 @@ export function AgeCheckForm({ role, accountEmail }: { role: "student" | "teache
 
   if (removed) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-5 p-6 text-center">
+      <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-5 p-6 text-center">
         <h1 className="font-head text-2xl font-extrabold">Please sign up with an email address</h1>
         <p className="text-sm text-ink-soft">
           For your age, sign-up needs an email address and a parent or guardian. We haven&apos;t kept anything from your
@@ -70,7 +70,7 @@ export function AgeCheckForm({ role, accountEmail }: { role: "student" | "teache
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-5 p-6">
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-5 p-6">
       <div className="text-center">
         <h1 className="font-head text-2xl font-extrabold">One quick question</h1>
         <p className="mt-1 text-sm text-ink-soft">Before you continue, we need your date of birth.</p>

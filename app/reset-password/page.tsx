@@ -113,7 +113,7 @@ function ResetPasswordForm() {
 
   if (done) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-5 p-6">
+      <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-5 p-6">
         <div className="text-center">
           <h1 className="font-head text-2xl font-extrabold">Password updated</h1>
         </div>
@@ -136,7 +136,7 @@ function ResetPasswordForm() {
 
   if (linkInvalid) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-5 p-6">
+      <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-5 p-6">
         <div className="text-center">
           <h1 className="font-head text-2xl font-extrabold">Reset link problem</h1>
         </div>
@@ -158,7 +158,7 @@ function ResetPasswordForm() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-5 p-6">
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-5 p-6">
       <div className="text-center">
         <h1 className="font-head text-2xl font-extrabold">Create New Password</h1>
         <p className="mt-1 text-sm text-ink-soft">Choose a new password for your account.</p>

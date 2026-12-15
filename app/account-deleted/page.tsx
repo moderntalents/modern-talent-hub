@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Account deleted — Modern Talent Hu
 // Where people land after deleting their account. Public: they are no longer signed in.
 export default function AccountDeletedPage() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 p-6 text-center">
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col items-center justify-center gap-4 p-6 text-center">
       <h1 className="font-head text-2xl font-extrabold">Your account has been deleted</h1>
       <p className="text-sm text-ink-soft">
         Your personal information has been removed. Thank you for being part of Modern Talent Hub — you are always welcome

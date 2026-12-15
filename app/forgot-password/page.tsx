@@ -44,7 +44,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-5 p-6">
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-5 p-6">
       <div className="text-center">
         <h1 className="font-head text-2xl font-extrabold">Reset your password</h1>
         <p className="mt-1 text-sm text-ink-soft">
