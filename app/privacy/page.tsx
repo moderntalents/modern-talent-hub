@@ -54,6 +54,7 @@ export default function PrivacyPolicyPage() {
         <li>The activities you join, and the assignments and files you upload.</li>
         <li>The messages you send to your teachers and coaches, and any PDF files (such as completed homework) you attach to them.</li>
         <li>The live classes you join and when you joined them.</li>
+        <li>The marks and feedback your teachers give on your assignments.</li>
         <li>The progress notes, skill ratings and term reports your coaches write about you.</li>
       </UL>
       <P><strong>Teachers and coaches</strong></P>
@@ -128,9 +129,14 @@ export default function PrivacyPolicyPage() {
         Inside the platform, teachers can see the names of the students in their classes and activities, and
         administrators can see account details so they can run the service. Messages, and the files attached to them, can
         be read only by the student and the teacher in that conversation; administrators cannot open them through the
-        app. Progress notes and term reports can be read only by the student, the coach who wrote them and
-        administrators. To fill in a term report, a coach can see the school name of the students enrolled with them.
-        We may also disclose information if the law requires it or to protect people’s safety.
+        app. We may also disclose information if the law requires it or to protect people’s safety.
+      </P>
+      <P>
+        Progress notes can be read by the student, the coach who wrote them and administrators. A term report can be read
+        by the coach who wrote it and administrators, and by the student once the coach publishes it. Other students and
+        other coaches cannot read them. A coach can still read, but not change, what they wrote after a student’s
+        enrolment with them ends. So that term reports can be filled in, coaches can see the school name of the students
+        enrolled with them, and it appears on the report.
       </P>
       <P>
         Some of our service providers may process information outside Kenya, including in the United States. We choose
@@ -182,8 +188,9 @@ export default function PrivacyPolicyPage() {
           account, the whole conversation — every message and file in it — is deleted for both people.
         </li>
         <li>
-          Progress notes and term reports are kept while the student’s account exists and are deleted with it. If a coach
-          deletes their account, the notes and reports they gave stay with the student, without the coach’s name.
+          Progress notes and term reports are kept while the student’s account exists and are deleted with it, unless the
+          coach deletes a note or a draft report sooner. If a coach deletes their account, their draft reports are deleted.
+          Their notes and published reports stay with the student and are no longer linked to the coach.
         </li>
         <li>
           Your date of birth, and a parent or guardian’s email address and their answer, are kept only while your account

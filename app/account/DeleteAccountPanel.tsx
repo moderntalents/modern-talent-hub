@@ -74,6 +74,10 @@ export function DeleteAccountPanel({ role }: { role: "student" | "teacher" }) {
               <li>
                 Lessons you <strong>published</strong> stay for students, but your name and details are removed from them.
               </li>
+              <li>
+                Your draft term reports. Progress notes and <strong>published</strong> term reports stay with your students,
+                showing “Former coach” instead of your name.
+              </li>
               <li>You need to withdraw any money left in your wallet first.</li>
             </>
           )}
