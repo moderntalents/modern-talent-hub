@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
 import { formatKes, BILLING_LABELS } from "@/lib/constants";
 import { Badge } from "@/components/ui/Card";
+import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { TeacherLivePanel } from "@/components/live/TeacherLivePanel";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
@@ -53,7 +54,12 @@ export default async function TeacherActivityPage({
           </p>
           <Badge tone={activity.status === "published" ? "success" : "warning"}>{activity.status}</Badge>
         </div>
-        <ActivityPublishToggle activityId={activity.id} status={activity.status} />
+        <div className="flex shrink-0 flex-col gap-2">
+          <LinkButton href={`/teacher/activities/${activity.id}/edit`} variant="outline">
+            Edit
+          </LinkButton>
+          <ActivityPublishToggle activityId={activity.id} status={activity.status} />
+        </div>
       </div>
 
       {live && (
@@ -68,7 +74,7 @@ export default async function TeacherActivityPage({
       )}
 
       <div>
-        <h2 className="mb-2 font-head text-sm font-bold uppercase tracking-wide text-ink-faint">Materials</h2>
+        <h2 className="mb-2 font-head text-sm font-bold uppercase tracking-wide text-ink-faint">Videos and files</h2>
         <ActivityMaterialsManager
           activityId={activity.id}
           materials={(materials ?? []).map((m) => ({ id: m.id, file_name: m.file_name, file_size: m.file_size }))}

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { checkActivityEdit } from "@/lib/listing-edit";
 
 async function requireOwner(activityId: string) {
   const supabase = await createClient();
@@ -51,6 +52,28 @@ export async function removeActivityMaterial(activityId: string, materialId: str
   }
   await supabase.from("activity_materials").delete().eq("id", materialId);
   revalidatePath(`/teacher/activities/${activityId}`);
+}
+
+// Edits an activity's details and price; a published activity stays published. Each payment keeps the amount
+// it was made for (payment_transactions.amount), so a new price only affects later payments.
+export async function updateActivity(activityId: string, formData: FormData): Promise<{ error?: string }> {
+  const { supabase, userId } = await requireOwner(activityId);
+  const checked = checkActivityEdit(formData);
+  if (!checked.ok) return { error: checked.error };
+
+  const { data, error } = await supabase
+    .from("activities")
+    .update(checked.values)
+    .eq("id", activityId)
+    .eq("teacher_id", userId)
+    .select("id");
+  if (error || !data?.length) {
+    if (error) console.error("[activities] update failed:", error.message);
+    return { error: "Your changes couldn't be saved. Please try again." };
+  }
+  revalidatePath(`/teacher/activities/${activityId}`);
+  revalidatePath("/teacher/activities");
+  return {};
 }
 
 export async function setActivityStatus(activityId: string, status: "draft" | "published") {

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { checkLessonEdit } from "@/lib/listing-edit";
 
 async function requireOwner(lessonId: string) {
   const supabase = await createClient();
@@ -47,6 +48,35 @@ export async function removeMaterial(lessonId: string, materialId: string) {
   }
   await supabase.from("lesson_materials").delete().eq("id", materialId);
   revalidatePath(`/teacher/lessons/${lessonId}`);
+}
+
+// Edits a lesson's details; a published lesson stays published. Problems are returned rather than thrown,
+// because production hides thrown server-action errors. The database also checks the owner and approval.
+export async function updateLesson(lessonId: string, formData: FormData): Promise<{ error?: string }> {
+  const { supabase, userId } = await requireOwner(lessonId);
+  const checked = checkLessonEdit(formData);
+  if (!checked.ok) return { error: checked.error };
+
+  // A hidden subject can stay on a lesson that already has it, but can't be chosen for another one.
+  const { data: lesson } = await supabase.from("lessons").select("subject_id").eq("id", lessonId).single();
+  if (checked.values.subject_id !== lesson?.subject_id) {
+    const { data: subject } = await supabase.from("subjects").select("active").eq("id", checked.values.subject_id).maybeSingle();
+    if (!subject?.active) return { error: "Choose a subject from the list." };
+  }
+
+  const { data, error } = await supabase
+    .from("lessons")
+    .update(checked.values)
+    .eq("id", lessonId)
+    .eq("teacher_id", userId)
+    .select("id");
+  if (error || !data?.length) {
+    if (error) console.error("[lessons] update failed:", error.message);
+    return { error: "Your changes couldn't be saved. Please try again." };
+  }
+  revalidatePath(`/teacher/lessons/${lessonId}`);
+  revalidatePath("/teacher/lessons");
+  return {};
 }
 
 export async function setLessonStatus(lessonId: string, status: "draft" | "published") {

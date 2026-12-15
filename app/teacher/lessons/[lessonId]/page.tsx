@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
 import { getSignedUrl } from "@/lib/storage";
 import { Badge } from "@/components/ui/Card";
+import { LinkButton } from "@/components/ui/Button";
 import { TeacherLivePanel } from "@/components/live/TeacherLivePanel";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { getParticipantRows } from "@/lib/live/queries";
@@ -62,7 +63,12 @@ export default async function TeacherLessonPage({ params }: { params: Promise<{ 
           <h1 className="font-head text-xl font-extrabold">{lesson.title}</h1>
           <Badge tone={lesson.status === "published" ? "success" : "warning"}>{lesson.status}</Badge>
         </div>
-        <PublishToggle lessonId={lesson.id} status={lesson.status} />
+        <div className="flex shrink-0 flex-col gap-2">
+          <LinkButton href={`/teacher/lessons/${lesson.id}/edit`} variant="outline">
+            Edit
+          </LinkButton>
+          <PublishToggle lessonId={lesson.id} status={lesson.status} />
+        </div>
       </div>
 
       {live && (
@@ -77,7 +83,7 @@ export default async function TeacherLessonPage({ params }: { params: Promise<{ 
       )}
 
       <div>
-        <h2 className="mb-2 font-head text-sm font-bold uppercase tracking-wide text-ink-faint">Materials</h2>
+        <h2 className="mb-2 font-head text-sm font-bold uppercase tracking-wide text-ink-faint">Videos and files</h2>
         <MaterialsManager
           lessonId={lesson.id}
           materials={(materials ?? []).map((m) => ({ id: m.id, file_name: m.file_name, file_size: m.file_size }))}
