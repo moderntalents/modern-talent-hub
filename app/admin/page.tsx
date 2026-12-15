@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { formatKes } from "@/lib/constants";
 import { Card } from "@/components/ui/Card";
@@ -35,6 +36,15 @@ export default async function AdminHome() {
           <p className="text-xs text-ink-faint">Platform revenue (30%)</p>
         </Card>
       </div>
+      <Link href="/admin/progress">
+        <Card className="flex items-center gap-3 hover:border-brand-cyan-deep">
+          <span className="text-2xl">📈</span>
+          <div className="min-w-0">
+            <p className="font-semibold">Student progress &amp; reports</p>
+            <p className="text-xs text-ink-faint">Read the term reports and progress notes coaches have written</p>
+          </div>
+        </Card>
+      </Link>
     </div>
   );
 }

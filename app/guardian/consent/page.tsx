@@ -70,6 +70,8 @@ export default async function GuardianConsentPage({ searchParams }: { searchPara
         <li>For a child under 13 we do not ask for or keep a phone number.</li>
         <li>The activities and lessons they use, the assignments and files they upload, and the live classes they join.</li>
         <li>The messages they exchange with their teachers and coaches, and any PDF files attached to them.</li>
+        <li>The marks and feedback their teachers give on their assignments.</li>
+        <li>The progress notes, skill ratings and term assessment reports their coaches write about them.</li>
         <li>We show no advertising, we do not sell their information, and we do not track them for marketing.</li>
       </UL>
 
@@ -91,6 +93,19 @@ export default async function GuardianConsentPage({ searchParams }: { searchPara
           as homework — with their own teachers and coaches. This is part of the account; there is no separate setting for it.
         </li>
         <li>They cannot message other students. Each conversation is visible only to them and that teacher or coach.</li>
+      </UL>
+
+      <H2>Progress notes and term reports</H2>
+      <UL>
+        <li>Coaches can write these only for students enrolled in their activities.</li>
+        <li>
+          Your child can read their progress notes, and each term report once the coach publishes it. The coach who wrote
+          them and our administrators can also read them. Other students and other coaches cannot.
+        </li>
+        <li>
+          So that term reports can be filled in, coaches can see the school name of the students enrolled with them, and it
+          appears on the report.
+        </li>
       </UL>
 
       <H2>Your choices</H2>

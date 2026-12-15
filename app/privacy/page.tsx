@@ -54,6 +54,8 @@ export default function PrivacyPolicyPage() {
         <li>The activities you join, and the assignments and files you upload.</li>
         <li>The messages you send to your teachers and coaches, and any PDF files (such as completed homework) you attach to them.</li>
         <li>The live classes you join and when you joined them.</li>
+        <li>The marks and feedback your teachers give on your assignments.</li>
+        <li>The progress notes, skill ratings and term reports your coaches write about you.</li>
       </UL>
       <P><strong>Teachers and coaches</strong></P>
       <UL>
@@ -97,7 +99,10 @@ export default function PrivacyPolicyPage() {
           Your IP address and browser or device type appear in our hosting and security logs. We also keep short-lived
           security records (for example, to limit repeated sign-up or password-reset requests) for up to a day.
         </li>
-        <li>A cookie or similar storage on your device that keeps you signed in. We do not use advertising or tracking cookies.</li>
+        <li>
+          A cookie or similar storage on your device that keeps you signed in, and one that remembers that you closed a notice.
+          We do not use advertising or tracking cookies.
+        </li>
       </UL>
 
       <H2>Why we use it</H2>
@@ -105,6 +110,7 @@ export default function PrivacyPolicyPage() {
         <li>To create and secure your account and to verify your email.</li>
         <li>To provide lessons, activities, assignments, live classes and teacher–student communication inside classes.</li>
         <li>To let students and their teachers exchange private messages and homework files.</li>
+        <li>To let coaches record progress and write term reports for the students enrolled with them.</li>
         <li>To let teachers see who is in their classes, and to let administrators approve teachers and look after the platform.</li>
         <li>To process payments and payouts and to keep the records the law requires.</li>
         <li>To keep the service safe, prevent misuse and fix problems.</li>
@@ -127,6 +133,13 @@ export default function PrivacyPolicyPage() {
         administrators can see account details so they can run the service. Messages, and the files attached to them, can
         be read only by the student and the teacher in that conversation; administrators cannot open them through the
         app. We may also disclose information if the law requires it or to protect people’s safety.
+      </P>
+      <P>
+        Progress notes can be read by the student, the coach who wrote them and administrators. A term report can be read
+        by the coach who wrote it and administrators, and by the student once the coach publishes it. Other students and
+        other coaches cannot read them. A coach can still read, but not change, what they wrote after a student’s
+        enrolment with them ends. So that term reports can be filled in, coaches can see the school name of the students
+        enrolled with them, and it appears on the report.
       </P>
       <P>
         Some of our service providers may process information outside Kenya, including in the United States. We choose
@@ -176,6 +189,11 @@ export default function PrivacyPolicyPage() {
         <li>
           Messages and their attached PDF files are kept while the conversation exists. If either person deletes their
           account, the whole conversation — every message and file in it — is deleted for both people.
+        </li>
+        <li>
+          Progress notes and term reports are kept while the student’s account exists and are deleted with it, unless the
+          coach deletes a note or a draft report sooner. If a coach deletes their account, their draft reports are deleted.
+          Their notes and published reports stay with the student and are no longer linked to the coach.
         </li>
         <li>
           Your date of birth, and a parent or guardian’s email address and their answer, are kept only while your account

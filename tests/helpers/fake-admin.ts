@@ -188,7 +188,7 @@ import type { Admin } from "../../lib/messages/service";
 
 const SETOF = new Set(["messaging_conversation_ids"]);
 // Functions that return a table: supabase-js hands back an array of row objects.
-const ROWS = new Set(["student_directory"]);
+const ROWS = new Set(["student_directory", "progress_roster"]);
 
 export interface FakeAdmin {
   admin: Admin;

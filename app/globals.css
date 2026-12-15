@@ -67,6 +67,21 @@
   }
 }
 
+/* Paper is always white with dark text, even when the device is in dark mode (term reports). */
+@media print {
+  :root:root,
+  :root:not([data-theme="light"]) {
+    --ink: #0f1a24;
+    --ink-soft: #33424f;
+    --ink-faint: #4a5a68;
+    --paper: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f4f8fb;
+    --line: #9fb0bd;
+    color-scheme: light;
+  }
+}
+
 /* Phone screen edges (status bar, camera notch, gesture bar). Inside the Android
    app the screen is drawn edge-to-edge, and the app reports these sizes: through
    env() (a real browser/PWA) and through --safe-area-inset-* (which Capacitor sets

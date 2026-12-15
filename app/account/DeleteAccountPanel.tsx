@@ -67,11 +67,16 @@ export function DeleteAccountPanel({ role }: { role: "student" | "teacher" }) {
           <li>Your login, name, email and phone number.</li>
           <li>Your grade, school and any details you added.</li>
           <li>Files you uploaded, your activity enrolments and live-class records.</li>
+          {role === "student" && <li>Your progress notes and term reports.</li>}
           {role === "teacher" && (
             <>
               <li>Your activities and their files, and any draft lessons.</li>
               <li>
                 Lessons you <strong>published</strong> stay for students, but your name and details are removed from them.
+              </li>
+              <li>
+                Your draft term reports. Progress notes and <strong>published</strong> term reports stay with your students,
+                showing “Former coach” instead of your name.
               </li>
               <li>You need to withdraw any money left in your wallet first.</li>
             </>

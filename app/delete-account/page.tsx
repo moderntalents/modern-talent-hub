@@ -56,9 +56,12 @@ export default function DeleteAccountPage() {
         </li>
         <li>Files you uploaded (such as assignment submissions), your activity enrolments, and your live-class records.</li>
         <li>
+          <strong>Students:</strong> the progress notes and term reports your coaches wrote about you.
+        </li>
+        <li>
           <strong>Teachers and coaches:</strong> your activities and their files, and any draft lessons, are deleted. Lessons you had{" "}
           <strong>published</strong> are kept so students can keep using them, but they are no longer linked to you — your name and
-          details are removed.
+          details are removed. Your draft term reports are deleted too.
         </li>
       </UL>
 
@@ -71,6 +74,11 @@ export default function DeleteAccountPage() {
         </li>
         <li>
           Published lessons, as described above, without your name or details.
+        </li>
+        <li>
+          <strong>Coaches:</strong> the progress notes and published term reports you gave students stay with those students
+          until they delete their own accounts. They are no longer linked to you and show “Former coach” instead of your
+          name. We do not change the words you wrote in them.
         </li>
         <li>
           Nothing else is kept about you in our system once your account is deleted. Our service providers may keep routine
