@@ -485,6 +485,55 @@ export async function reconcilePendingPayment(
   }
 }
 
+// ============================================================================
+// Paying again — what an earlier payment for the same enrolment allows.
+// ============================================================================
+
+/** An M-Pesa prompt is long dead by now, so an attempt with no recorded prompt can't still be in progress. */
+const UNSENT_PAYMENT_MINUTES = 10;
+
+export type EarlierPayment = { state: "clear" } | { state: "paid"; paymentId: string } | { state: "waiting" } | { state: "review" };
+
+/**
+ * Called before a new payment is started. A failed or cancelled payment is final and never in the way. One that
+ * is still open is settled with Daraja first, because the student may have paid without us hearing about it;
+ * until the answer is known a second prompt could charge them twice, so the state is "waiting".
+ */
+export async function settleEarlierPayment(
+  admin: AdminClient,
+  subscriptionId: string,
+  queryFn: (checkoutRequestId: string) => ReturnType<typeof queryStkPushStatus> = queryStkPushStatus,
+): Promise<EarlierPayment> {
+  const { data, error } = await admin
+    .from("payment_transactions")
+    .select("id, status, checkout_request_id, created_at")
+    .eq("subscription_id", subscriptionId)
+    .in("status", ["pending", "review"]);
+  if (error || !data) throw new Error(`Could not check earlier payments: ${error?.message ?? "no data"}`);
+
+  // Under review means M-Pesa reported money taken, but the details didn't match.
+  if (data.some((p) => p.status === "review")) return { state: "review" };
+  const open = data[0]; // the database allows only one pending payment per enrolment
+  if (!open) return { state: "clear" };
+
+  if (!open.checkout_request_id) {
+    // Starting it was interrupted, so there is nothing to ask Daraja about.
+    if (Date.now() - new Date(open.created_at).getTime() < UNSENT_PAYMENT_MINUTES * 60_000) return { state: "waiting" };
+    const { error: expireError } = await admin
+      .from("payment_transactions")
+      .update({ status: "expired", result_desc: "No M-Pesa prompt was recorded for this attempt." })
+      .eq("id", open.id)
+      .eq("status", "pending");
+    if (expireError) throw new Error(`Could not close unsent payment ${open.id}: ${expireError.message}`);
+    return { state: "clear" };
+  }
+
+  const { status } = await reconcilePendingPayment(admin, open.id, queryFn);
+  if (status === "completed") return { state: "paid", paymentId: open.id };
+  if (status === "failed" || status === "cancelled") return { state: "clear" };
+  return { state: status === "review" ? "review" : "waiting" };
+}
+
 async function bumpQueryAttempt(admin: AdminClient, id: string, currentAttempts: number): Promise<void> {
   const { error } = await admin
     .from("payment_transactions")

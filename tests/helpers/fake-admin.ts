@@ -10,14 +10,23 @@
 // Every statement runs as the 'service' role (bypasses RLS, same as production),
 // via the same `as(db, actor, fn)` role-switching helper the Phase 1 tests use.
 import type { PGlite } from "@electric-sql/pglite";
-import { as } from "./db";
+import { as, type Actor } from "./db";
 import type { createAdminClient } from "@/lib/supabase/admin";
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
 type Row = Record<string, unknown>;
 type Filter = { col: string; op: "eq" | "in"; val: unknown };
-type Result = { data: unknown; error: { message: string } | null };
+type Result = { data: unknown; error: { message: string; code?: string } | null };
+
+// The test database has one connection, and the caller's role is set on it, so simultaneous requests take turns
+// statement by statement.
+let queue: Promise<unknown> = Promise.resolve();
+function takeTurn<T>(work: () => Promise<T>): Promise<T> {
+  const result = queue.then(work);
+  queue = result.catch(() => {});
+  return result;
+}
 
 /** A bound placeholder for one value, e.g. "$3" or "$3::jsonb" for an object/array. */
 function bindValue(values: unknown[], v: unknown): string {
@@ -35,11 +44,13 @@ class QueryBuilder implements PromiseLike<Result> {
   private selectCalled = false;
   private mode: "select" | "insert" | "update" = "select";
   private payload: Row | null = null;
+  private conflict = "";
   private wantSingle: "single" | "maybeSingle" | null = null;
 
   constructor(
     private db: PGlite,
     private table: string,
+    private actor: Actor = "service",
   ) {}
 
   select(cols = "*") {
@@ -59,6 +70,11 @@ class QueryBuilder implements PromiseLike<Result> {
     this.mode = "insert";
     this.payload = payload;
     return this;
+  }
+  upsert(payload: Row, o: { onConflict: string; ignoreDuplicates?: boolean }) {
+    const set = Object.keys(payload).map((c) => `${c} = excluded.${c}`);
+    this.conflict = ` on conflict (${o.onConflict}) do ${o.ignoreDuplicates ? "nothing" : `update set ${set}`}`;
+    return this.insert(payload);
   }
   update(payload: Row) {
     this.mode = "update";
@@ -89,7 +105,7 @@ class QueryBuilder implements PromiseLike<Result> {
     if (this.mode === "insert") {
       const cols = Object.keys(this.payload!);
       const placeholders = cols.map((c) => bindValue(values, this.payload![c]));
-      let text = `insert into ${this.table} (${cols.join(",")}) values (${placeholders.join(",")})`;
+      let text = `insert into ${this.table} (${cols.join(",")}) values (${placeholders.join(",")})${this.conflict}`;
       if (this.selectCalled || this.wantSingle) text += ` returning ${this.cols}`;
       return { text, values };
     }
@@ -113,7 +129,7 @@ class QueryBuilder implements PromiseLike<Result> {
     const exec = async (): Promise<Result> => {
       const { text, values } = this.build();
       try {
-        const r = await as(this.db, "service", () => this.db.query<Row>(text, values));
+        const r = await takeTurn(() => as(this.db, this.actor, () => this.db.query<Row>(text, values)));
         let data: unknown = r.rows;
         if (this.wantSingle === "single") {
           if (r.rows.length !== 1) {
@@ -127,7 +143,7 @@ class QueryBuilder implements PromiseLike<Result> {
         }
         return { data, error: null };
       } catch (e) {
-        return { data: null, error: { message: (e as Error).message } };
+        return { data: null, error: { message: (e as Error).message, code: (e as { code?: string }).code } };
       }
     };
     return exec().then(onfulfilled, onrejected);
@@ -159,7 +175,7 @@ class RpcCall implements PromiseLike<Result> {
         ? `select * from ${this.fn}(${callArgs})`
         : `select ${this.fn}(${callArgs}) as result`;
       try {
-        const r = await as(this.db, "service", () => this.db.query<Row>(text, values));
+        const r = await takeTurn(() => as(this.db, "service", () => this.db.query<Row>(text, values)));
         const data = composite ? (r.rows[0] ?? null) : (r.rows[0]?.result ?? null);
         return { data, error: null };
       } catch (e) {
@@ -169,6 +185,12 @@ class RpcCall implements PromiseLike<Result> {
     return exec().then(onfulfilled, onrejected);
   }
 }
+
+/** The same, as a signed-in person's own session: the access rules apply to them. */
+export const fakeUserClient = (db: PGlite, id: string | null) => ({
+  auth: { getUser: async () => ({ data: { user: id ? { id } : null } }) },
+  from: (table: string) => new QueryBuilder(db, table, id ? { id } : "anon"),
+});
 
 export function fakeAdmin(db: PGlite): AdminClient {
   return {

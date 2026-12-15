@@ -1,10 +1,21 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { initiateStkPush, isMpesaConfigured, validatePaymentAmount, TRANSACTION_DESC_MAX_LENGTH } from "@/lib/mpesa";
+import {
+  initiateStkPush,
+  isMpesaConfigured,
+  StkAmbiguousError,
+  validatePaymentAmount,
+  TRANSACTION_DESC_MAX_LENGTH,
+} from "@/lib/mpesa";
+import { settleEarlierPayment } from "@/lib/mpesa-payments";
 import { normalizeKenyanPhone as normalizePhone } from "@/lib/phone";
 import { arePaymentsEnabled } from "@/lib/settings";
 import { AGE_GATE_MESSAGE, isAgeCleared } from "@/lib/age-gate";
+
+const PAYMENT_IN_PROGRESS =
+  "We're still confirming your last payment request. Check your phone, or try again in a minute. " +
+  "If M-Pesa already took the money, don't pay again; contact support.";
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -93,27 +104,33 @@ export async function POST(request: Request) {
     );
   }
 
-  // Reuse an existing pending/active subscription row for this student+activity
-  // rather than creating duplicates (subscriptions has a unique constraint).
+  // One enrolment row per student and activity. An existing one is reused exactly as it is (only a completed
+  // payment may change it), so paying again after a failed attempt works and can't undo an active enrolment.
+  const { error: createError } = await supabase.from("subscriptions").upsert(
+    {
+      student_id: user.id,
+      activity_id: activity.id,
+      teacher_id: activity.teacher_id,
+      status: "pending_payment",
+    },
+    { onConflict: "student_id,activity_id", ignoreDuplicates: true },
+  );
   const { data: subscription, error: subError } = await supabase
     .from("subscriptions")
-    .upsert(
-      {
-        student_id: user.id,
-        activity_id: activity.id,
-        teacher_id: activity.teacher_id,
-        status: "pending_payment",
-      },
-      { onConflict: "student_id,activity_id", ignoreDuplicates: false },
-    )
-    .select()
-    .single();
+    .select("id, status, current_period_end")
+    .eq("student_id", user.id)
+    .eq("activity_id", activity.id)
+    .maybeSingle();
 
-  if (subError || !subscription) {
-    return NextResponse.json(
-      { error: subError?.message ?? "Could not create subscription." },
-      { status: 500 },
-    );
+  if (createError || subError || !subscription) {
+    console.error("[stkpush] could not prepare the enrolment:", (createError ?? subError)?.message ?? "not found");
+    return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
+  }
+  if (
+    subscription.status === "active" &&
+    (!subscription.current_period_end || new Date(subscription.current_period_end) > new Date())
+  ) {
+    return NextResponse.json({ error: "You're already enrolled in this activity." }, { status: 409 });
   }
 
   // payment_transactions has no client-facing RLS write policy at all — every
@@ -121,6 +138,26 @@ export async function POST(request: Request) {
   // path (using the service role), never by the signed-in user's own session,
   // so a payment's existence and amount can never be forged from the browser.
   const admin = createAdminClient();
+
+  try {
+    const earlier = await settleEarlierPayment(admin, subscription.id);
+    if (earlier.state === "paid") {
+      return NextResponse.json({
+        message: "Your earlier payment went through, so you haven't been charged again.",
+        transactionId: earlier.paymentId,
+      });
+    }
+    if (earlier.state === "review") {
+      return NextResponse.json(
+        { error: "Your last payment is being checked. Please contact support before paying again." },
+        { status: 409 },
+      );
+    }
+    if (earlier.state === "waiting") return NextResponse.json({ error: PAYMENT_IN_PROGRESS }, { status: 409 });
+  } catch (err) {
+    console.error("[stkpush] earlier payment check failed:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
+  }
 
   const { data: transaction, error: txError } = await admin
     .from("payment_transactions")
@@ -139,10 +176,10 @@ export async function POST(request: Request) {
     .single();
 
   if (txError || !transaction) {
-    return NextResponse.json(
-      { error: txError?.message ?? "Could not create transaction record." },
-      { status: 500 },
-    );
+    // A double click or second tab got here first: the database allows one pending payment per enrolment.
+    if (txError?.code === "23505") return NextResponse.json({ error: PAYMENT_IN_PROGRESS }, { status: 409 });
+    console.error("[stkpush] could not record the payment:", txError?.message);
+    return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
   }
 
   try {
@@ -175,6 +212,11 @@ export async function POST(request: Request) {
       transactionId: transaction.id,
     });
   } catch (err) {
+    if (err instanceof StkAmbiguousError) {
+      // Left pending: settleEarlierPayment blocks another prompt until this one can no longer be paid.
+      console.error(`[stkpush] no clear answer from Safaricom for payment ${transaction.id}:`, err.message);
+      return NextResponse.json({ error: PAYMENT_IN_PROGRESS }, { status: 502 });
+    }
     await admin.from("payment_transactions").update({ status: "failed" }).eq("id", transaction.id);
 
     return NextResponse.json(

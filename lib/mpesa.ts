@@ -148,6 +148,12 @@ function password(ts: string): string {
   return Buffer.from(`${process.env.MPESA_SHORTCODE}${process.env.MPESA_PASSKEY}${ts}`).toString("base64");
 }
 
+/**
+ * We asked Safaricom to send the prompt but got no clear answer, so it may be on the payer's phone. The payment
+ * must stay open: calling it failed would let a second prompt go out while the first can still be paid.
+ */
+export class StkAmbiguousError extends Error {}
+
 export interface StkPushResult {
   merchantRequestId: string;
   checkoutRequestId: string;
@@ -186,7 +192,7 @@ export async function initiateStkPush(params: {
   const token = await getAccessToken();
   const ts = timestamp();
 
-  const res = await fetchWithTimeout(
+  const send = fetchWithTimeout(
     `${baseUrl()}/mpesa/stkpush/v1/processrequest`,
     {
       method: "POST",
@@ -211,11 +217,17 @@ export async function initiateStkPush(params: {
     STK_PUSH_TIMEOUT_MS,
     "STK push",
   );
+  const res = await send.catch((err: Error) => {
+    throw new StkAmbiguousError(err.message);
+  });
 
   const data = await res.json().catch(() => null);
   if (!res.ok || !data || data.ResponseCode !== "0") {
-    throw new Error(data?.errorMessage || data?.ResponseDescription || "STK push request failed");
+    // Only an answer that says what went wrong is a refusal.
+    const reason = data?.errorMessage || data?.ResponseDescription;
+    throw reason ? new Error(reason) : new StkAmbiguousError("STK push request failed");
   }
+  if (!data.CheckoutRequestID) throw new StkAmbiguousError("STK push was accepted without a CheckoutRequestID.");
 
   return {
     merchantRequestId: data.MerchantRequestID,
@@ -240,6 +252,8 @@ export interface StkQueryResult {
 // mid-flight (the payer hasn't answered the prompt yet). That is NOT a query
 // failure — it's the expected shape of "no result yet."
 const STILL_PROCESSING_ERROR_CODE = "500.001.1001";
+// The same thing reported as a normal answer instead of an error.
+const STILL_PROCESSING_RESULT_CODE = 4999;
 
 /**
  * Actively asks Daraja for the real outcome of a previously-sent STK Push,
@@ -291,13 +305,11 @@ export async function queryStkPushStatus(checkoutRequestId: string): Promise<Stk
     throw new Error("M-Pesa STK status query returned an unreadable response.");
   }
 
+  const code = data.ResultCode === undefined || data.ResultCode === null || data.ResultCode === "" ? NaN : Number(data.ResultCode);
   return {
     merchantRequestId: typeof data.MerchantRequestID === "string" ? data.MerchantRequestID : undefined,
     checkoutRequestId: typeof data.CheckoutRequestID === "string" ? data.CheckoutRequestID : checkoutRequestId,
-    resultCode:
-      data.ResultCode === undefined || data.ResultCode === null || data.ResultCode === ""
-        ? null
-        : Number(data.ResultCode),
+    resultCode: Number.isFinite(code) && code !== STILL_PROCESSING_RESULT_CODE ? code : null,
     resultDesc: data.ResultDesc ?? data.ResponseDescription ?? "",
   };
 }
