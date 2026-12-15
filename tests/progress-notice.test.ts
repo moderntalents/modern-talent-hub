@@ -30,6 +30,28 @@ describe("what the notice says", () => {
   });
 });
 
+describe("what a parent or guardian is told before approving", () => {
+  const flat = (p: string) => read(p).replace(/\s+/g, " ");
+  const page = flat("app/guardian/consent/page.tsx");
+  const policy = flat("app/privacy/page.tsx");
+
+  test("the permission page lists marks, feedback, progress notes, ratings and term assessment reports", () => {
+    const collected = page.slice(page.indexOf("What we collect about them"), page.indexOf("<H2>Live classes"));
+    assert.match(collected, /The marks and feedback their teachers give on their assignments\./);
+    assert.match(collected, /The progress notes, skill ratings and term assessment reports their coaches write about them\./);
+  });
+
+  test("it says who can read them, in line with the Privacy Policy", () => {
+    assert.match(page, /each term report once the coach publishes it/);
+    for (const text of [page, policy]) {
+      assert.match(text, /Other students and other coaches cannot/);
+      assert.match(text, /coaches can see the school name of the students enrolled with them, and it appears on the report/);
+    }
+    assert.match(policy, /The marks and feedback your teachers give on your assignments\./);
+    assert.match(policy, /The progress notes, skill ratings and term reports your coaches write about you\./);
+  });
+});
+
 describe("how it is shown", () => {
   test("it is given only the role and the account id, never a student's name, notes or reports", () => {
     const server = read("components/progress/ProgressNotice.tsx");
