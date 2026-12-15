@@ -61,6 +61,7 @@ supabase/
   migrations/0010_age_and_guardian_consent.sql      age check + parent/guardian consent for under-18s
   migrations/0011_messaging.sql                     student ↔ teacher messages + private PDF bucket
   migrations/0029_progress_and_term_reports.sql     coaches' progress notes + term assessment reports
+  migrations/0031_guard_paid_enrolments.sql         a priced activity can only be joined by paying
   seed.sql                  CBC subjects seed data
 legacy-prototype/           the original static clickable prototype (archived)
 capacitor.config.ts         Android packaging config (see section 5)
@@ -298,10 +299,12 @@ and is edited at **`/admin/settings`** — no redeploy needed.
   `platform_settings_history` (who, when, old → new). Values must be whole KSh between 1 and
   250,000 (enforced by a CHECK constraint as well as the form).
 - **Payments switch.** `/admin/settings` has a global ON/OFF (`platform_settings.payments_enabled`,
-  migration `0003_payments_toggle.sql`, seeded OFF; a missing row also means OFF). While OFF the
-  app is free: coaches are activated automatically on first dashboard visit, students can join
-  any published activity, prices display as "Free", and both STK Push endpoints return 403
-  instead of charging. Turn it ON when you have a Paybill/Till and Daraja credentials.
+  migration `0003_payments_toggle.sql`, seeded OFF; a missing row also means OFF). While OFF,
+  priced activities keep showing their price with "Payments opening soon" and can't be joined,
+  activities priced at 0 are free to join, and STK Push returns 403 instead of charging. A priced
+  activity is never joined without a completed payment, ON or OFF; migration
+  `0031_guard_paid_enrolments.sql` enforces that in the database too. Turn it ON when you have a
+  Paybill/Till and Daraja credentials.
   Coaches activated during the free period stay activated.
 - Coaches who were already approved before this feature are **not** auto-activated (when
   payments are ON); the

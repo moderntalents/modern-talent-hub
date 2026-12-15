@@ -24,10 +24,10 @@ export default async function AdminSettingsPage() {
             <p className="text-xs text-ink-faint">
               {paymentsOn
                 ? "Students pay for priced activities. Coaches never pay to join or to post."
-                : "Everything is free: students join any activity without paying."}
+                : "Priced activities show their price and \"Payments opening soon\", and can't be joined. Activities priced at 0 are free to join."}
             </p>
           </div>
-          <Badge tone={paymentsOn ? "success" : "warning"}>{paymentsOn ? "ON" : "OFF — free mode"}</Badge>
+          <Badge tone={paymentsOn ? "success" : "warning"}>{paymentsOn ? "ON" : "OFF"}</Badge>
         </div>
         <PaymentsToggle enabled={paymentsOn} />
       </Card>

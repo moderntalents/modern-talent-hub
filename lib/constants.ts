@@ -6,7 +6,7 @@ export const REVENUE_SPLIT = {
   platformPct: 30,
 } as const;
 
-// Global switch (boolean) in platform_settings. Off/missing = everything is free.
+// Global switch (boolean) in platform_settings. Off/missing = no one can pay, and priced activities can't be joined.
 export const PAYMENTS_ENABLED_KEY = "payments_enabled";
 
 export const CBC_SUBJECTS = [

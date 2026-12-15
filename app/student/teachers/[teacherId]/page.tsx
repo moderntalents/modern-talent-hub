@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getAccountStatus } from "@/lib/messaging-gate";
 import { getDirectoryTeacher } from "@/lib/directory/service";
 import { arePaymentsEnabled } from "@/lib/settings";
+import { joinOption, PAYMENTS_SOON } from "@/lib/enrolment";
 import { BILLING_LABELS, formatKes } from "@/lib/constants";
 import { canOpenConversation, subtitleOf } from "@/lib/directory/rules";
 import { Avatar } from "@/components/ui/Avatar";
@@ -136,7 +137,8 @@ export default async function StudentTeacherProfilePage({
                     <div className="min-w-0">
                       <p className="font-semibold break-words">{a.title}</p>
                       <p className="text-xs text-ink-faint break-words">
-                        {a.activity_type} · {paymentsOn && a.price > 0 ? `${formatKes(a.price)}${BILLING_LABELS[a.billing] ?? ""}` : "Free"}
+                        {a.activity_type} · {a.price > 0 ? `${formatKes(a.price)}${BILLING_LABELS[a.billing] ?? ""}` : "Free"}
+                        {joinOption(a.price, paymentsOn) === "opening_soon" && ` · ${PAYMENTS_SOON}`}
                       </p>
                     </div>
                     <span aria-hidden="true" className="text-ink-faint">

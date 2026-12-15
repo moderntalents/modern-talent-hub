@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
 import { getSignedUrl } from "@/lib/storage";
 import { arePaymentsEnabled } from "@/lib/settings";
+import { joinOption } from "@/lib/enrolment";
 import { isVideoFile } from "@/lib/uploads";
 import { StudentLiveCard } from "@/components/live/StudentLiveCard";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
@@ -37,9 +38,7 @@ export default async function ActivityDetailPage({
 
   if (!activity) notFound();
 
-  // Payments off => everything is free, whatever price the teacher listed.
-  const paymentsOn = await arePaymentsEnabled();
-  const effectivePrice = paymentsOn ? activity.price : 0;
+  const join = joinOption(activity.price, await arePaymentsEnabled());
 
   const materialLinks = await Promise.all(
     (materials ?? []).map(async (m) => ({ ...m, url: await getSignedUrl("activity-materials", m.storage_path) })),
@@ -70,15 +69,15 @@ export default async function ActivityDetailPage({
 
       <Card>
         <p className="font-head text-lg font-extrabold">
-          {effectivePrice > 0 ? formatKes(effectivePrice) : "Free"}
-          {effectivePrice > 0 && (
+          {activity.price > 0 ? formatKes(activity.price) : "Free"}
+          {activity.price > 0 && (
             <span className="text-sm font-normal text-ink-faint">{BILLING_LABELS[activity.billing]}</span>
           )}
         </p>
         <div className="mt-3">
           <SubscribeForm
             activityId={activity.id}
-            price={effectivePrice}
+            join={join}
             alreadySubscribed={subscription?.status === "active"}
           />
         </div>

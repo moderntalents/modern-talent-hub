@@ -6,7 +6,7 @@ type AdminClient = ReturnType<typeof createAdminClient>;
 
 /**
  * Whether the app is charging money at all. Only an explicit `true` in
- * platform_settings turns payments on; a missing row means free mode.
+ * platform_settings turns payments on; a missing row means off.
  * A read error throws (rather than guessing) so a database blip can never
  * silently grant — or block — access once payments are live.
  */

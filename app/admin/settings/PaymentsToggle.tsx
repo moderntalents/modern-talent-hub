@@ -29,7 +29,7 @@ export function PaymentsToggle({ enabled }: { enabled: boolean }) {
     <div className="flex flex-col gap-2">
       <div>
         <Button variant={enabled ? "outline" : "primary"} loading={pending} onClick={toggle}>
-          {enabled ? "Turn payments OFF (make everything free)" : "Turn payments ON"}
+          {enabled ? "Turn payments OFF" : "Turn payments ON"}
         </Button>
       </div>
       {error && <ErrorBanner message={error} />}

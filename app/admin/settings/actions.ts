@@ -27,6 +27,6 @@ export async function setPaymentsEnabled(enabled: boolean): Promise<SettingsActi
   revalidatePath("/teacher", "layout");
   return {
     ok: true,
-    message: enabled ? "Payments are ON." : "Payments are OFF — everything is free.",
+    message: enabled ? "Payments are ON." : "Payments are OFF. Priced activities can't be joined until payments are on.",
   };
 }

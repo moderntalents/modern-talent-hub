@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   try {
     if (!(await arePaymentsEnabled())) {
       return NextResponse.json(
-        { error: "Payments are switched off — activities are free to join right now." },
+        { error: "Payments are opening soon. You can't pay for this activity yet." },
         { status: 403 },
       );
     }

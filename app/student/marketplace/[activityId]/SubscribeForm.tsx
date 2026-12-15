@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Card";
 import { ErrorBanner } from "@/components/ui/EmptyState";
+import { PAYMENTS_SOON, type JoinOption } from "@/lib/enrolment";
 import { enrolFree } from "./actions";
 
 type PaymentPhase = "idle" | "awaiting_pin" | "confirmed" | "failed";
@@ -14,11 +15,11 @@ const POLL_TIMEOUT_MS = 2 * 60 * 1000; // Daraja STK prompts expire after ~60-90
 
 export function SubscribeForm({
   activityId,
-  price,
+  join,
   alreadySubscribed,
 }: {
   activityId: string;
-  price: number;
+  join: JoinOption;
   alreadySubscribed: boolean;
 }) {
   const router = useRouter();
@@ -38,7 +39,16 @@ export function SubscribeForm({
     return <p className="text-sm font-semibold text-[var(--success-text)]">✓ You&apos;re enrolled in this activity.</p>;
   }
 
-  if (price === 0) {
+  if (join === "opening_soon") {
+    return (
+      <div>
+        <p className="text-sm font-semibold">{PAYMENTS_SOON}</p>
+        <p className="text-xs text-ink-faint">You&apos;ll be able to pay and join here once payments open.</p>
+      </div>
+    );
+  }
+
+  if (join === "free") {
     return (
       <div className="flex flex-col gap-2">
         <Button
@@ -46,10 +56,11 @@ export function SubscribeForm({
             startTransition(async () => {
               setError(null);
               try {
-                await enrolFree(activityId);
-                router.refresh();
-              } catch (err) {
-                setError(err instanceof Error ? err.message : "Could not enrol.");
+                const result = await enrolFree(activityId);
+                if (result.error) setError(result.error);
+                else router.refresh();
+              } catch {
+                setError("Could not enrol. Please try again.");
               }
             })
           }
