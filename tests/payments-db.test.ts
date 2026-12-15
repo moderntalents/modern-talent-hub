@@ -63,7 +63,14 @@ describe("the migration itself", () => {
     for (const c of ["expected_amount", "merchant_request_id", "phone", "result_code", "result_desc", "callback_amount", "callback_phone", "paid_at", "confirmed_via", "callback_received_at", "last_queried_at", "query_attempts", "teacher_pct", "platform_pct", "credited_at", "needs_review", "phone_mismatch"]) {
       assert.ok(cols.includes(c), `missing column ${c}`);
     }
-    assert.equal(cols.length, 31, "14 original columns + 17 new ones");
+    // 14 original columns + 17 added by this migration (0013) + 2 added later by
+    // 0027_stk_reconciliation_sweep.sql (reconciliation_claimed_at, reconciliation_claim_token —
+    // internal reconciliation-claim bookkeeping; see tests/payer-phone-privacy.test.ts for the
+    // assertion that they are never exposed to authenticated users). createTestDb() applies every
+    // migration on disk, so this count reflects the table's current full shape, not just 0013's
+    // own additions — bump it deliberately whenever a migration changes this column count, exactly
+    // as happened here, rather than loosening this assertion.
+    assert.equal(cols.length, 33, "14 original columns + 17 from 0013 + 2 from 0027");
     const tables = (await many("select table_name from information_schema.tables where table_schema = 'public'")).map((r) => r.table_name);
     for (const t of ["platform_wallet", "wallet_ledger", "mpesa_callbacks"]) assert.ok(tables.includes(t), `missing table ${t}`);
     const idx = (await many("select indexname from pg_indexes where schemaname = 'public'")).map((r) => r.indexname);

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { applyStkCallback, parseStkCallback } from "@/lib/mpesa-payments";
+import { applyStkCallback, logCallback, parseStkCallback } from "@/lib/mpesa-payments";
 
 /**
  * Safaricom Daraja calls this URL directly (server-to-server) after the payer
@@ -49,6 +49,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ sec
     // throws for them; this is a last-resort net so an unexpected bug never
     // turns into an unhandled 500 that makes Daraja retry forever.
     console.error("[mpesa callback] unexpected error while applying callback:", err instanceof Error ? err.message : err);
+    // Best-effort audit trail for this otherwise-untracked case. logCallback
+    // already swallows its own insert failures internally, so this can never
+    // introduce a new way for the route to throw.
+    await logCallback(admin, {
+      outcome: "rejected",
+      outcomeDetail: "unhandled exception in callback route",
+      checkoutRequestId: parsed.checkoutRequestId,
+      merchantRequestId: parsed.merchantRequestId,
+      resultCode: parsed.resultCode,
+      payload,
+    });
   }
 
   // Daraja requires a 200 with this exact shape to stop retrying, regardless
