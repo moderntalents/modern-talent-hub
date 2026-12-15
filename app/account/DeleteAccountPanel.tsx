@@ -67,6 +67,7 @@ export function DeleteAccountPanel({ role }: { role: "student" | "teacher" }) {
           <li>Your login, name, email and phone number.</li>
           <li>Your grade, school and any details you added.</li>
           <li>Files you uploaded, your activity enrolments and live-class records.</li>
+          {role === "student" && <li>Your progress notes and term reports.</li>}
           {role === "teacher" && (
             <>
               <li>Your activities and their files, and any draft lessons.</li>

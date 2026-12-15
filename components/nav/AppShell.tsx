@@ -33,9 +33,9 @@ export function AppShell({
   }
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-6xl">
+    <div className="mx-auto flex min-h-screen w-full max-w-6xl print:min-h-0">
       {/* Desktop / tablet sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-surface p-4 md:flex">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-surface p-4 md:flex print:hidden">
         <div className="mb-6 flex items-center gap-2">
           <Image
             src="/icons/logo-mark.png"
@@ -81,9 +81,9 @@ export function AppShell({
         </button>
       </aside>
 
-      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col print:min-h-0">
         {/* Mobile top bar */}
-        <header className="sticky top-[var(--inset-top)] z-10 flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 md:hidden">
+        <header className="sticky top-[var(--inset-top)] z-10 flex items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 md:hidden print:hidden">
           <div className="flex min-w-0 items-center gap-2">
             <Image
               src="/icons/logo-mark.png"
@@ -104,10 +104,10 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 p-4 pb-[calc(6rem+var(--inset-bottom))] md:p-8 md:pb-8">{children}</main>
+        <main className="min-w-0 flex-1 p-4 pb-[calc(6rem+var(--inset-bottom))] md:p-8 md:pb-8 print:p-0">{children}</main>
 
         {/* Mobile bottom tabs */}
-        <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-surface pb-[var(--inset-bottom)] md:hidden">
+        <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-surface pb-[var(--inset-bottom)] md:hidden print:hidden">
           {navItems.map((item) => {
             const active = pathname === item.href;
             return (

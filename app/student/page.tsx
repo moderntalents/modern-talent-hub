@@ -49,6 +49,15 @@ export default async function StudentHome({
             <p className="text-xs text-ink-faint">Sports, arts, music &amp; more</p>
           </Card>
         </Link>
+        <Link href="/student/progress" className="col-span-2">
+          <Card className="flex items-center gap-3">
+            <span className="text-2xl">📈</span>
+            <div className="min-w-0">
+              <p className="font-semibold">My Progress</p>
+              <p className="text-xs text-ink-faint">Term reports and notes from your coaches</p>
+            </div>
+          </Card>
+        </Link>
       </div>
 
       <section aria-labelledby="find-coach-heading" className="flex min-w-0 flex-col gap-3">

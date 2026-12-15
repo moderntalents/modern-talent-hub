@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { CONTACT_EMAIL } from "@/lib/legal";
 import { removeUserMessaging } from "@/lib/messages/service";
 import { removeUserAvatars } from "@/lib/avatars/service";
+import { removeUserProgress } from "@/lib/progress/service";
 
 // "Delete my account" — the in-app deletion path Google Play requires.
 //
@@ -207,6 +208,10 @@ export async function deleteMyAccount(confirmation: string): Promise<DeleteAccou
     // profile row, and clears avatar_url, but nothing would delete the file). Throws if a file can't
     // be removed, so the deletion can simply be retried.
     await removeUserAvatars(admin, user.id);
+
+    // Progress notes and term reports. A student's are all deleted; a coach's drafts are deleted, and what
+    // they gave students stays with the students, unlinked. Needed on BOTH paths for the same reason.
+    await removeUserProgress(admin, user.id);
 
     if (keepRecords) {
       await scrubAccount(admin, user.id);

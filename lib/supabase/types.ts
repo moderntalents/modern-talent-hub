@@ -806,6 +806,92 @@ export interface Database {
           },
         ];
       };
+      // 0029_progress_and_term_reports.sql. Read-only for browsers; written by the functions below.
+      progress_entries: {
+        Row: {
+          id: string;
+          student_id: string;
+          activity_id: string | null;
+          teacher_id: string | null;
+          activity_title: string;
+          entry_date: string;
+          skill: string | null;
+          level: "beyond" | "meeting" | "approaching" | "below" | null;
+          note: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "progress_entries_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "progress_entries_teacher_id_fkey";
+            columns: ["teacher_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "progress_entries_activity_id_fkey";
+            columns: ["activity_id"];
+            isOneToOne: false;
+            referencedRelation: "activities";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      term_reports: {
+        Row: {
+          id: string;
+          student_id: string;
+          activity_id: string | null;
+          teacher_id: string | null;
+          year: number;
+          term: number;
+          status: "draft" | "published";
+          activity_title: string;
+          school_name: string | null;
+          activity_level: string | null;
+          report_date: string;
+          ratings: Json;
+          remarks: string;
+          published_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "term_reports_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "term_reports_teacher_id_fkey";
+            columns: ["teacher_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "term_reports_activity_id_fkey";
+            columns: ["activity_id"];
+            isOneToOne: false;
+            referencedRelation: "activities";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -985,6 +1071,62 @@ export interface Database {
       delete_message: {
         Args: { p_user: string; p_message: string };
         Returns: string | null;
+      };
+      // Server-only, from 0029_progress_and_term_reports.sql. Failures are raised as "progress:<reason>".
+      progress_roster: {
+        Args: { p_teacher: string };
+        Returns: {
+          student_id: string;
+          student_name: string;
+          school_name: string | null;
+          activity_id: string;
+          activity_title: string;
+          activity_type: string;
+          activity_level: string | null;
+        }[];
+      };
+      save_progress_entry: {
+        Args: {
+          p_teacher: string;
+          p_student: string;
+          p_activity: string;
+          p_entry: string | null;
+          p_date: string;
+          p_skill: string;
+          p_level: string | null;
+          p_note: string;
+        };
+        Returns: string;
+      };
+      delete_progress_entry: {
+        Args: { p_teacher: string; p_entry: string };
+        Returns: undefined;
+      };
+      save_term_report: {
+        Args: {
+          p_teacher: string;
+          p_student: string;
+          p_activity: string;
+          p_year: number;
+          p_term: number;
+          p_level: string;
+          p_report_date: string;
+          p_ratings: Json;
+          p_remarks: string;
+        };
+        Returns: string;
+      };
+      set_term_report_published: {
+        Args: { p_teacher: string; p_report: string; p_published: boolean };
+        Returns: undefined;
+      };
+      delete_term_report_draft: {
+        Args: { p_teacher: string; p_report: string };
+        Returns: undefined;
+      };
+      delete_user_progress: {
+        Args: { p_user: string };
+        Returns: undefined;
       };
     };
   };

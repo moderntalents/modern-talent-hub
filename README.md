@@ -60,6 +60,7 @@ supabase/
   migrations/0009_delete_user_identities.sql        account deletion: removes Google identities/sessions
   migrations/0010_age_and_guardian_consent.sql      age check + parent/guardian consent for under-18s
   migrations/0011_messaging.sql                     student ↔ teacher messages + private PDF bucket
+  migrations/0029_progress_and_term_reports.sql     coaches' progress notes + term assessment reports
   seed.sql                  CBC subjects seed data
 legacy-prototype/           the original static clickable prototype (archived)
 capacitor.config.ts         Android packaging config (see section 5)
