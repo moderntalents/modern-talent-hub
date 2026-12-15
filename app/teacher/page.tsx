@@ -4,6 +4,7 @@ import { getSessionProfile } from "@/lib/auth";
 import { formatKes } from "@/lib/constants";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ProgressNotice } from "@/components/progress/ProgressNotice";
 import { PAYMENT_VISIBLE_COLUMNS } from "@/lib/payment-columns";
 
 export default async function TeacherHome() {
@@ -42,6 +43,8 @@ export default async function TeacherHome() {
         <h1 className="font-head text-xl font-extrabold">Karibu, {session!.profile.full_name.split(" ")[0]}</h1>
         <p className="text-sm text-ink-soft">Your teaching &amp; earnings overview.</p>
       </div>
+
+      <ProgressNotice role="teacher" userId={session!.user.id} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <Card>

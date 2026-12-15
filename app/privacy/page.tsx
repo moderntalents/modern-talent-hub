@@ -99,7 +99,10 @@ export default function PrivacyPolicyPage() {
           Your IP address and browser or device type appear in our hosting and security logs. We also keep short-lived
           security records (for example, to limit repeated sign-up or password-reset requests) for up to a day.
         </li>
-        <li>A cookie or similar storage on your device that keeps you signed in. We do not use advertising or tracking cookies.</li>
+        <li>
+          A cookie or similar storage on your device that keeps you signed in, and one that remembers that you closed a notice.
+          We do not use advertising or tracking cookies.
+        </li>
       </UL>
 
       <H2>Why we use it</H2>

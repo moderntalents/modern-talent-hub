@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ProgressNotice } from "@/components/progress/ProgressNotice";
 import { normalizeSearch } from "@/lib/directory/rules";
 import { CoachBrowser } from "@/components/directory/CoachBrowser";
 
@@ -33,6 +34,8 @@ export default async function StudentHome({
         </h1>
         <p className="text-sm text-ink-soft">Your learning &amp; activities in one place.</p>
       </div>
+
+      <ProgressNotice role="student" userId={session!.user.id} />
 
       <div className="grid grid-cols-2 gap-3">
         <Link href="/student/subjects">
