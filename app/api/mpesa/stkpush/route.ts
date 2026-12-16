@@ -17,6 +17,9 @@ const PAYMENT_IN_PROGRESS =
   "We're still confirming your last payment request. Check your phone, or try again in a minute. " +
   "If M-Pesa already took the money, don't pay again; contact support.";
 
+const PAYMENT_NOT_SENT =
+  "M-Pesa couldn't send the payment request. You haven't been charged. Check the phone number and try again, or contact support.";
+
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {
@@ -205,7 +208,7 @@ export async function POST(request: Request) {
     if (linkError) {
       // The callback still finds this payment by its own address; only status checks need this id.
       console.error(
-        `[stkpush] STK sent but could not store checkout_request_id ${stk.checkoutRequestId} for payment ${transaction.id}:`,
+        `[stkpush] STK sent but could not store its request id for payment ${transaction.id}:`,
         linkError.message,
       );
     }
@@ -224,9 +227,6 @@ export async function POST(request: Request) {
     console.error(`[stkpush] no prompt was sent for payment ${transaction.id}:`, err instanceof Error ? err.message : err);
     await admin.from("payment_transactions").update({ status: "failed" }).eq("id", transaction.id);
 
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "STK push failed." },
-      { status: 502 },
-    );
+    return NextResponse.json({ error: PAYMENT_NOT_SENT }, { status: 502 });
   }
 }

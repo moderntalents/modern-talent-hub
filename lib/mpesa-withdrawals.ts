@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { safeProviderCode } from "@/lib/mpesa";
 import type { Json } from "@/lib/supabase/types";
 
 type AdminClient = ReturnType<typeof createAdminClient>;
@@ -29,7 +30,6 @@ export function parseB2CCallback(payload: unknown): ParsedB2CCallback | null {
         OriginatorConversationID?: unknown;
         TransactionID?: unknown;
         ResultCode?: unknown;
-        ResultDesc?: unknown;
         ResultParameters?: { ResultParameter?: ResultParameter[] };
       }
     | undefined;
@@ -50,7 +50,8 @@ export function parseB2CCallback(payload: unknown): ParsedB2CCallback | null {
     conversationId: result.ConversationID,
     originatorConversationId: typeof result.OriginatorConversationID === "string" ? result.OriginatorConversationID : null,
     resultCode,
-    resultDesc: typeof result.ResultDesc === "string" ? result.ResultDesc : "",
+    // Never Safaricom's own text, which can repeat what we sent it (see lib/mpesa.ts).
+    resultDesc: `M-Pesa reported result code ${safeProviderCode(resultCode)}.`,
     transactionReceipt: receipt === undefined ? null : String(receipt),
     transactionAmount: txAmount === undefined ? null : Number(txAmount),
     // Daraja's top-level Result.TransactionID — not assumed identical to

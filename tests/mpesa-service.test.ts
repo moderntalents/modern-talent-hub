@@ -100,12 +100,12 @@ describe("STK Push (CustomerPayBillOnline)", () => {
     assert.equal(result.merchantRequestId, "mr-1");
   });
 
-  test("a Daraja-side rejection (non-zero ResponseCode) throws with Daraja's own message", async () => {
+  test("a Daraja-side rejection (non-zero ResponseCode) throws with its code and never its message", async () => {
     const { initiateStkPush } = await import("@/lib/mpesa");
     mockFetch(withToken(async () => jsonResponse({ ResponseCode: "1", errorMessage: "Invalid PartyA" }, 200)));
     await assert.rejects(
       initiateStkPush({ phoneNumber: "254712345678", amount: 500, accountReference: "MTH-1", transactionDesc: "x" }),
-      /Invalid PartyA/,
+      (e: Error) => /refused.*code 1\)/.test(e.message) && !e.message.includes("Invalid PartyA"),
     );
   });
 

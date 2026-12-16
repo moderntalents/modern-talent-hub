@@ -823,6 +823,183 @@ describe("the database holds even if the website is wrong", () => {
   });
 });
 
+describe("nothing Safaricom writes can leak (its text may repeat the callback address and the secrets in it)", () => {
+  const MARKER = "RAW-PROVIDER-TEXT";
+  const FORBIDDEN = [
+    MARKER,
+    SECRET,
+    "bypass-value-4",
+    "x-vercel-protection-bypass",
+    "/api/mpesa/callback",
+    "staging.example.test",
+    ENV.MPESA_CONSUMER_KEY,
+    ENV.MPESA_CONSUMER_SECRET,
+    ENV.MPESA_PASSKEY,
+  ];
+  // Everything we hold that must stay secret, as a careless or hostile reply would repeat it.
+  const hostile = () =>
+    `${MARKER} Bad Request - Invalid CallBackURL ${prompts.at(-1)?.body.CallBackURL ?? ENV.MPESA_CALLBACK_URL} ${Object.values(ENV).join(" ")}`;
+  const clean = (what: string, value: unknown) => {
+    const shown = value instanceof Error ? `${value.message} ${value.stack} ${JSON.stringify(value)}` : typeof value === "string" ? value : JSON.stringify(value);
+    for (const f of FORBIDDEN) assert.ok(!shown.includes(f), `${what} contains ${f === MARKER ? "Safaricom's own text" : `"${f.slice(0, 12)}..."`}`);
+  };
+
+  let output: string[];
+  beforeEach(() => {
+    output = [];
+    for (const method of ["error", "warn", "log", "info", "debug"] as const) {
+      mock.method(console, method, (...a: unknown[]) => output.push(a.map((x) => (x instanceof Error ? `${x.message} ${x.stack}` : String(x))).join(" ")));
+    }
+  });
+  afterEach(() => {
+    for (const method of ["warn", "log", "info", "debug"] as const) mock.method(console, method, () => {});
+  });
+
+  /** Answers one kind of request with `body`; everything else as usual. */
+  function safaricomSays(part: "/oauth/" | "/stkpush/" | "/stkpushquery/" | "/b2c/", body: () => unknown, status: number) {
+    const usual = globalThis.fetch;
+    globalThis.fetch = (async (input: unknown, init?: RequestInit) => {
+      if (!String(input).includes(part)) return usual(input as string, init);
+      if (part === "/stkpush/") prompts.push({ id: "refused", body: JSON.parse(String(init?.body)) });
+      const b = body();
+      if (b instanceof Error) throw b;
+      return new Response(typeof b === "string" ? b : JSON.stringify(b), { status });
+    }) as typeof fetch;
+  }
+  /** Everything kept or shown anywhere: logs, payments, confirmations, the admin list and emails. */
+  async function nothingLeaked() {
+    clean("the log", output.join("\n"));
+    clean("a payment", (await db.query("select * from payment_transactions")).rows);
+    clean("a stored confirmation", (await db.query("select * from mpesa_callbacks")).rows);
+    clean("the admin list", (await db.query("select * from payment_attention_items()")).rows);
+    clean("an email", mails);
+  }
+
+  const replies: [string, () => unknown, number][] = [
+    ["an error message", () => ({ errorCode: "400.002.02", errorMessage: hostile() }), 400],
+    ["a description", () => ({ ResponseCode: "1", ResponseDescription: hostile() }), 200],
+    ["its code fields", () => ({ errorCode: hostile(), ResponseCode: hostile(), errorMessage: "no" }), 400],
+    ["a code that is one of our secrets", () => ({ errorCode: SECRET, errorMessage: "no" }), 400],
+    ["nested data", () => ({ errorMessage: { detail: hostile() }, errorCode: [hostile()] }), 400],
+    ["a code that can't be read as text", () => ({ errorMessage: hostile(), errorCode: { toString: hostile() }, ResponseCode: { toString: null } }), 500],
+    ["a web page instead of data", () => `<html>${hostile()}</html>`, 502],
+    ["a reply with no request id", () => ({ ResponseCode: "0", ResponseDescription: hostile() }), 200],
+    ["a connection error", () => new TypeError("fetch failed", { cause: new Error(hostile()) }), 0],
+    ["a connection error's message", () => new TypeError(hostile()), 0],
+  ];
+
+  for (const [name, body, status] of replies) {
+    test(`payment request refused or lost, with secrets in ${name}: neither the student nor the log sees them`, async () => {
+      safaricomSays("/stkpush/", body, status);
+      const r = await pay();
+      assert.equal(r.status, 502);
+      clean("the student's message", r.body);
+      assert.match(r.body.error!, /haven't been charged|still confirming/);
+      assert.ok(output.length > 0, "the failure is still logged");
+      await nothingLeaked();
+    });
+
+    test(`sign-in refused, with secrets in ${name}`, async () => {
+      safaricomSays("/oauth/", body, status || 500);
+      const r = await pay();
+      assert.equal(r.status, 502);
+      clean("the student's message", r.body);
+      visitor = ID.ADMIN;
+      clean("the administrator's message", await checkMpesaSignIn());
+      await nothingLeaked();
+    });
+
+    test(`status check fails, with secrets in ${name}`, async () => {
+      const { body: started } = await pay();
+      safaricomSays("/stkpushquery/", body, status || 500);
+      clean("the student's answer", await askAbout(started.transactionId!));
+      await pass(5);
+      clean("the scheduled check's answer", await sweep());
+      await nothingLeaked();
+    });
+  }
+
+  test("a refusal keeps only the code, and the student can pay again", async () => {
+    const usual = globalThis.fetch;
+    safaricomSays("/stkpush/", () => ({ errorCode: "400.002.02", errorMessage: hostile() }), 400);
+    const r = await pay();
+    assert.equal(r.body.error, "M-Pesa couldn't send the payment request. You haven't been charged. Check the phone number and try again, or contact support.");
+    assert.ok(output.some((l) => l.includes("HTTP 400, code 400.002.02")));
+    assert.deepEqual(await states(), ["failed"]);
+    globalThis.fetch = usual;
+    assert.equal((await pay()).status, 200);
+  });
+
+  for (const code of [1032, 1037, 2001, 9999]) {
+    test(`result ${code} with secrets in its description is recorded in our words, from a status check or a confirmation`, async () => {
+      const first = await pay();
+      safaricomSays("/stkpushquery/", () => ({ ResponseCode: "0", ResultCode: String(code), ResultDesc: hostile(), ResponseDescription: hostile() }), 200);
+      clean("the student's answer", await askAbout(first.body.transactionId!));
+      assert.deepEqual(await states(), ["failed"]);
+      const second = await pay();
+      const stkCallback = { CheckoutRequestID: "co-2", MerchantRequestID: "mr-2", ResultCode: code, ResultDesc: hostile() };
+      const request = new Request("http://x", { method: "POST", body: JSON.stringify({ Body: { stkCallback } }) });
+      clean("our reply", await (await paymentCallback(request, { params: Promise.resolve({ secret: SECRET, paymentId: second.body.transactionId! }) })).json());
+      assert.deepEqual(await states(), ["failed", "failed"]);
+      const kept = (await db.query<{ result_code: number; result_desc: string }>("select result_code, result_desc from payment_transactions")).rows;
+      assert.ok(kept.every((k) => k.result_code === code && k.result_desc.length > 0));
+      const stored = (await db.query<{ code: string }>("select payload #>> '{Body,stkCallback,ResultCode}' as code from mpesa_callbacks")).rows;
+      assert.ok(stored.length > 0 && stored.every((s) => s.code === String(code)), "the code is still on record");
+      await nothingLeaked();
+    });
+  }
+
+  test("a successful confirmation with secrets in its description still enrols the student and leaks nothing", async () => {
+    await pay();
+    const Item = [{ Name: "Amount", Value: 1000 }, { Name: "MpesaReceiptNumber", Value: "LEAKTEST01" }, { Name: "PhoneNumber", Value: Number(PHONE) }];
+    const stkCallback = { CheckoutRequestID: "co-1", MerchantRequestID: "mr-1", ResultCode: 0, ResultDesc: hostile(), CallbackMetadata: { Item } };
+    await callback(new Request("http://x", { method: "POST", body: JSON.stringify({ Body: { stkCallback } }) }), { params: Promise.resolve({ secret: SECRET }) });
+    await settledOnce();
+    const { rows } = await db.query<{ receipt: string }>("select mpesa_callback_item(payload, 'MpesaReceiptNumber') as receipt from mpesa_callbacks");
+    assert.ok(rows.length > 0 && rows.every((x) => x.receipt === "LEAKTEST01"), "the evidence an administrator needs is kept");
+    await nothingLeaked();
+  });
+
+  test("a crash while a confirmation is being handled, or a wrong secret, leaks nothing", async () => {
+    await pay();
+    const send = (secret: string, body: string) => callback(new Request(ENV.MPESA_CALLBACK_URL, { method: "POST", body }), { params: Promise.resolve({ secret }) });
+    const paid = JSON.stringify({ Body: { stkCallback: { CheckoutRequestID: "co-1", ResultCode: 0, ResultDesc: hostile(), CallbackMetadata: { Item: [{ Name: "Amount", Value: 1000 }] } } } });
+    for (const [secret, body] of [["wrong-secret", paid], [SECRET, hostile()], [SECRET, JSON.stringify({ text: hostile() })]]) {
+      clean("our reply", await (await send(secret, body)).json());
+    }
+    await db.exec("alter function payment_already_covered(uuid) rename to payment_already_covered_gone");
+    clean("our reply", await (await send(SECRET, paid)).json());
+    await db.exec("alter function payment_already_covered_gone(uuid) rename to payment_already_covered");
+    assert.ok(output.some((l) => l.includes("[mpesa callback]")));
+    await nothingLeaked();
+  });
+
+  test("payout refusals and results keep only codes too", async () => {
+    const { initiateB2CPayout, B2CAmbiguousError } = await import("@/lib/mpesa");
+    const { parseB2CCallback } = await import("@/lib/mpesa-withdrawals");
+    const extra = { MPESA_INITIATOR_NAME: "init", MPESA_SECURITY_CREDENTIAL: "credential-value-6", MPESA_B2C_RESULT_URL: `https://x.test/${SECRET}`, MPESA_B2C_TIMEOUT_URL: `https://x.test/${SECRET}` };
+    Object.assign(process.env, extra);
+    try {
+      const usual = globalThis.fetch;
+      for (const [name, body, status] of replies) {
+        if (name === "a reply with no request id") continue; // accepted: not a refusal
+        globalThis.fetch = usual;
+        safaricomSays("/b2c/", body, status || 500);
+        await assert.rejects(initiateB2CPayout({ phoneNumber: PHONE, amount: 10, remarks: "x", originatorConversationId: "a" }), (e: Error) => {
+          assert.equal(e instanceof B2CAmbiguousError, name !== "a description", "only a clear refusal may return the money to the wallet");
+          clean(`the payout error (${name})`, e);
+          return true;
+        });
+      }
+    } finally {
+      for (const k of Object.keys(extra)) delete process.env[k];
+    }
+    const parsed = parseB2CCallback({ Result: { ConversationID: "c", ResultCode: 2001, ResultDesc: hostile() } });
+    assert.equal(parsed!.resultCode, 2001);
+    clean("the payout result", parsed);
+  });
+});
+
 test("the migration can be run twice, changes no existing record, and works on a database without 0022, like Production", async () => {
   const old = await createTestDb({ include: (file) => file < "0032" && !file.startsWith("0022") });
   await seedWorld(old);

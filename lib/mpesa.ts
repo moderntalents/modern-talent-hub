@@ -152,10 +152,31 @@ function password(ts: string): string {
  */
 export class StkAmbiguousError extends Error {}
 
+// Safaricom's own wording can repeat what we sent it, including the callback address and the secrets in it. So its
+// text stops in this file: everything outside gets our wording and, at most, a code made only of numbers.
+
+/** The first value that is a plain Safaricom code such as "1" or "400.002.02"; anything else is "unknown". */
+export function safeProviderCode(...values: unknown[]): string {
+  const code = values.find((v) => (typeof v === "string" || typeof v === "number") && /^\d{1,6}(\.\d{1,6}){0,3}$/.test(String(v)));
+  return code === undefined ? "unknown" : String(code);
+}
+
+const RESULT_TEXT: Record<number, string> = {
+  0: "M-Pesa confirmed the payment.",
+  1: "The payer's M-Pesa balance was too low.",
+  1019: "The payment request expired.",
+  1032: "The payer cancelled the request.",
+  1037: "The payer's phone could not be reached, or the request timed out.",
+  2001: "The wrong M-Pesa PIN was entered.",
+};
+/** What a payment's result code means, in our words. */
+export function describeResult(resultCode: number): string {
+  return RESULT_TEXT[resultCode] ?? `M-Pesa reported result code ${safeProviderCode(resultCode)}.`;
+}
+
 export interface StkPushResult {
   merchantRequestId: string;
   checkoutRequestId: string;
-  responseDescription: string;
 }
 
 /**
@@ -224,15 +245,17 @@ export async function initiateStkPush(params: {
   const data = await res.json().catch(() => null);
   if (!res.ok || !data || data.ResponseCode !== "0") {
     // Only an answer that says what went wrong is a refusal.
-    const reason = data?.errorMessage || data?.ResponseDescription;
-    throw reason ? new Error(reason) : new StkAmbiguousError("STK push request failed");
+    const refused = data?.errorMessage || data?.ResponseDescription;
+    const code = safeProviderCode(data?.errorCode, data?.ResponseCode);
+    throw refused
+      ? new Error(`M-Pesa refused the payment request (HTTP ${res.status}, code ${code}).`)
+      : new StkAmbiguousError(`M-Pesa gave no clear answer to the payment request (HTTP ${res.status}, code ${code}).`);
   }
   if (!data.CheckoutRequestID) throw new StkAmbiguousError("STK push was accepted without a CheckoutRequestID.");
 
   return {
     merchantRequestId: data.MerchantRequestID,
     checkoutRequestId: data.CheckoutRequestID,
-    responseDescription: data.ResponseDescription,
   };
 }
 
@@ -245,6 +268,7 @@ export interface StkQueryResult {
    * cancelled, timed out, insufficient funds, etc.) is an actual outcome.
    */
   resultCode: number | null;
+  /** Our wording, never Safaricom's. */
   resultDesc: string;
 }
 
@@ -300,18 +324,19 @@ export async function queryStkPushStatus(checkoutRequestId: string): Promise<Stk
     if (data?.errorCode === STILL_PROCESSING_ERROR_CODE && /process|^$/i.test(data.errorMessage ?? "")) {
       return { checkoutRequestId, resultCode: null, resultDesc: "still processing" };
     }
-    throw new Error(data?.errorMessage || `M-Pesa STK status query failed (HTTP ${res.status})`);
+    throw new Error(`M-Pesa STK status query failed (HTTP ${res.status}, code ${safeProviderCode(data?.errorCode)}).`);
   }
   if (!data) {
     throw new Error("M-Pesa STK status query returned an unreadable response.");
   }
 
   const code = data.ResultCode === undefined || data.ResultCode === null || data.ResultCode === "" ? NaN : Number(data.ResultCode);
+  const resultCode = Number.isFinite(code) && code !== STILL_PROCESSING_RESULT_CODE ? code : null;
   return {
     merchantRequestId: typeof data.MerchantRequestID === "string" ? data.MerchantRequestID : undefined,
     checkoutRequestId: typeof data.CheckoutRequestID === "string" ? data.CheckoutRequestID : checkoutRequestId,
-    resultCode: Number.isFinite(code) && code !== STILL_PROCESSING_RESULT_CODE ? code : null,
-    resultDesc: data.ResultDesc ?? data.ResponseDescription ?? "",
+    resultCode,
+    resultDesc: resultCode === null ? "still processing" : describeResult(resultCode),
   };
 }
 
@@ -343,7 +368,6 @@ function requireB2CConfigured() {
 export interface B2CPayoutResult {
   conversationId: string;
   originatorConversationId: string;
-  responseDescription: string;
 }
 
 /**
@@ -428,19 +452,17 @@ export async function initiateB2CPayout(params: {
       return {
         conversationId: data.ConversationID,
         originatorConversationId: data.OriginatorConversationID,
-        responseDescription: data.ResponseDescription,
       };
     }
-    // Deliberately no response body in errors beyond ResponseDescription: Daraja's
-    // B2C error payloads can echo request details, and SecurityCredential must
+    // Never Daraja's own text: it can echo request details, and SecurityCredential must
     // never surface in a log or an error message a caller might display.
-    throw new Error(data.errorMessage || data.ResponseDescription || "B2C payout request failed");
+    throw new Error(`M-Pesa refused the payout request (code ${safeProviderCode(data.errorCode, data.ResponseCode)}).`);
   }
 
   // An HTTP-level error, or a response we can't confidently interpret — Safaricom
   // responded, but not in a way we can safely read as "definitely nothing was
   // queued." Ambiguous, not a confirmed rejection.
   throw new B2CAmbiguousError(
-    data?.errorMessage || data?.ResponseDescription || `B2C payout request returned an unreadable response (HTTP ${res.status}).`,
+    `B2C payout request returned an unreadable response (HTTP ${res.status}, code ${safeProviderCode(data?.errorCode, data?.ResponseCode)}).`,
   );
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeKenyanPhone } from "@/lib/phone";
-import { queryStkPushStatus } from "@/lib/mpesa";
+import { describeResult, queryStkPushStatus } from "@/lib/mpesa";
 import type {
   ConfirmedVia,
   Database,
@@ -22,7 +22,6 @@ export interface ParsedStkCallback {
   checkoutRequestId: string;
   merchantRequestId?: string;
   resultCode: number;
-  resultDesc: string;
   amount: number | null;
   receipt: string | null;
   phone: string | null;
@@ -39,7 +38,6 @@ export function parseStkCallback(payload: unknown): ParsedStkCallback | null {
         CheckoutRequestID?: unknown;
         MerchantRequestID?: unknown;
         ResultCode?: unknown;
-        ResultDesc?: unknown;
         CallbackMetadata?: { Item?: CallbackItem[] };
       }
     | undefined;
@@ -64,7 +62,6 @@ export function parseStkCallback(payload: unknown): ParsedStkCallback | null {
     checkoutRequestId: stkCallback.CheckoutRequestID,
     merchantRequestId: typeof stkCallback.MerchantRequestID === "string" ? stkCallback.MerchantRequestID : undefined,
     resultCode,
-    resultDesc: typeof stkCallback.ResultDesc === "string" ? stkCallback.ResultDesc : "",
     amount: rawAmount === undefined ? null : Number(rawAmount),
     receipt: rawReceipt === undefined ? null : String(rawReceipt),
     phone: rawPhone === undefined ? null : String(rawPhone),
@@ -123,6 +120,16 @@ export function phoneMatches(expectedPhone: string | null, callbackPhone: string
 // mpesa_callbacks audit log
 // ============================================================================
 
+/** The callback as Safaricom sent it, except its free text, which is replaced by what the result code means. */
+function withoutProviderText(payload: Json): Json {
+  const stkCallback = (payload as { Body?: { stkCallback?: Record<string, Json> } } | null)?.Body?.stkCallback;
+  if (!stkCallback || stkCallback.ResultDesc === undefined) return payload;
+  return {
+    ...(payload as Record<string, Json>),
+    Body: { ...(payload as { Body: Record<string, Json> }).Body, stkCallback: { ...stkCallback, ResultDesc: describeResult(Number(stkCallback.ResultCode)) } },
+  };
+}
+
 export async function logCallback(
   admin: AdminClient,
   fields: {
@@ -145,7 +152,7 @@ export async function logCallback(
       checkout_request_id: fields.checkoutRequestId,
       merchant_request_id: fields.merchantRequestId ?? null,
       result_code: fields.resultCode,
-      payload: fields.payload,
+      payload: withoutProviderText(fields.payload),
       payment_transaction_id: fields.paymentTransactionId ?? null,
     })
     .select("id")
@@ -277,6 +284,7 @@ export async function applyStkCallback(
   };
 
   // Looks again if the payment changed while we were deciding (for example a status check finished first).
+  let paymentId = "";
   for (let attempt = 0; attempt < 3; attempt++) {
     const { data, error } = await findPayment(admin, parsed.checkoutRequestId, paymentRef);
     if (error) {
@@ -286,6 +294,7 @@ export async function applyStkCallback(
     if (!data) return finish("unmatched", "no matching payment_transactions row");
 
     const row = data as PaymentRow;
+    paymentId = row.id;
     const decision = await decide(admin, row, parsed);
     if (!decision.change) return finish(decision.outcome, decision.detail, row.id);
 
@@ -294,10 +303,10 @@ export async function applyStkCallback(
     if (result === "done") return finish(decision.outcome, decision.detail, row.id);
 
     const paid = parsed.resultCode === 0 ? "PAID but " : "";
-    console.error(`[mpesa callback] ${paid}could not update payment ${row.id} (${parsed.checkoutRequestId}):`, result.error);
+    console.error(`[mpesa callback] ${paid}could not update payment ${row.id}:`, result.error);
     return finish("rejected", "payment update failed — needs manual review", row.id);
   }
-  console.error(`[mpesa callback] payment for ${parsed.checkoutRequestId} kept changing; nothing was applied.`);
+  console.error(`[mpesa callback] payment ${paymentId} kept changing; nothing was applied.`);
   return finish("rejected", "payment kept changing");
 }
 
@@ -322,12 +331,12 @@ async function decide(
     if (!isOpen(row) || row.status === "expired") return { outcome: "duplicate", detail: `payment already ${row.status}` };
     return {
       outcome: "failed_recorded",
-      detail: parsed.resultDesc,
+      detail: describeResult(parsed.resultCode),
       change: {
         ...ids,
         status: "failed",
         result_code: parsed.resultCode,
-        result_desc: parsed.resultDesc || null,
+        result_desc: describeResult(parsed.resultCode),
         callback_received_at: received.callback_received_at,
       },
     };
@@ -400,7 +409,7 @@ async function decide(
       ...received,
       status: "completed",
       result_code: 0,
-      result_desc: parsed.resultDesc || null,
+      result_desc: describeResult(0),
       confirmed_via: "callback",
       provider_reference: parsed.receipt ?? "",
       paid_at: (parseDarajaTimestamp(parsed.transactionDate) ?? new Date()).toISOString(),
@@ -528,7 +537,7 @@ export async function reconcilePendingPayment(
     if (result.resultCode !== 0) {
       // An `expired` payment can only still be paid; M-Pesa saying it wasn't changes nothing.
       if (row.status === "expired") return { outcome: "already_final", status: row.status };
-      return await apply("failed", { status: "failed", result_code: result.resultCode, result_desc: result.resultDesc || null });
+      return await apply("failed", { status: "failed", result_code: result.resultCode, result_desc: describeResult(result.resultCode) });
     }
 
     if (await alreadyCovered(admin, row)) {
@@ -544,7 +553,7 @@ export async function reconcilePendingPayment(
     return await apply("completed", {
       status: "completed",
       result_code: 0,
-      result_desc: result.resultDesc || null,
+      result_desc: describeResult(0),
       confirmed_via: "query",
       ...(result.merchantRequestId && { merchant_request_id: result.merchantRequestId }),
       paid_at: new Date().toISOString(),

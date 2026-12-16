@@ -57,7 +57,7 @@ describe("parseStkCallback", () => {
     const parsed = parseStkCallback(failurePayload());
     assert.ok(parsed);
     assert.equal(parsed!.resultCode, 1032);
-    assert.equal(parsed!.resultDesc, "Request cancelled by user");
+    assert.ok(!JSON.stringify(parsed).includes("Request cancelled by user"), "Safaricom's own text is not kept");
     assert.equal(parsed!.amount, null);
     assert.equal(parsed!.receipt, null);
     assert.equal(parsed!.phone, null);

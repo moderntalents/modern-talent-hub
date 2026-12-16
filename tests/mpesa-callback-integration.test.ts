@@ -123,7 +123,7 @@ describe("applyStkCallback — failure", () => {
     assert.equal(await status(p.id), "failed");
     const r = await row(p.id);
     assert.equal(r.result_code, 1032);
-    assert.equal(r.result_desc, "Request cancelled by user");
+    assert.equal(r.result_desc, "The payer cancelled the request.");
 
     assert.deepEqual(await wallets(db), before, "nothing is credited for a failed payment");
     assert.deepEqual(await callbackLogOutcomes("co-fail-1"), ["received", "failed_recorded"]);
