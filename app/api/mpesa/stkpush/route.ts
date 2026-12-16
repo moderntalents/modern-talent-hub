@@ -3,11 +3,11 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   initiateStkPush,
-  isMpesaConfigured,
   StkAmbiguousError,
   validatePaymentAmount,
   TRANSACTION_DESC_MAX_LENGTH,
 } from "@/lib/mpesa";
+import { mpesaConfigProblems } from "@/lib/mpesa-config";
 import { settleEarlierPayment } from "@/lib/mpesa-payments";
 import { normalizeKenyanPhone as normalizePhone } from "@/lib/phone";
 import { arePaymentsEnabled } from "@/lib/settings";
@@ -43,13 +43,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Could not check payment settings. Try again shortly." }, { status: 500 });
   }
 
-  if (!isMpesaConfigured()) {
+  // Fail closed: with a wrong setting a student could pay and we would never hear about it.
+  const problems = mpesaConfigProblems();
+  if (problems.length > 0) {
+    console.error(`[stkpush] M-Pesa settings missing or wrong: ${problems.join(", ")}`);
     return NextResponse.json(
-      {
-        error:
-          "M-Pesa payments are not configured on this deployment yet. " +
-          "An administrator needs to set the MPESA_* environment variables.",
-      },
+      { error: "M-Pesa payments aren't available right now. You haven't been charged." },
       { status: 503 },
     );
   }
@@ -153,7 +152,10 @@ export async function POST(request: Request) {
         { status: 409 },
       );
     }
-    if (earlier.state === "waiting") return NextResponse.json({ error: PAYMENT_IN_PROGRESS }, { status: 409 });
+    if (earlier.state === "waiting") {
+      // With the id, the page goes on watching that payment.
+      return NextResponse.json({ error: PAYMENT_IN_PROGRESS, transactionId: earlier.paymentId }, { status: 409 });
+    }
   } catch (err) {
     console.error("[stkpush] earlier payment check failed:", err instanceof Error ? err.message : err);
     return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
@@ -171,6 +173,8 @@ export async function POST(request: Request) {
       // Recorded so the callback can later verify the payer's phone matches
       // the number the STK prompt was actually sent to.
       phone: phoneNumber,
+      // From here on the prompt may reach the phone, so losing Safaricom's reply never counts as "not sent".
+      prompt_requested_at: new Date().toISOString(),
     })
     .select()
     .single();
@@ -191,6 +195,7 @@ export async function POST(request: Request) {
       // TransactionDesc is capped, so it's truncated here rather than left to
       // fail the STK push for any activity with a longer title.
       transactionDesc: activity.title.slice(0, TRANSACTION_DESC_MAX_LENGTH),
+      paymentId: transaction.id,
     });
 
     const { error: linkError } = await admin
@@ -198,8 +203,7 @@ export async function POST(request: Request) {
       .update({ checkout_request_id: stk.checkoutRequestId, merchant_request_id: stk.merchantRequestId })
       .eq("id", transaction.id);
     if (linkError) {
-      // The prompt is already on the student's phone; without this link the
-      // callback can't find the row. Surface it loudly for manual reconciliation.
+      // The callback still finds this payment by its own address; only status checks need this id.
       console.error(
         `[stkpush] STK sent but could not store checkout_request_id ${stk.checkoutRequestId} for payment ${transaction.id}:`,
         linkError.message,
@@ -213,10 +217,11 @@ export async function POST(request: Request) {
     });
   } catch (err) {
     if (err instanceof StkAmbiguousError) {
-      // Left pending: settleEarlierPayment blocks another prompt until this one can no longer be paid.
+      // Left pending: the callback can still settle it, and no second prompt goes out until it is settled.
       console.error(`[stkpush] no clear answer from Safaricom for payment ${transaction.id}:`, err.message);
-      return NextResponse.json({ error: PAYMENT_IN_PROGRESS }, { status: 502 });
+      return NextResponse.json({ error: PAYMENT_IN_PROGRESS, transactionId: transaction.id }, { status: 502 });
     }
+    console.error(`[stkpush] no prompt was sent for payment ${transaction.id}:`, err instanceof Error ? err.message : err);
     await admin.from("payment_transactions").update({ status: "failed" }).eq("id", transaction.id);
 
     return NextResponse.json(

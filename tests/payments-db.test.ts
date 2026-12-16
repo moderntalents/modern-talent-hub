@@ -70,7 +70,8 @@ describe("the migration itself", () => {
     // migration on disk, so this count reflects the table's current full shape, not just 0013's
     // own additions — bump it deliberately whenever a migration changes this column count, exactly
     // as happened here, rather than loosening this assertion.
-    assert.equal(cols.length, 33, "14 original columns + 17 from 0013 + 2 from 0027");
+    // 0032 added 3: prompt_requested_at, review_reason, review_opened_at.
+    assert.equal(cols.length, 36, "14 original columns + 17 from 0013 + 2 from 0027 + 3 from 0032");
     const tables = (await many("select table_name from information_schema.tables where table_schema = 'public'")).map((r) => r.table_name);
     for (const t of ["platform_wallet", "wallet_ledger", "mpesa_callbacks"]) assert.ok(tables.includes(t), `missing table ${t}`);
     const idx = (await many("select indexname from pg_indexes where schemaname = 'public'")).map((r) => r.indexname);
@@ -536,7 +537,7 @@ describe("browser and server protections", () => {
     for (const actor of [{ id: ID.ADMIN }, { id: ID.T2 }, { id: ID.S1 }, "anon"] as Actor[]) {
       assert.ok(!(await attempt(actor, "insert into mpesa_callbacks (outcome, payload) values ('received','{}'::jsonb)")).ok, "no browser insert");
     }
-    for (const sql of ["update mpesa_callbacks set outcome = 'rejected'", "delete from mpesa_callbacks", "truncate mpesa_callbacks"]) {
+    for (const sql of ["update mpesa_callbacks set outcome = 'rejected'", "delete from mpesa_callbacks", "truncate mpesa_callbacks cascade"]) {
       assert.ok(!(await attempt("service", sql)).ok, `the server cannot: ${sql}`);
       await assert.rejects(db.exec(sql), /append-only/, `not even the owner: ${sql}`);
     }

@@ -8,32 +8,101 @@ import { ErrorBanner } from "@/components/ui/EmptyState";
 import { PAYMENTS_SOON, type JoinOption } from "@/lib/enrolment";
 import { enrolFree } from "./actions";
 
-type PaymentPhase = "idle" | "awaiting_pin" | "confirmed" | "failed";
+type PaymentPhase = "idle" | "awaiting_pin" | "checking" | "confirmed" | "failed" | "review";
 
 const POLL_INTERVAL_MS = 3000;
-const POLL_TIMEOUT_MS = 2 * 60 * 1000; // Daraja STK prompts expire after ~60-90s.
+const SLOW_POLL_INTERVAL_MS = 15_000;
+const ASK_SAFARICOM_AFTER_MS = 30_000; // by now the confirmation normally has arrived by itself
+const PROMPT_DEAD_AFTER_MS = 90_000; // Daraja STK prompts expire after ~60-90s.
+const STOP_AFTER_MS = 20 * 60 * 1000; // the server goes on checking without the page
+
+const STILL_CHECKING =
+  "We're still checking this payment with M-Pesa. If you entered your PIN, please don't pay again. " +
+  "This page updates by itself, and you can safely leave it and come back.";
+const UNDER_REVIEW =
+  "Your payment is being checked by our team. Please don't pay again. Contact support if you need help.";
 
 export function SubscribeForm({
   activityId,
   join,
   alreadySubscribed,
+  openPayment = null,
 }: {
   activityId: string;
   join: JoinOption;
   alreadySubscribed: boolean;
+  /** An earlier payment that isn't settled yet. */
+  openPayment?: { id: string; status: string } | null;
 }) {
   const router = useRouter();
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [phase, setPhase] = useState<PaymentPhase>("idle");
+  const [phase, setPhase] = useState<PaymentPhase>(
+    openPayment?.status === "review" ? "review" : openPayment ? "checking" : "idle",
+  );
   const [pending, startTransition] = useTransition();
-  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Marks the current watch. Cleared when the page is left, which also ends the watching.
+  const watching = useRef<object | null>(null);
 
-  useEffect(() => () => {
-    if (pollRef.current) clearInterval(pollRef.current);
-  }, []);
+  const openPaymentId = openPayment?.status === "pending" && !alreadySubscribed ? openPayment.id : null;
+  useEffect(() => {
+    if (openPaymentId) void watch(openPaymentId, PROMPT_DEAD_AFTER_MS);
+    return () => {
+      watching.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a different payment restarts it
+  }, [openPaymentId]);
+
+  // Watches for the REAL, verified outcome: the push response only means "the prompt was sent to the phone", never
+  // that money moved. Only the server can settle a payment, from what Safaricom itself says. Early on this just
+  // reads the status; later it also asks the server to check with Safaricom, in case the confirmation was lost.
+  async function watch(transactionId: string, elapsed = 0) {
+    const thisWatch = {};
+    watching.current = thisWatch;
+    const startedAt = Date.now() - elapsed;
+    const isWatching = () => watching.current === thisWatch;
+
+    while (isWatching() && Date.now() - startedAt < STOP_AFTER_MS) {
+      const age = Date.now() - startedAt;
+      if (age >= PROMPT_DEAD_AFTER_MS) {
+        setPhase("checking");
+        setMessage(null);
+      }
+      let status: string | undefined;
+      try {
+        const res =
+          age >= ASK_SAFARICOM_AFTER_MS
+            ? await fetch(`/api/mpesa/query/${transactionId}`, { method: "POST" })
+            : await fetch(`/api/mpesa/status/${transactionId}`);
+        if (res.ok) status = (await res.json()).status;
+      } catch {
+        // A network problem says nothing about the payment; the next round tries again.
+      }
+      if (!isWatching()) return;
+
+      if (status === "completed") {
+        setPhase("confirmed");
+        setMessage("Payment confirmed — you're enrolled!");
+        setError(null);
+        router.refresh();
+        return;
+      }
+      if (status === "review") {
+        setPhase("review");
+        setMessage(null);
+        return;
+      }
+      if (status === "failed" || status === "cancelled" || status === "expired") {
+        setPhase("failed");
+        setMessage(null);
+        setError("Payment was not completed (cancelled or insufficient funds). You can try again.");
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, age >= ASK_SAFARICOM_AFTER_MS ? SLOW_POLL_INTERVAL_MS : POLL_INTERVAL_MS));
+    }
+  }
 
   if (alreadySubscribed) {
     return <p className="text-sm font-semibold text-[var(--success-text)]">✓ You&apos;re enrolled in this activity.</p>;
@@ -73,41 +142,6 @@ export function SubscribeForm({
     );
   }
 
-  // Polls the server for the REAL, verified outcome of the payment — the STK
-  // push response only means "the prompt was sent to the phone", never that
-  // money moved. Only /api/mpesa/callback (driven by Safaricom itself) can
-  // ever flip a transaction to "completed"; this just watches for that.
-  function pollForOutcome(transactionId: string) {
-    const startedAt = Date.now();
-    pollRef.current = setInterval(async () => {
-      if (Date.now() - startedAt > POLL_TIMEOUT_MS) {
-        if (pollRef.current) clearInterval(pollRef.current);
-        setPhase("failed");
-        setError("We didn't receive confirmation in time. If M-Pesa deducted your money, contact support with your phone number and the time of payment.");
-        return;
-      }
-
-      try {
-        const res = await fetch(`/api/mpesa/status/${transactionId}`);
-        if (!res.ok) return;
-        const data = await res.json();
-
-        if (data.status === "completed") {
-          if (pollRef.current) clearInterval(pollRef.current);
-          setPhase("confirmed");
-          setMessage("Payment confirmed — you're enrolled!");
-          router.refresh();
-        } else if (data.status === "failed") {
-          if (pollRef.current) clearInterval(pollRef.current);
-          setPhase("failed");
-          setError("Payment was not completed (cancelled or insufficient funds). You can try again.");
-        }
-      } catch {
-        // Transient network error — the interval will just try again.
-      }
-    }, POLL_INTERVAL_MS);
-  }
-
   async function pay(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
@@ -121,15 +155,29 @@ export function SubscribeForm({
         body: JSON.stringify({ activityId, phoneNumber: phone }),
       });
       const data = await res.json();
+      if (!res.ok && data.transactionId) {
+        // A request may already be on the phone: follow that one instead.
+        setPhase("checking");
+        void watch(data.transactionId, ASK_SAFARICOM_AFTER_MS);
+        return;
+      }
       if (!res.ok) throw new Error(data.error || "Payment could not be started.");
       setMessage(data.message);
       setPhase("awaiting_pin");
-      pollForOutcome(data.transactionId);
+      void watch(data.transactionId);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Payment could not be started.");
     } finally {
       setLoading(false);
     }
+  }
+
+  if (phase === "checking" || phase === "review") {
+    return (
+      <p role="status" className="text-sm font-semibold text-[var(--warning-text)]">
+        {phase === "review" ? UNDER_REVIEW : STILL_CHECKING}
+      </p>
+    );
   }
 
   return (

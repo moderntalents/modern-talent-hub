@@ -326,6 +326,7 @@ function withForcedUpdateError(pglite: PGlite, table: string, times: number) {
   const real = fakeAdmin(pglite) as unknown as { from: (t: string) => Record<string, unknown> };
   let remaining = times;
   return {
+    ...real,
     from: (t: string) => {
       const builder = real.from(t) as { update: (p: unknown) => unknown; then?: unknown };
       if (t !== table) return builder;

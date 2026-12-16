@@ -62,6 +62,7 @@ supabase/
   migrations/0011_messaging.sql                     student ↔ teacher messages + private PDF bucket
   migrations/0029_progress_and_term_reports.sql     coaches' progress notes + term assessment reports
   migrations/0031_guard_paid_enrolments.sql         a priced activity can only be joined by paying
+  migrations/0032_payment_review_and_recovery.sql   M-Pesa: admin review, late results, alerts (run before its release)
   seed.sql                  CBC subjects seed data
 legacy-prototype/           the original static clickable prototype (archived)
 capacitor.config.ts         Android packaging config (see section 5)
@@ -414,6 +415,18 @@ environment (account creation and third-party credentials require you):
    `checkoutRequestId` (which is legitimately shown to the paying student) could otherwise
    forge a fake "payment successful" callback — see
    `app/api/mpesa/callback/[secret]/route.ts`.
+   - `/admin/settings` → **M-Pesa setup** lists each setting as OK, Check, Wrong or Missing (names only, never
+     values) and can test the sign-in to Safaricom. While one is Missing or Wrong, no payment request is sent.
+   - In production `MPESA_CALLBACK_URL` must use `https://www.moderntalenthub.online`: the address without `www`
+     forwards elsewhere, and confirmations could be lost. Each payment's id is added to it automatically.
+   - On a protected Vercel Preview, Safaricom is turned away unless the address also ends in
+     `?x-vercel-protection-bypass=<the project's automation bypass secret>`.
+   - `POST /api/cron/sweep-stale-stk-payments` (with `Authorization: Bearer <CRON_SECRET>`) must be called every
+     five minutes by an outside scheduler. It settles lost confirmations and emails `CONTACT_EMAIL` (`lib/legal.ts`)
+     when a payment needs a person.
+   - **`/admin/payments` (To check)** holds payments that can't be settled automatically: a different amount or payer,
+     success after failure, a double payment, no answer for two hours, or a confirmation matching no payment. Compare
+     each with the M-Pesa statement, then decide. Decisions are final and recorded.
 4. **M-Pesa B2C payouts** (automatic teacher withdrawal disbursement) — intentionally **not
    implemented**. Safaricom's B2C API needs a separate, further business approval
    (initiator credentials + a security certificate) that a fresh developer account doesn't

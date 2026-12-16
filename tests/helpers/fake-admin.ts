@@ -16,7 +16,7 @@ import type { createAdminClient } from "@/lib/supabase/admin";
 type AdminClient = ReturnType<typeof createAdminClient>;
 
 type Row = Record<string, unknown>;
-type Filter = { col: string; op: "eq" | "in"; val: unknown };
+type Filter = { col: string; op: "eq" | "in" | "is"; val: unknown };
 type Result = { data: unknown; error: { message: string; code?: string } | null };
 
 // The test database has one connection, and the caller's role is set on it, so simultaneous requests take turns
@@ -27,6 +27,11 @@ function takeTurn<T>(work: () => Promise<T>): Promise<T> {
   queue = result.catch(() => {});
   return result;
 }
+
+/** Turns "alias:profiles!payment_transactions_student_id_fkey(full_name)" into a lookup of that person. */
+const embed = (cols: string) =>
+  cols.replace(/(\w+):profiles(?:!payment_transactions_(\w+)_fkey)?\(full_name\)/g, (_, alias, col) =>
+    `(select jsonb_build_object('full_name', p.full_name) from profiles p where p.id = ${col ?? `${alias}_id`}) as "${alias}"`);
 
 /** A bound placeholder for one value, e.g. "$3" or "$3::jsonb" for an object/array. */
 function bindValue(values: unknown[], v: unknown): string {
@@ -42,7 +47,8 @@ class QueryBuilder implements PromiseLike<Result> {
   private filters: Filter[] = [];
   private cols = "*";
   private selectCalled = false;
-  private mode: "select" | "insert" | "update" = "select";
+  private mode: "select" | "insert" | "update" | "delete" = "select";
+  private tail = "";
   private payload: Row | null = null;
   private conflict = "";
   private wantSingle: "single" | "maybeSingle" | null = null;
@@ -54,7 +60,7 @@ class QueryBuilder implements PromiseLike<Result> {
   ) {}
 
   select(cols = "*") {
-    this.cols = cols;
+    this.cols = embed(cols);
     this.selectCalled = true;
     return this;
   }
@@ -64,6 +70,22 @@ class QueryBuilder implements PromiseLike<Result> {
   }
   in(col: string, vals: unknown[]) {
     this.filters.push({ col, op: "in", val: vals });
+    return this;
+  }
+  is(col: string, val: null) {
+    this.filters.push({ col, op: "is", val });
+    return this;
+  }
+  order(col: string, o: { ascending?: boolean } = {}) {
+    this.tail += ` order by ${col}${o.ascending === false ? " desc" : ""}`;
+    return this;
+  }
+  limit(n: number) {
+    this.tail += ` limit ${n}`;
+    return this;
+  }
+  delete() {
+    this.mode = "delete";
     return this;
   }
   insert(payload: Row) {
@@ -93,6 +115,7 @@ class QueryBuilder implements PromiseLike<Result> {
   private whereClause(values: unknown[]): string {
     if (!this.filters.length) return "";
     const parts = this.filters.map((f) => {
+      if (f.op === "is") return `${f.col} is null`;
       if (f.op === "eq") return `${f.col} = ${bindValue(values, f.val)}`;
       const placeholders = (f.val as unknown[]).map((v) => bindValue(values, v));
       return `${f.col} in (${placeholders.join(",")})`;
@@ -117,8 +140,8 @@ class QueryBuilder implements PromiseLike<Result> {
       if (this.selectCalled || this.wantSingle) text += ` returning ${this.cols}`;
       return { text, values };
     }
-    let text = `select ${this.cols} from ${this.table}`;
-    text += this.whereClause(values);
+    let text = this.mode === "delete" ? `delete from ${this.table}` : `select ${this.cols} from ${this.table}`;
+    text += this.whereClause(values) + this.tail;
     return { text, values };
   }
 
@@ -171,12 +194,13 @@ class RpcCall implements PromiseLike<Result> {
       const keys = Object.keys(this.args);
       const callArgs = keys.map((k) => `${k} := ${bindValue(values, this.args[k])}`).join(", ");
       const composite = COMPOSITE_RETURNING_FUNCTIONS.has(this.fn);
-      const text = composite
+      const table = this.fn === "payment_attention_items"; // returns rows, which supabase-js hands back as an array
+      const text = composite || table
         ? `select * from ${this.fn}(${callArgs})`
         : `select ${this.fn}(${callArgs}) as result`;
       try {
         const r = await takeTurn(() => as(this.db, "service", () => this.db.query<Row>(text, values)));
-        const data = composite ? (r.rows[0] ?? null) : (r.rows[0]?.result ?? null);
+        const data = table ? r.rows : composite ? (r.rows[0] ?? null) : (r.rows[0]?.result ?? null);
         return { data, error: null };
       } catch (e) {
         return { data: null, error: { message: (e as Error).message } };

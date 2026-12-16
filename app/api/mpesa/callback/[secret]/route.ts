@@ -24,8 +24,8 @@ import { applyStkCallback, logCallback, parseStkCallback } from "@/lib/mpesa-pay
  * done by lib/mpesa-payments.ts, so the exact same logic is what the tests
  * exercise directly against the database.
  */
-export async function POST(request: Request, { params }: { params: Promise<{ secret: string }> }) {
-  const { secret } = await params;
+export async function POST(request: Request, { params }: { params: Promise<{ secret: string; paymentId?: string }> }) {
+  const { secret, paymentId } = await params;
   const expected = process.env.MPESA_CALLBACK_SECRET;
 
   if (!expected || secret !== expected) {
@@ -43,7 +43,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sec
 
   const admin = createAdminClient();
   try {
-    await applyStkCallback(admin, parsed, payload);
+    await applyStkCallback(admin, parsed, payload, paymentId);
   } catch (err) {
     // applyStkCallback handles its own expected error paths and never
     // throws for them; this is a last-resort net so an unexpected bug never

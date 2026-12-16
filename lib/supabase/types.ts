@@ -12,7 +12,17 @@ export type BillingCycle = "month" | "week" | "lesson" | "day" | "one-time" | "f
 export type LessonStatus = "draft" | "published";
 export type SubscriptionStatus = "pending_payment" | "active" | "cancelled" | "expired";
 export type TransactionStatus = "pending" | "completed" | "failed" | "cancelled" | "expired" | "review";
-export type ConfirmedVia = "callback" | "query";
+export type ConfirmedVia = "callback" | "query" | "admin";
+export type PaymentReviewReason =
+  | "amount_mismatch"
+  | "phone_mismatch"
+  | "paid_after_failure"
+  | "double_payment"
+  | "no_result"
+  | "prompt_unconfirmed"
+  | "unmatched_callback"
+  | "other";
+export type PaymentDecision = "approved" | "not_paid" | "refunded" | "dismissed";
 export type MpesaCallbackOutcome =
   | "received"
   | "credited"
@@ -395,6 +405,13 @@ export interface Database {
           credited_at: string | null;
           needs_review: boolean;
           phone_mismatch: boolean;
+          // Added by 0027_stk_reconciliation_sweep.sql.
+          reconciliation_claimed_at: string | null;
+          reconciliation_claim_token: string | null;
+          // Added by 0032_payment_review_and_recovery.sql.
+          prompt_requested_at: string | null;
+          review_reason: PaymentReviewReason | null;
+          review_opened_at: string | null;
         };
         Insert: Partial<Database["public"]["Tables"]["payment_transactions"]["Row"]> & {
           subscription_id: string;
@@ -607,6 +624,36 @@ export interface Database {
             referencedColumns: ["id"];
           },
         ];
+      };
+      // Added by 0032_payment_review_and_recovery.sql. Written only by admin_resolve_payment / admin_resolve_callback.
+      payment_review_events: {
+        Row: {
+          id: number;
+          created_at: string;
+          payment_transaction_id: string | null;
+          callback_id: number | null;
+          admin_id: string;
+          decision: PaymentDecision;
+          reason: string;
+          receipt: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "payment_review_events_admin_id_fkey";
+            columns: ["admin_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      payment_alerts_sent: {
+        Row: { item_key: string; sent_at: string };
+        Insert: { item_key: string; sent_at?: string };
+        Update: never;
+        Relationships: [];
       };
       live_sessions: {
         Row: {
@@ -974,6 +1021,38 @@ export interface Database {
       release_payment_reconciliation_claim: {
         Args: { p_payment_id: string; p_claim_token: string };
         Returns: boolean;
+      };
+      // Server-only, from 0032_payment_review_and_recovery.sql. Refusals are raised as "payment-review: <message>".
+      payment_already_covered: {
+        Args: { p_payment_id: string };
+        Returns: boolean;
+      };
+      payment_attention_items: {
+        Args: Record<string, never>;
+        Returns: {
+          item_key: string;
+          kind: "payment" | "callback";
+          payment_id: string | null;
+          callback_id: number | null;
+          reason: PaymentReviewReason | MpesaCallbackOutcome;
+          opened_at: string;
+          amount: number | null;
+          received_amount: number | null;
+          receipt: string | null;
+          payer_phone: string | null;
+          student_name: string | null;
+          coach_name: string | null;
+          activity_title: string | null;
+          already_covered: boolean;
+        }[];
+      };
+      admin_resolve_payment: {
+        Args: { p_payment_id: string; p_admin_id: string; p_decision: PaymentDecision; p_reason: string; p_receipt: string | null };
+        Returns: undefined;
+      };
+      admin_resolve_callback: {
+        Args: { p_callback_id: number; p_admin_id: string; p_decision: PaymentDecision; p_reason: string; p_payment_id: string | null };
+        Returns: undefined;
       };
       // Server-only, from 0011_messaging.sql. Failures are raised as "messaging:<reason>".
       age_cleared: {

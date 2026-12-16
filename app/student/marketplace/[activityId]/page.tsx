@@ -30,7 +30,7 @@ export default async function ActivityDetailPage({
     supabase.from("activity_materials").select("*").eq("activity_id", activityId),
     supabase
       .from("subscriptions")
-      .select("status")
+      .select("id, status")
       .eq("activity_id", activityId)
       .eq("student_id", session!.user.id)
       .maybeSingle(),
@@ -39,6 +39,18 @@ export default async function ActivityDetailPage({
   if (!activity) notFound();
 
   const join = joinOption(activity.price, await arePaymentsEnabled());
+
+  // A payment that isn't settled yet, so leaving or reloading the page doesn't lose track of it.
+  const { data: openPayment } =
+    subscription && subscription.status !== "active"
+      ? await supabase
+          .from("payment_transactions")
+          .select("id, status")
+          .eq("subscription_id", subscription.id)
+          .in("status", ["pending", "review"])
+          .limit(1)
+          .maybeSingle()
+      : { data: null };
 
   const materialLinks = await Promise.all(
     (materials ?? []).map(async (m) => ({ ...m, url: await getSignedUrl("activity-materials", m.storage_path) })),
@@ -79,6 +91,7 @@ export default async function ActivityDetailPage({
             activityId={activity.id}
             join={join}
             alreadySubscribed={subscription?.status === "active"}
+            openPayment={openPayment}
           />
         </div>
       </Card>

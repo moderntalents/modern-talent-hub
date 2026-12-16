@@ -2,7 +2,14 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeKenyanPhone } from "@/lib/phone";
 import { queryStkPushStatus } from "@/lib/mpesa";
-import type { Json, MpesaCallbackOutcome } from "@/lib/supabase/types";
+import type {
+  ConfirmedVia,
+  Database,
+  Json,
+  MpesaCallbackOutcome,
+  PaymentReviewReason,
+  TransactionStatus,
+} from "@/lib/supabase/types";
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
@@ -89,10 +96,27 @@ export function amountMatches(expectedAmount: number, callbackAmount: number | n
   return Math.abs(callbackAmount - expectedAmount) < 0.005;
 }
 
-/** True when there's nothing to compare against, or the two phone numbers agree once normalized. */
+/**
+ * Compares the number M-Pesa reports with the one the prompt was sent to. M-Pesa may hide part of it
+ * ("0722000***", "2547****0000"), so only the digits it shows are compared: they must agree, and the rest is
+ * unknown. A value that shows nothing usable (no digits, or a code in place of the number) is the same as no
+ * number at all. That is safe because the number is only a cross-check: the payment is found by its own request
+ * id or private address, and the amount must match exactly.
+ */
 export function phoneMatches(expectedPhone: string | null, callbackPhone: string | null): boolean {
-  if (!expectedPhone || !callbackPhone) return true; // nothing available to verify against — not a mismatch
-  return normalizeKenyanPhone(callbackPhone) === expectedPhone;
+  if (!expectedPhone || !callbackPhone) return true;
+  const reported = callbackPhone.replace(/[\s+()-]/g, "");
+  if (/^\d+$/.test(reported)) return normalizeKenyanPhone(reported) === expectedPhone;
+  if (!/^[\d*x•#.]+$/i.test(reported)) return true;
+
+  const shown = reported.replace(/\D/g, "*").replace(/^0/, "254").replace(/^(?=[17])/, "254");
+  if (shown.length === expectedPhone.length) {
+    return [...shown].every((c, i) => c === "*" || c === expectedPhone[i]);
+  }
+  // Hidden part written shorter or longer than it is: the visible start and end must still agree.
+  const start = shown.slice(0, shown.indexOf("*"));
+  const end = shown.slice(shown.lastIndexOf("*") + 1);
+  return expectedPhone.startsWith(start) && expectedPhone.endsWith(end);
 }
 
 // ============================================================================
@@ -137,7 +161,7 @@ export async function logCallback(
 }
 
 // ============================================================================
-// Subscription payments — the Phase 2 hardened callback path.
+// Subscription payments
 // ============================================================================
 
 export type CallbackOutcome =
@@ -148,18 +172,87 @@ export type CallbackOutcome =
   | "unmatched"
   | "rejected";
 
+const PAYMENT_COLUMNS =
+  "id, status, subscription_id, expected_amount, phone, checkout_request_id, provider_reference, confirmed_via, review_reason, created_at, prompt_requested_at, query_attempts, last_queried_at";
+
+interface PaymentRow {
+  id: string;
+  status: TransactionStatus;
+  subscription_id: string;
+  expected_amount: number;
+  phone: string | null;
+  checkout_request_id: string | null;
+  provider_reference: string | null;
+  confirmed_via: ConfirmedVia | null;
+  review_reason: PaymentReviewReason | null;
+  created_at: string;
+  prompt_requested_at: string | null;
+  query_attempts: number;
+  last_queried_at: string | null;
+}
+type PaymentChange = Database["public"]["Tables"]["payment_transactions"]["Update"];
+
+/** In review only because M-Pesa never answered, so its own late answer may still settle it (0032). */
+const isUnanswered = (p: Pick<PaymentRow, "status" | "review_reason">) =>
+  p.status === "review" && (p.review_reason === "no_result" || p.review_reason === "prompt_unconfirmed");
+const isOpen = (p: Pick<PaymentRow, "status" | "review_reason">) =>
+  p.status === "pending" || p.status === "expired" || isUnanswered(p);
+
 /**
- * Applies one Daraja STK callback to `payment_transactions`, end to end:
- * logs it, matches it to a payment by CheckoutRequestID, verifies amount and phone where a value
- * exists to check against, and only then completes the payment — atomically
- * crediting both wallets via the Phase 1 database trigger. Never throws for
- * an ordinary "nothing to do" case (unmatched, duplicate, already final);
- * Daraja still gets a 200 either way so it stops retrying.
+ * Changes a payment only if it is still as we read it. "moved" means something else (a callback, a status check,
+ * an administrator) changed it in between, so the caller must look again rather than assume.
+ */
+async function changeIfStill(admin: AdminClient, row: PaymentRow, change: PaymentChange): Promise<"done" | "moved" | { error: string }> {
+  const { data, error } = await admin
+    .from("payment_transactions")
+    .update({ ...change, reconciliation_claimed_at: null, reconciliation_claim_token: null })
+    .eq("id", row.id)
+    .eq("status", row.status)
+    .select("id");
+  if (error) return { error: error.message };
+  return data && data.length > 0 ? "done" : "moved";
+}
+
+/** The student is already enrolled through another completed payment, so this money would be a second charge. */
+async function alreadyCovered(admin: AdminClient, row: PaymentRow): Promise<boolean> {
+  const { data, error } = await admin.rpc("payment_already_covered", { p_payment_id: row.id });
+  if (error) throw new Error(`Could not check for another payment: ${error.message}`);
+  return data === true;
+}
+
+const isUuid = (s: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(s);
+
+/**
+ * The payment a callback is about: by M-Pesa's request id or, if we never got to store that (its reply to our
+ * request was lost), by the payment's own callback address.
+ */
+async function findPayment(admin: AdminClient, checkoutRequestId: string, paymentRef?: string) {
+  const byRequest = await admin
+    .from("payment_transactions")
+    .select(PAYMENT_COLUMNS)
+    .eq("checkout_request_id", checkoutRequestId)
+    .maybeSingle();
+  if (byRequest.error || byRequest.data || !paymentRef || !isUuid(paymentRef)) return byRequest;
+
+  const byAddress = await admin.from("payment_transactions").select(PAYMENT_COLUMNS).eq("id", paymentRef).maybeSingle();
+  // A payment that is known to belong to a different request is not this one.
+  if (byAddress.data?.checkout_request_id) return { data: null, error: null };
+  return byAddress;
+}
+
+/**
+ * Applies one Daraja STK callback, end to end: logs it, finds its payment, verifies the amount and phone, and only
+ * then completes the payment, which credits both wallets and enrols the student in one step in the database.
+ * Anything that says money moved but can't be completed safely goes to an administrator instead of being dropped.
+ * Never throws for an ordinary "nothing to do" case; Daraja gets a 200 either way so it stops retrying.
+ *
+ * `paymentRef` is the payment id from the callback address, when it has one.
  */
 export async function applyStkCallback(
   admin: AdminClient,
   parsed: ParsedStkCallback,
   rawPayload: unknown,
+  paymentRef?: string,
 ): Promise<CallbackOutcome> {
   const parentId = await logCallback(admin, {
     outcome: "received",
@@ -169,8 +262,8 @@ export async function applyStkCallback(
     payload: rawPayload as Json,
   });
 
-  const logOutcome = (outcome: CallbackOutcome, detail?: string, paymentTransactionId?: string) =>
-    logCallback(admin, {
+  const finish = async (outcome: CallbackOutcome, detail?: string, paymentTransactionId?: string) => {
+    await logCallback(admin, {
       outcome,
       outcomeDetail: detail,
       parentId,
@@ -180,140 +273,152 @@ export async function applyStkCallback(
       payload: rawPayload as Json,
       paymentTransactionId,
     });
+    return outcome;
+  };
 
-  const { data: transaction, error: fetchError } = await admin
-    .from("payment_transactions")
-    .select("id, status, expected_amount, phone")
-    .eq("checkout_request_id", parsed.checkoutRequestId)
-    .maybeSingle();
+  // Looks again if the payment changed while we were deciding (for example a status check finished first).
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data, error } = await findPayment(admin, parsed.checkoutRequestId, paymentRef);
+    if (error) {
+      console.error("[mpesa callback] payment lookup failed:", error.message);
+      return finish("rejected", "database lookup failed");
+    }
+    if (!data) return finish("unmatched", "no matching payment_transactions row");
 
-  if (fetchError) {
-    console.error("[mpesa callback] payment lookup failed:", fetchError.message);
-    await logOutcome("rejected", "database lookup failed");
-    return "rejected";
+    const row = data as PaymentRow;
+    const decision = await decide(admin, row, parsed);
+    if (!decision.change) return finish(decision.outcome, decision.detail, row.id);
+
+    const result = await changeIfStill(admin, row, decision.change);
+    if (result === "moved") continue;
+    if (result === "done") return finish(decision.outcome, decision.detail, row.id);
+
+    const paid = parsed.resultCode === 0 ? "PAID but " : "";
+    console.error(`[mpesa callback] ${paid}could not update payment ${row.id} (${parsed.checkoutRequestId}):`, result.error);
+    return finish("rejected", "payment update failed — needs manual review", row.id);
   }
+  console.error(`[mpesa callback] payment for ${parsed.checkoutRequestId} kept changing; nothing was applied.`);
+  return finish("rejected", "payment kept changing");
+}
 
-  if (!transaction) {
-    // Not one of our student payments (for example a retired coach-activation prompt). Nothing to credit.
-    await logOutcome("unmatched", "no matching payment_transactions row");
-    return "unmatched";
-  }
-
-  const row = transaction as { id: string; status: string; expected_amount: number; phone: string | null };
-
-  // Idempotency: anything not still open is a duplicate/replay. A late failure
-  // report on an already-`expired` row is informational only — `expired` may
-  // legally become only `completed` (Phase 1 state machine), so recording a
-  // failure on it would be an illegal transition; treat it the same as a
-  // duplicate rather than attempting (and failing) that update.
-  const isOpen = row.status === "pending" || row.status === "expired";
-  if (!isOpen || (row.status === "expired" && parsed.resultCode !== 0)) {
-    await logOutcome("duplicate", `payment already ${row.status}`, row.id);
-    return "duplicate";
-  }
+async function decide(
+  admin: AdminClient,
+  row: PaymentRow,
+  parsed: ParsedStkCallback,
+): Promise<{ outcome: CallbackOutcome; detail?: string; change?: PaymentChange }> {
+  const received = {
+    callback_amount: parsed.amount,
+    callback_phone: parsed.phone,
+    callback_received_at: new Date().toISOString(),
+  };
+  const ids = {
+    checkout_request_id: parsed.checkoutRequestId,
+    merchant_request_id: parsed.merchantRequestId ?? null,
+  };
+  const amountOk = amountMatches(row.expected_amount, parsed.amount);
 
   if (parsed.resultCode !== 0) {
-    const { error } = await admin
-      .from("payment_transactions")
-      .update({
+    // A late failure never undoes an `expired` payment (it can only still be paid) or a decided one.
+    if (!isOpen(row) || row.status === "expired") return { outcome: "duplicate", detail: `payment already ${row.status}` };
+    return {
+      outcome: "failed_recorded",
+      detail: parsed.resultDesc,
+      change: {
+        ...ids,
         status: "failed",
         result_code: parsed.resultCode,
         result_desc: parsed.resultDesc || null,
-        callback_received_at: new Date().toISOString(),
-      })
-      .eq("id", row.id)
-      .eq("status", "pending");
-    if (error) {
-      console.error(`[mpesa callback] could not record failure for payment ${row.id}:`, error.message);
-      await logOutcome("rejected", "failure update failed", row.id);
-      return "rejected";
+        callback_received_at: received.callback_received_at,
+      },
+    };
+  }
+
+  // From here on M-Pesa says money was taken. Verify BEFORE crediting: a claim of success is not proof of it.
+  if (row.status === "completed") {
+    if (!amountOk) return { outcome: "amount_mismatch", detail: "payment was already completed by a status check" };
+    if (row.confirmed_via === "query" && !row.provider_reference && parsed.receipt) {
+      return {
+        outcome: "duplicate",
+        detail: "already completed by a status check; receipt added",
+        change: { provider_reference: parsed.receipt, ...received },
+      };
     }
-    await logOutcome("failed_recorded", parsed.resultDesc, row.id);
-    return "failed_recorded";
+    return { outcome: "duplicate", detail: "payment already completed" };
   }
 
-  // resultCode === 0: Daraja is claiming success. Verify BEFORE crediting
-  // anything — a claim of success is not proof of success.
-  if (!amountMatches(row.expected_amount, parsed.amount)) {
-    const { error } = await admin
-      .from("payment_transactions")
-      .update({
-        status: "review",
-        result_code: parsed.resultCode,
-        result_desc: `Callback amount ${parsed.amount ?? "missing"} did not match expected ${row.expected_amount}.`,
-        callback_amount: parsed.amount,
-        callback_received_at: new Date().toISOString(),
-      })
-      .eq("id", row.id)
-      .in("status", ["pending", "expired"]);
-    if (error) console.error(`[mpesa callback] could not flag amount mismatch for payment ${row.id}:`, error.message);
-    await logOutcome("amount_mismatch", undefined, row.id);
-    return "amount_mismatch";
-  }
+  const review = (reason: PaymentReviewReason, desc: string): PaymentChange => ({
+    ...ids,
+    ...received,
+    status: "review",
+    review_reason: reason,
+    phone_mismatch: reason === "phone_mismatch",
+    result_code: 0,
+    result_desc: desc,
+    // The receipt is what the administrator looks up on the M-Pesa statement.
+    ...(parsed.receipt && { provider_reference: parsed.receipt }),
+  });
 
+  if (row.status === "failed") {
+    // An administrator already dealt with this very receipt.
+    if (parsed.receipt && row.provider_reference === parsed.receipt) {
+      return { outcome: "duplicate", detail: "payment already reviewed" };
+    }
+    return {
+      outcome: "rejected",
+      detail: "M-Pesa reported success after a failure; sent to review",
+      change: review("paid_after_failure", "M-Pesa first reported that this payment failed, then that it was paid."),
+    };
+  }
+  if (row.status === "cancelled") return { outcome: "rejected", detail: "payment was cancelled" };
+  if (!isOpen(row)) return { outcome: "duplicate", detail: `payment already ${row.status}` };
+
+  if (!amountOk) {
+    return {
+      outcome: "amount_mismatch",
+      change: review("amount_mismatch", `Callback amount ${parsed.amount ?? "missing"} did not match expected ${row.expected_amount}.`),
+    };
+  }
   if (!phoneMatches(row.phone, parsed.phone)) {
-    const { error } = await admin
-      .from("payment_transactions")
-      .update({
-        status: "review",
-        result_code: parsed.resultCode,
-        result_desc: "Callback phone did not match the number the STK prompt was sent to.",
-        callback_amount: parsed.amount,
-        callback_phone: parsed.phone,
-        phone_mismatch: true,
-        callback_received_at: new Date().toISOString(),
-      })
-      .eq("id", row.id)
-      .in("status", ["pending", "expired"]);
-    if (error) console.error(`[mpesa callback] could not flag phone mismatch for payment ${row.id}:`, error.message);
-    await logOutcome("rejected", "callback phone did not match", row.id);
-    return "rejected";
+    return {
+      outcome: "rejected",
+      detail: "callback phone did not match",
+      change: review("phone_mismatch", "Callback phone did not match the number the STK prompt was sent to."),
+    };
+  }
+  if (await alreadyCovered(admin, row)) {
+    return {
+      outcome: "rejected",
+      detail: "student already enrolled by another payment; sent to review",
+      change: review("double_payment", "The student was already enrolled through another payment."),
+    };
   }
 
-  const paidAt = parseDarajaTimestamp(parsed.transactionDate) ?? new Date();
-
-  const { error: completeError } = await admin
-    .from("payment_transactions")
-    .update({
+  return {
+    outcome: "credited",
+    change: {
+      ...ids,
+      ...received,
       status: "completed",
       result_code: 0,
       result_desc: parsed.resultDesc || null,
       confirmed_via: "callback",
       provider_reference: parsed.receipt ?? "",
-      callback_amount: parsed.amount,
-      callback_phone: parsed.phone,
-      merchant_request_id: parsed.merchantRequestId ?? null,
-      paid_at: paidAt.toISOString(),
-      callback_received_at: new Date().toISOString(),
-    })
-    .eq("id", row.id)
-    .in("status", ["pending", "expired"]);
-
-  if (completeError) {
-    // The money really moved (result_code 0, amount and phone verified) but
-    // the database write failed — this needs a human, urgently, not a retry
-    // that might double-process. Loud and specific on purpose.
-    console.error(
-      `[mpesa callback] PAID but could not complete payment ${row.id} (${parsed.checkoutRequestId}):`,
-      completeError.message,
-    );
-    await logOutcome("rejected", "completion update failed — needs manual review", row.id);
-    return "rejected";
-  }
-
-  await logOutcome("credited", undefined, row.id);
-  return "credited";
+      paid_at: (parseDarajaTimestamp(parsed.transactionDate) ?? new Date()).toISOString(),
+    },
+  };
 }
 
 // ============================================================================
-// STK Query — the server-side mechanism for actively checking a pending
-// payment when the callback hasn't (yet) arrived.
+// STK Query — asking Safaricom for a payment's outcome when the callback hasn't
+// (yet) arrived.
 // ============================================================================
 
 export type ReconcileOutcome =
   | "already_final"
   | "completed"
   | "failed"
+  | "expired"
+  | "sent_to_review"
   | "still_pending"
   | "query_unavailable"
   | "already_claimed"
@@ -326,33 +431,24 @@ export interface ReconcileResult {
 }
 
 const DEFAULT_RECONCILE_LEASE_MINUTES = 10;
+/** An M-Pesa prompt is long dead by now, so an attempt with no recorded prompt can't still be in progress. */
+const UNSENT_PAYMENT_MINUTES = 10;
+/** Safaricom has had every chance to answer by now; a person has to look. */
+const NO_RESULT_MINUTES = 120;
+/** A student's own page asks repeatedly; Safaricom is asked at most this often about one payment. */
+const MIN_SECONDS_BETWEEN_QUERIES = 10;
+
+const minutesSince = (iso: string) => (Date.now() - new Date(iso).getTime()) / 60_000;
 
 /**
- * Actively queries Daraja for a payment that is still `pending` (or
- * `expired` with no callback ever received) and applies a DEFINITE result.
- * Never completes a payment just because the HTTP query succeeded — only a
- * confirmed Daraja ResultCode 0 does that; `resultCode === null` ("still
- * processing") changes nothing. Bumps `query_attempts` / `last_queried_at`
- * on every real attempt so repeated polling is visible and boundable.
+ * Asks Daraja about a payment that has no final answer yet and applies a DEFINITE result only: ResultCode 0
+ * completes it, any other code fails it, and "still processing" or no answer changes nothing — until
+ * NO_RESULT_MINUTES, when it is handed to an administrator instead of blocking the student for ever.
  *
- * Before ever calling Daraja, this takes an atomic, lease-based claim via
- * `claim_payment_for_reconciliation` (see 0027_stk_reconciliation_sweep.sql)
- * so that the scheduled sweep and this same function's existing on-demand
- * caller (the student query route) can never act on the same payment at
- * once. The claim is held for the ENTIRE operation — including the final
- * payment-status/crediting write below — and released only in the `finally`
- * block at the very end, via an opaque UUID fencing token rather than a
- * timestamp (so release can never depend on lossy JS Date round-tripping).
- * A release failure is only ever logged; it can never replace or mask
- * whatever this function is already returning or throwing.
- *
- * Fails CLOSED on the claim itself: if the claim RPC errors for any reason,
- * Daraja is never called (`claim_failed`). If another process already holds
- * a live claim, this returns `already_claimed` without calling Daraja.
- *
- * `queryFn` defaults to the real Daraja call (queryStkPushStatus) and exists
- * as a parameter purely so tests can substitute a controlled fake — ES
- * module exports can't be monkey-patched, so this is the seam instead.
+ * Before calling Daraja it takes an atomic, lease-based claim (claim_payment_for_reconciliation, 0027), so the
+ * scheduled sweep, a student's own check and a new payment attempt never act on one payment at once. The claim is
+ * cleared together with the final change, or released in `finally`. If the claim fails for any reason, Daraja is
+ * not called. `queryFn` exists so tests can stand in for Safaricom.
  */
 export async function reconcilePendingPayment(
   admin: AdminClient,
@@ -360,114 +456,104 @@ export async function reconcilePendingPayment(
   queryFn: (checkoutRequestId: string) => ReturnType<typeof queryStkPushStatus> = queryStkPushStatus,
   leaseMinutes: number = DEFAULT_RECONCILE_LEASE_MINUTES,
 ): Promise<ReconcileResult> {
-  const { data, error } = await admin
-    .from("payment_transactions")
-    .select("id, status, checkout_request_id, query_attempts")
-    .eq("id", transactionId)
-    .maybeSingle();
+  const { data, error } = await admin.from("payment_transactions").select(PAYMENT_COLUMNS).eq("id", transactionId).maybeSingle();
+  if (error) console.error(`[mpesa query] lookup failed for payment ${transactionId}:`, error.message);
+  if (error || !data) return { outcome: "rejected", status: "unknown" };
 
-  if (error) {
-    console.error(`[mpesa query] lookup failed for payment ${transactionId}:`, error.message);
-    return { outcome: "rejected", status: "unknown" };
-  }
-  if (!data) {
-    return { outcome: "rejected", status: "unknown" };
-  }
+  const row = data as PaymentRow;
+  if (!isOpen(row)) return { outcome: "already_final", status: row.status };
 
-  const row = data as { id: string; status: string; checkout_request_id: string | null; query_attempts: number };
+  const apply = async (outcome: ReconcileOutcome, change: PaymentChange): Promise<ReconcileResult> => {
+    const result = await changeIfStill(admin, row, change);
+    if (result === "done") return { outcome, status: change.status! };
+    if (result === "moved") {
+      const { data: now } = await admin.from("payment_transactions").select("status").eq("id", row.id).maybeSingle();
+      return { outcome: "already_final", status: now?.status ?? row.status };
+    }
+    const paid = change.status === "completed" ? "PAID (per query) but " : "";
+    console.error(`[mpesa query] ${paid}could not update payment ${row.id}:`, result.error);
+    return { outcome: "rejected", status: row.status };
+  };
 
-  if (row.status !== "pending" && row.status !== "expired") {
-    return { outcome: "already_final", status: row.status };
-  }
   if (!row.checkout_request_id) {
+    // Nothing to ask Daraja about. If we never asked for a prompt, nobody can have paid; if we did and the reply
+    // was lost, somebody might have, and their callback (which names this payment) settles it if it comes.
+    if (row.status === "pending" && minutesSince(row.created_at) >= UNSENT_PAYMENT_MINUTES) {
+      return row.prompt_requested_at
+        ? apply("sent_to_review", {
+            status: "review",
+            review_reason: "prompt_unconfirmed",
+            result_desc: "Safaricom's reply to the payment request was lost, so it isn't known whether the student paid.",
+          })
+        : apply("expired", { status: "expired", result_desc: "No M-Pesa prompt was recorded for this attempt." });
+    }
     return { outcome: "query_unavailable", status: row.status };
+  }
+
+  if (row.last_queried_at && minutesSince(row.last_queried_at) * 60 < MIN_SECONDS_BETWEEN_QUERIES) {
+    return { outcome: "still_pending", status: row.status };
   }
 
   const { data: claimToken, error: claimError } = await admin.rpc("claim_payment_for_reconciliation", {
     p_payment_id: row.id,
     p_lease_minutes: leaseMinutes,
   });
-
   if (claimError) {
     console.error(`[mpesa query] claim RPC failed for payment ${transactionId}:`, claimError.message);
     return { outcome: "claim_failed", status: row.status };
   }
-  if (!claimToken) {
-    // Another process (the sweep, or a concurrent on-demand request) already
-    // holds a live, unexpired claim on this payment. Not an error, and not a
-    // reason to touch Daraja — whoever holds the claim is already handling it.
-    return { outcome: "already_claimed", status: row.status };
-  }
+  // Someone else is already checking this payment. Not an error.
+  if (!claimToken) return { outcome: "already_claimed", status: row.status };
 
   try {
-    let result;
+    let result: Awaited<ReturnType<typeof queryStkPushStatus>> | null = null;
     try {
       result = await queryFn(row.checkout_request_id);
     } catch (err) {
       console.error(`[mpesa query] STK query failed for payment ${transactionId}:`, err instanceof Error ? err.message : err);
-      await bumpQueryAttempt(admin, row.id, row.query_attempts);
-      return { outcome: "query_unavailable", status: row.status };
     }
-
     await bumpQueryAttempt(admin, row.id, row.query_attempts);
 
-    if (result.resultCode === null) {
-      return { outcome: "still_pending", status: row.status };
-    }
-
-    // Illegal transition guard, same reasoning as the callback path: an
-    // `expired` row may only ever legally become `completed`.
-    if (row.status === "expired" && result.resultCode !== 0) {
-      return { outcome: "already_final", status: row.status };
+    if (!result || result.resultCode === null) {
+      if (row.status === "pending" && minutesSince(row.created_at) >= NO_RESULT_MINUTES) {
+        return await apply("sent_to_review", {
+          status: "review",
+          review_reason: "no_result",
+          result_desc: "M-Pesa never gave a final answer for this payment.",
+        });
+      }
+      return { outcome: result ? "still_pending" : "query_unavailable", status: row.status };
     }
 
     if (result.resultCode !== 0) {
-      const { error: failError } = await admin
-        .from("payment_transactions")
-        .update({ status: "failed", result_code: result.resultCode, result_desc: result.resultDesc || null })
-        .eq("id", row.id)
-        .eq("status", "pending");
-      if (failError) {
-        console.error(`[mpesa query] could not record failure for payment ${transactionId}:`, failError.message);
-        return { outcome: "rejected", status: row.status };
-      }
-      return { outcome: "failed", status: "failed" };
+      // An `expired` payment can only still be paid; M-Pesa saying it wasn't changes nothing.
+      if (row.status === "expired") return { outcome: "already_final", status: row.status };
+      return await apply("failed", { status: "failed", result_code: result.resultCode, result_desc: result.resultDesc || null });
     }
 
-    // resultCode === 0: Daraja itself confirms success. Unlike a callback,
-    // Daraja's STK query response carries no Amount, phone or receipt number
-    // to verify — so this can only ever record *that* Safaricom confirmed it,
-    // not the transaction detail a callback would carry. That's recorded via
-    // confirmed_via = 'query', which the database itself treats differently
-    // (it does not require provider_reference/callback_amount for a
-    // query-confirmed completion — see 0013's payment_state_machine()).
-    const { error: completeError } = await admin
-      .from("payment_transactions")
-      .update({
-        status: "completed",
+    if (await alreadyCovered(admin, row)) {
+      return await apply("sent_to_review", {
+        status: "review",
+        review_reason: "double_payment",
         result_code: 0,
-        result_desc: result.resultDesc || null,
-        confirmed_via: "query",
-        merchant_request_id: result.merchantRequestId ?? null,
-        paid_at: new Date().toISOString(),
-      })
-      .eq("id", row.id)
-      .in("status", ["pending", "expired"]);
-
-    if (completeError) {
-      console.error(`[mpesa query] PAID (per query) but could not complete payment ${transactionId}:`, completeError.message);
-      return { outcome: "rejected", status: row.status };
+        result_desc: "The student was already enrolled through another payment.",
+      });
     }
-
-    return { outcome: "completed", status: "completed" };
+    // Daraja itself confirms success, but its answer carries no amount, phone or receipt, so this is recorded as
+    // confirmed_via = 'query'. If the callback arrives later, it adds the receipt.
+    return await apply("completed", {
+      status: "completed",
+      result_code: 0,
+      result_desc: result.resultDesc || null,
+      confirmed_via: "query",
+      ...(result.merchantRequestId && { merchant_request_id: result.merchantRequestId }),
+      paid_at: new Date().toISOString(),
+    });
+  } catch (err) {
+    console.error(`[mpesa query] check failed for payment ${transactionId}:`, err instanceof Error ? err.message : err);
+    return { outcome: "rejected", status: row.status };
   } finally {
-    // Best-effort release of the claim taken above, by its exact token, so a
-    // later legitimate check (sweep or on-demand) isn't blocked for the rest
-    // of the lease window. Never throws, never touches the value this
-    // function is already returning (or an exception already propagating) —
-    // a release failure is logged only. Not required for correctness: if
-    // this never runs (a crash), the claim function's own lease-expiry check
-    // is what actually guarantees recovery.
+    // Best effort: if this never runs (a crash), the lease simply expires. Never changes what is returned.
     try {
       const { error: releaseError } = await admin.rpc("release_payment_reconciliation_claim", {
         p_payment_id: row.id,
@@ -489,15 +575,12 @@ export async function reconcilePendingPayment(
 // Paying again — what an earlier payment for the same enrolment allows.
 // ============================================================================
 
-/** An M-Pesa prompt is long dead by now, so an attempt with no recorded prompt can't still be in progress. */
-const UNSENT_PAYMENT_MINUTES = 10;
-
-export type EarlierPayment = { state: "clear" } | { state: "paid"; paymentId: string } | { state: "waiting" } | { state: "review" };
+export type EarlierPayment = { state: "clear" } | { state: "paid"; paymentId: string } | { state: "waiting"; paymentId: string } | { state: "review" };
 
 /**
  * Called before a new payment is started. A failed or cancelled payment is final and never in the way. One that
- * is still open is settled with Daraja first, because the student may have paid without us hearing about it;
- * until the answer is known a second prompt could charge them twice, so the state is "waiting".
+ * has no final answer is settled with Daraja first, because the student may have paid without us hearing about it;
+ * until the answer is known a second prompt could charge them twice.
  */
 export async function settleEarlierPayment(
   admin: AdminClient,
@@ -506,49 +589,38 @@ export async function settleEarlierPayment(
 ): Promise<EarlierPayment> {
   const { data, error } = await admin
     .from("payment_transactions")
-    .select("id, status, checkout_request_id, created_at")
+    .select("id, status, review_reason")
     .eq("subscription_id", subscriptionId)
     .in("status", ["pending", "review"]);
   if (error || !data) throw new Error(`Could not check earlier payments: ${error?.message ?? "no data"}`);
 
-  // Under review means M-Pesa reported money taken, but the details didn't match.
-  if (data.some((p) => p.status === "review")) return { state: "review" };
-  const open = data[0]; // the database allows only one pending payment per enrolment
-  if (!open) return { state: "clear" };
+  const rows = data as Pick<PaymentRow, "id" | "status" | "review_reason">[];
+  // Under review means money may have been taken, and a person has to decide.
+  if (rows.some((p) => !isOpen(p))) return { state: "review" };
 
-  if (!open.checkout_request_id) {
-    // Starting it was interrupted, so there is nothing to ask Daraja about.
-    if (Date.now() - new Date(open.created_at).getTime() < UNSENT_PAYMENT_MINUTES * 60_000) return { state: "waiting" };
-    const { error: expireError } = await admin
-      .from("payment_transactions")
-      .update({ status: "expired", result_desc: "No M-Pesa prompt was recorded for this attempt." })
-      .eq("id", open.id)
-      .eq("status", "pending");
-    if (expireError) throw new Error(`Could not close unsent payment ${open.id}: ${expireError.message}`);
-    return { state: "clear" };
+  for (const open of rows) {
+    const { status } = await reconcilePendingPayment(admin, open.id, queryFn);
+    if (status === "completed") return { state: "paid", paymentId: open.id };
+    if (status === "review") return { state: "review" };
+    if (status !== "failed" && status !== "cancelled" && status !== "expired") return { state: "waiting", paymentId: open.id };
   }
-
-  const { status } = await reconcilePendingPayment(admin, open.id, queryFn);
-  if (status === "completed") return { state: "paid", paymentId: open.id };
-  if (status === "failed" || status === "cancelled") return { state: "clear" };
-  return { state: status === "review" ? "review" : "waiting" };
+  return { state: "clear" };
 }
 
 async function bumpQueryAttempt(admin: AdminClient, id: string, currentAttempts: number): Promise<void> {
   const { error } = await admin
     .from("payment_transactions")
     .update({ last_queried_at: new Date().toISOString(), query_attempts: currentAttempts + 1 })
-    .eq("id", id);
+    .eq("id", id)
+    .in("status", ["pending", "expired", "review"]); // a final payment can't change, and needs no bookkeeping
   if (error) {
     console.error(`[mpesa query] could not record query attempt for payment ${id}:`, error.message);
   }
 }
 
 // ============================================================================
-// Scheduled sweep — finds stale pending/expired STK payments and reconciles
-// each one via the same reconcilePendingPayment() the on-demand route uses.
-// No reconciliation logic lives here; this only finds candidates and shares
-// the single reconciliation path (and its claim/lease protection) with it.
+// Scheduled sweep — checks every payment that still has no final answer, through
+// the same reconcilePendingPayment() (and claim) as everything else.
 // ============================================================================
 
 export interface StkSweepResult {
@@ -556,44 +628,32 @@ export interface StkSweepResult {
   outcome: ReconcileOutcome;
 }
 
-/**
- * Finds `pending`/`expired` payments created more than `staleMinutes` ago
- * and reconciles each one. Mirrors sweepStaleProcessingWithdrawals's own
- * technique exactly: a plain `.in("status", [...])` select (no `.lt()` or
- * `.or()` needed on the query builder), then plain-JS instant comparison on
- * `created_at` to decide staleness — see lib/mpesa-withdrawals.ts for why
- * comparing timestamps with `>` directly, rather than as actual instants,
- * is unreliable.
- *
- * Concurrency safety does not come from anything in this function — it
- * comes entirely from reconcilePendingPayment()'s own claim/lease, which
- * this function relies on exactly as the on-demand route does. Two
- * concurrent sweep runs (or a sweep run overlapping an on-demand request)
- * calling this for the same payment will have exactly one of them proceed;
- * the other receives `already_claimed`.
- */
+/** Already closed or with an administrator, so M-Pesa is only asked now and then, and not for ever. */
+const RECHECK_MINUTES = 60;
+const RECHECK_DAYS = 3;
+
 export async function sweepStalePendingStkPayments(
   admin: AdminClient,
   options: { staleMinutes: number; leaseMinutes?: number },
 ): Promise<StkSweepResult[]> {
-  const cutoffMs = Date.now() - options.staleMinutes * 60_000;
-
-  const { data: candidates, error } = await admin
+  const { data, error } = await admin
     .from("payment_transactions")
-    .select("id, created_at")
-    .in("status", ["pending", "expired"]);
-
-  if (error || !candidates) {
-    if (error) console.error("[mpesa sweep] could not list pending/expired payments:", error.message);
+    .select("id, created_at, status, review_reason, checkout_request_id, last_queried_at")
+    .in("status", ["pending", "expired", "review"]);
+  if (error || !data) {
+    if (error) console.error("[mpesa sweep] could not list open payments:", error.message);
     return [];
   }
 
   const results: StkSweepResult[] = [];
-  for (const c of candidates as { id: string; created_at: string }[]) {
-    if (new Date(c.created_at).getTime() > cutoffMs) continue; // not stale yet
-
-    const result = await reconcilePendingPayment(admin, c.id, undefined, options.leaseMinutes);
-    results.push({ paymentId: c.id, outcome: result.outcome });
+  for (const p of data as PaymentRow[]) {
+    if (!isOpen(p) || minutesSince(p.created_at) < options.staleMinutes) continue;
+    if (p.status !== "pending") {
+      if (!p.checkout_request_id || minutesSince(p.created_at) > RECHECK_DAYS * 24 * 60) continue;
+      if (p.last_queried_at && minutesSince(p.last_queried_at) < RECHECK_MINUTES) continue;
+    }
+    const { outcome } = await reconcilePendingPayment(admin, p.id, undefined, options.leaseMinutes);
+    results.push({ paymentId: p.id, outcome });
   }
   return results;
 }

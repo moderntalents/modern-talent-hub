@@ -1,4 +1,5 @@
 import "server-only";
+import { callbackUrlFor } from "@/lib/mpesa-config";
 
 // Safaricom Daraja API integration (M-Pesa). This performs REAL calls to
 // Safaricom's servers — there is no simulated/fake success path. Until the
@@ -105,6 +106,11 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs: numbe
   }
 }
 
+/** Proves the consumer key and secret work, by signing in to Safaricom. Sends no prompt and moves no money. */
+export async function testMpesaSignIn(): Promise<void> {
+  await getAccessToken();
+}
+
 async function getAccessToken(): Promise<string> {
   requireConfigured();
   const credentials = Buffer.from(
@@ -131,17 +137,9 @@ async function getAccessToken(): Promise<string> {
   return data.access_token;
 }
 
+/** YYYYMMDDHHmmss in Kenyan time, whatever time zone the server runs in (Vercel runs in UTC). */
 function timestamp(): string {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return (
-    d.getFullYear().toString() +
-    pad(d.getMonth() + 1) +
-    pad(d.getDate()) +
-    pad(d.getHours()) +
-    pad(d.getMinutes()) +
-    pad(d.getSeconds())
-  );
+  return new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().replace(/\D/g, "").slice(0, 14);
 }
 
 function password(ts: string): string {
@@ -173,6 +171,8 @@ export async function initiateStkPush(params: {
   amount: number;
   accountReference: string;
   transactionDesc: string;
+  /** Our payment id. It goes into the callback address, so a confirmation finds its payment even if the reply here is lost. */
+  paymentId?: string;
 }): Promise<StkPushResult> {
   requireConfigured();
 
@@ -209,7 +209,7 @@ export async function initiateStkPush(params: {
         PartyA: params.phoneNumber,
         PartyB: process.env.MPESA_SHORTCODE,
         PhoneNumber: params.phoneNumber,
-        CallBackURL: process.env.MPESA_CALLBACK_URL,
+        CallBackURL: params.paymentId ? callbackUrlFor(params.paymentId) : process.env.MPESA_CALLBACK_URL,
         AccountReference: params.accountReference,
         TransactionDesc: params.transactionDesc,
       }),
@@ -296,7 +296,8 @@ export async function queryStkPushStatus(checkoutRequestId: string): Promise<Stk
   const data = await res.json().catch(() => null);
 
   if (!res.ok) {
-    if (data && typeof data.errorCode === "string" && data.errorCode === STILL_PROCESSING_ERROR_CODE) {
+    // The same code is also used for "Wrong credentials", which is a setup fault and not an answer about the payment.
+    if (data?.errorCode === STILL_PROCESSING_ERROR_CODE && /process|^$/i.test(data.errorMessage ?? "")) {
       return { checkoutRequestId, resultCode: null, resultDesc: "still processing" };
     }
     throw new Error(data?.errorMessage || `M-Pesa STK status query failed (HTTP ${res.status})`);

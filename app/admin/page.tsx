@@ -1,10 +1,18 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { requireRole } from "@/lib/auth";
+import { listAttentionItems } from "@/lib/payment-review";
 import { formatKes } from "@/lib/constants";
 import { Card } from "@/components/ui/Card";
 
 export default async function AdminHome() {
+  await requireRole("admin");
   const supabase = await createClient();
+  const toCheck = await listAttentionItems(createAdminClient()).catch((err) => {
+    console.error("[admin]", err instanceof Error ? err.message : err);
+    return null;
+  });
 
   const [{ count: pendingTeachers }, { count: pendingWithdrawals }, { data: volume }] = await Promise.all([
     supabase.from("teacher_profiles").select("*", { count: "exact", head: true }).eq("approved", false),
@@ -36,6 +44,23 @@ export default async function AdminHome() {
           <p className="text-xs text-ink-faint">Platform revenue (30%)</p>
         </Card>
       </div>
+      {(toCheck === null || toCheck.length > 0) && (
+        <Link href="/admin/payments">
+          <Card className="flex items-center gap-3 border-[var(--warning-text)]">
+            <span className="text-2xl">🔎</span>
+            <div className="min-w-0">
+              <p className="font-semibold">
+                {toCheck === null
+                  ? "Couldn't count the payments to check"
+                  : toCheck.length === 1
+                    ? "1 payment needs checking"
+                    : `${toCheck.length} payments need checking`}
+              </p>
+              <p className="text-xs text-ink-faint">Money may have been received that isn&apos;t settled yet</p>
+            </div>
+          </Card>
+        </Link>
+      )}
       <Link href="/admin/progress">
         <Card className="flex items-center gap-3 hover:border-brand-cyan-deep">
           <span className="text-2xl">📈</span>

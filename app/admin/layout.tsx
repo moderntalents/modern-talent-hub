@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { href: "/admin/subjects", label: "Subjects", icon: "📚" },
   { href: "/admin/withdrawals", label: "Withdrawals", icon: "💸" },
   { href: "/admin/transactions", label: "Transactions", icon: "📊" },
+  { href: "/admin/payments", label: "To check", icon: "🔎" },
   { href: "/admin/live", label: "Live", icon: "🎥" },
   { href: "/admin/settings", label: "Settings", icon: "⚙️" },
 ];

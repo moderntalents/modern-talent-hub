@@ -91,10 +91,10 @@ export async function completeAsExpected(db: PGlite, p: PaymentRef, o: { via?: "
 
 export type Status = "pending" | "completed" | "failed" | "cancelled" | "expired" | "review";
 export const ALL_STATUSES: Status[] = ["pending", "completed", "failed", "cancelled", "expired", "review"];
-/** The only legal moves. */
+/** The only legal moves without further evidence (failed -> review and review -> completed/failed need it: mpesa-completion.test.ts). */
 export const LEGAL: Record<string, Status[]> = {
   pending: ["completed", "failed", "cancelled", "expired", "review"],
-  expired: ["completed"],
+  expired: ["completed", "review"],
 };
 
 /** Moves a fresh pending payment to `status` by a legal path. */
@@ -118,6 +118,8 @@ export async function driveTo(db: PGlite, p: PaymentRef, status: Status): Promis
 export async function resetPayments(db: PGlite): Promise<void> {
   await db.exec(`
     set session_replication_role = replica;
+    delete from payment_review_events;
+    delete from payment_alerts_sent;
     delete from mpesa_callbacks;
     delete from wallet_ledger;
     delete from withdrawal_requests;

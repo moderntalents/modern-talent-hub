@@ -106,7 +106,7 @@ describe("people who legitimately need the number keep access", () => {
 // new column is expected to show up in `all` and therefore in `expected` below, so an
 // accidental future exposure (something that should have been reviewed but wasn't added
 // here on purpose) still fails this test exactly as before.
-const NEVER_VISIBLE_COLUMNS = ["phone", "callback_phone", "reconciliation_claimed_at", "reconciliation_claim_token"];
+const NEVER_VISIBLE_COLUMNS = ["phone", "callback_phone", "reconciliation_claimed_at", "reconciliation_claim_token", "prompt_requested_at", "review_reason", "review_opened_at"];
 
 describe("the visible column list stays in step with the database", () => {
   test("PAYMENT_VISIBLE_COLUMNS is exactly every column except the payer's phone numbers and internal reconciliation bookkeeping, and matches the grant", async () => {

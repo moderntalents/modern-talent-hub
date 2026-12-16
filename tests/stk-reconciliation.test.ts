@@ -161,7 +161,8 @@ describe("reconciliation claim — release behaviour", () => {
 
     // Immediately reconciling again must succeed (fresh claim), not come
     // back "already_claimed" — proving the first call's release actually
-    // freed the row rather than leaving it locked.
+    // freed the row rather than leaving it locked. (Safaricom is asked at most every 10 seconds, so time passes first.)
+    await db.query("update payment_transactions set last_queried_at = now() - interval '11 seconds' where id = $1", [p.id]);
     const second = await reconcilePendingPayment(
       admin,
       p.id,
