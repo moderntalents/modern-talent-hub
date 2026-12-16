@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { callbackSecretName, RELAY_SECRET_HEADER } from "@/lib/mpesa-config";
 import { applyStkCallback, logCallback, parseStkCallback } from "@/lib/mpesa-payments";
 
 /**
@@ -20,13 +21,17 @@ import { applyStkCallback, logCallback, parseStkCallback } from "@/lib/mpesa-pay
  *   MPESA_CALLBACK_SECRET=<that value>
  *   MPESA_CALLBACK_URL=https://<your-domain>/api/mpesa/callback/<that value>
  *
+ * A Preview is different: it only accepts its own secret, MPESA_CALLBACK_SECRET_STAGING, and only as a header from
+ * our relay (cloudflare/mth-staging-callback-relay.js). What its address says in place of the secret is ignored.
+ *
  * Everything past the secret check — matching, verifying, and crediting — is
  * done by lib/mpesa-payments.ts, so the exact same logic is what the tests
  * exercise directly against the database.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ secret: string; paymentId?: string }> }) {
-  const { secret, paymentId } = await params;
-  const expected = process.env.MPESA_CALLBACK_SECRET;
+  const { secret: inAddress, paymentId } = await params;
+  const secret = process.env.VERCEL_ENV === "preview" ? request.headers.get(RELAY_SECRET_HEADER) : inAddress;
+  const expected = process.env[callbackSecretName()];
 
   if (!expected || secret !== expected) {
     // Deliberately generic response — don't reveal whether the secret was

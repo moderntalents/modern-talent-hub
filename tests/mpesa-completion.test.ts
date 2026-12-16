@@ -9,6 +9,7 @@ import { createTestDb, readMigration } from "./helpers/db";
 import { fakeAdmin, fakeUserClient } from "./helpers/fake-admin";
 import { ID, seedWorld } from "./helpers/seed";
 import { attemptOn, nextReceipt, nothing, wallets } from "./helpers/payments";
+import relay from "../cloudflare/mth-staging-callback-relay.js";
 import { callbackUrlFor, checkMpesaConfig, mpesaConfigProblems } from "@/lib/mpesa-config";
 import { phoneMatches } from "@/lib/mpesa-payments";
 import { normalizeKenyanPhone } from "@/lib/phone";
@@ -997,6 +998,208 @@ describe("nothing Safaricom writes can leak (its text may repeat the callback ad
     const parsed = parseB2CCallback({ Result: { ConversationID: "c", ResultCode: 2001, ResultDesc: hostile() } });
     assert.equal(parsed!.resultCode, 2001);
     clean("the payout result", parsed);
+  });
+});
+
+describe("a Preview behind the Cloudflare relay", () => {
+  const STAGING_SECRET = "ab12".repeat(16);
+  const RELAY = "https://mth-staging-callback-relay.moderntalentshub.workers.dev";
+  const PATH = `/api/mpesa/callback/${STAGING_SECRET}`;
+  const PREVIEW = { VERCEL_ENV: "preview", MPESA_CALLBACK_SECRET_STAGING: STAGING_SECRET, MPESA_CALLBACK_URL: RELAY + PATH };
+  const worker = { CALLBACK_PATH: PATH, VERCEL_BYPASS_SECRET: "bypass-value-6" };
+  const SITE = "https://modern-talent-hub-eeo5-git-relea-6e6ec8-modern-talents-projects.vercel.app";
+
+  let forwarded: { url: string; init: RequestInit }[];
+  let site: "up" | (() => Response | Promise<Response>);
+  let output: string[];
+
+  beforeEach(() => {
+    Object.assign(process.env, PREVIEW);
+    forwarded = [];
+    site = "up";
+    output = logged;
+    mock.method(console, "log", (...a: unknown[]) => output.push(a.map(String).join(" ")));
+    const safaricom = globalThis.fetch;
+    globalThis.fetch = (async (input: unknown, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("safaricom")) return safaricom(url, init);
+      forwarded.push({ url, init: init! });
+      if (site !== "up") return site();
+      // The real route, reached the way Next.js would: whatever is in the address becomes its parameters.
+      const [secret, paymentId] = new URL(url).pathname.replace("/api/mpesa/callback/", "").split("/");
+      const request = new Request(url, init);
+      return paymentId
+        ? paymentCallback(request, { params: Promise.resolve({ secret, paymentId }) })
+        : callback(request, { params: Promise.resolve({ secret }) });
+    }) as typeof fetch;
+  });
+  afterEach(() => {
+    mock.method(console, "log", () => {});
+    for (const k of Object.keys(PREVIEW)) delete process.env[k];
+  });
+
+  const confirmation = (checkout = "co-1", receipt = nextReceipt()) =>
+    JSON.stringify({
+      Body: {
+        stkCallback: {
+          CheckoutRequestID: checkout,
+          MerchantRequestID: checkout.replace("co", "mr"),
+          ResultCode: 0,
+          ResultDesc: "test",
+          CallbackMetadata: { Item: [{ Name: "Amount", Value: 1000 }, { Name: "MpesaReceiptNumber", Value: receipt }, { Name: "PhoneNumber", Value: Number(PHONE) }] },
+        },
+      },
+    });
+  const toRelay = (address: string, body: BodyInit | null = confirmation(), env: Record<string, string> = worker, method = "POST") =>
+    relay.fetch(new Request(address, { method, body: method === "GET" ? null : body }), env);
+
+  test("a payment made on the Preview is confirmed through the relay and enrols the student", async () => {
+    assert.deepEqual(mpesaConfigProblems(), []);
+    const { status, body } = await pay();
+    assert.equal(status, 200);
+    const given = String(prompts[0].body.CallBackURL);
+    assert.equal(given, `${RELAY}${PATH}/${body.transactionId}`);
+
+    const sent = confirmation();
+    const r = await toRelay(given, sent);
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { ResultCode: 0, ResultDesc: "Accepted" });
+    await settledOnce();
+    assert.equal(forwarded[0].url, `${SITE}/api/mpesa/callback/via-relay/${body.transactionId}`);
+    assert.equal(new TextDecoder().decode(forwarded[0].init.body as ArrayBuffer), sent, "passed on unchanged");
+    assert.equal(forwarded[0].init.redirect, "manual");
+
+    await toRelay(given, sent); // Safaricom may send it again
+    await settledOnce();
+  });
+
+  test("the payment is found by its address even when our request's answer was lost", async () => {
+    pushFails = "no answer";
+    await pay();
+    await toRelay(String(prompts[0].body.CallBackURL), confirmation("co-never-seen"));
+    await settledOnce();
+  });
+
+  test("no secret is in the forwarded address, the logs or the replies", async () => {
+    await pay();
+    const given = String(prompts[0].body.CallBackURL);
+    const shown: unknown[] = [];
+    const sites: (typeof site)[] = ["up", () => new Response("no", { status: 500 }), () => { throw new Error(given + worker.VERCEL_BYPASS_SECRET); }];
+    for (const state of sites) {
+      site = state;
+      shown.push(await (await toRelay(given)).text());
+    }
+    shown.push(await (await toRelay(given, "x", { ...worker, VERCEL_BYPASS_SECRET: "" })).text());
+    assert.equal(forwarded.length, 3);
+    for (const text of [...forwarded.map((f) => f.url), ...output, ...shown.map(String)]) {
+      for (const s of [STAGING_SECRET, worker.VERCEL_BYPASS_SECRET, SECRET]) assert.ok(!text.includes(s));
+    }
+    const headers = new Headers(forwarded[0].init.headers);
+    assert.equal(headers.get("x-mpesa-callback-secret"), STAGING_SECRET);
+    assert.equal(headers.get("x-vercel-protection-bypass"), worker.VERCEL_BYPASS_SECRET);
+  });
+
+  test("the relay passes on nothing but a confirmation sent to its private address", async () => {
+    const id = "00000000-0000-4000-8000-000000000001";
+    const refused = [
+      `${RELAY}/`,
+      `${RELAY}/api/mpesa/callback/${"0".repeat(64)}`,
+      `${RELAY}/api/mpesa/callback/${"0".repeat(64)}/${id}`,
+      `${RELAY}/api/mpesa/callback/via-relay/${id}`,
+      `${RELAY}${PATH}/not-an-id`,
+      `${RELAY}${PATH}/${id}/more`,
+      `${RELAY}${PATH}/${id}?x=1`,
+      `${RELAY}${PATH}/../../cron/sweep-stale-stk-payments`,
+      `${RELAY}${PATH}0`,
+    ];
+    for (const address of refused) assert.equal((await toRelay(address)).status, 404, address);
+    assert.equal((await toRelay(RELAY + PATH, null, worker, "GET")).status, 404);
+    assert.equal((await toRelay(RELAY + PATH, "x".repeat(64 * 1024 + 1))).status, 413);
+    for (const env of [{}, { ...worker, CALLBACK_PATH: "/" }, { ...worker, CALLBACK_PATH: "" }] as Record<string, string>[]) {
+      assert.equal((await toRelay(RELAY + PATH, "x", env)).status, 500);
+    }
+    assert.deepEqual(forwarded, []);
+    assert.equal((await toRelay(RELAY + PATH)).status, 200, "the shared address still works");
+  });
+
+  test("Safaricom is told it was delivered only when the site accepted it", async () => {
+    await pay();
+    const failures: (() => Response)[] = [
+      () => new Response("<html>Log in to Vercel</html>", { status: 200 }),
+      () => Response.json({ ok: true }),
+      () => Response.json(null),
+      () => new Response(null, { status: 302, headers: { location: "https://vercel.com/login" } }),
+      () => Response.json({ ResultCode: 1 }, { status: 404 }),
+      () => { throw new TypeError("connection lost"); },
+    ];
+    for (const failure of failures) {
+      site = failure;
+      assert.equal((await toRelay(RELAY + PATH)).status, 502);
+    }
+    assert.deepEqual(await enrolment(), ["pending_payment"]);
+  });
+
+  test("a site or sender that never finishes is given up on", async () => {
+    const real = AbortSignal.timeout;
+    AbortSignal.timeout = () => real.call(AbortSignal, 50);
+    // Node doesn't stay awake for AbortSignal.timeout alone.
+    const awake = setInterval(() => {}, 20);
+    try {
+      site = () => new Promise<Response>((_, fail) => forwarded[0].init.signal!.addEventListener("abort", () => fail(new Error("gave up"))));
+      assert.equal((await toRelay(RELAY + PATH)).status, 502);
+      const endless = new Request(RELAY + PATH, { method: "POST", body: new ReadableStream(), duplex: "half" } as RequestInit);
+      assert.equal((await relay.fetch(endless, worker)).status, 502);
+      assert.equal(forwarded.length, 1, "half a confirmation is never passed on");
+    } finally {
+      clearInterval(awake);
+      AbortSignal.timeout = real;
+    }
+  });
+
+  test("a Preview accepts only its own secret, and only as a header", async () => {
+    const { body } = await pay();
+    const send = (inAddress: string, header?: string) =>
+      paymentCallback(new Request("http://x", { method: "POST", body: confirmation(), headers: header ? { "x-mpesa-callback-secret": header } : {} }), {
+        params: Promise.resolve({ secret: inAddress, paymentId: body.transactionId! }),
+      });
+    for (const [inAddress, header] of [[STAGING_SECRET], [SECRET], ["via-relay"], ["via-relay", SECRET], ["via-relay", "wrong"], [STAGING_SECRET, "wrong"]]) {
+      assert.equal((await send(inAddress, header)).status, 404);
+    }
+    delete process.env.MPESA_CALLBACK_SECRET_STAGING;
+    for (const header of [undefined, "undefined", SECRET]) assert.equal((await send(SECRET, header)).status, 404);
+    assert.deepEqual(await enrolment(), ["pending_payment"]);
+  });
+
+  test("the live site ignores the header and the Staging secret", async () => {
+    const { body } = await pay();
+    process.env.VERCEL_ENV = "production";
+    const send = (secret: string, header: string) =>
+      paymentCallback(new Request("http://x", { method: "POST", body: confirmation(), headers: { "x-mpesa-callback-secret": header } }), {
+        params: Promise.resolve({ secret, paymentId: body.transactionId! }),
+      });
+    for (const header of [SECRET, STAGING_SECRET]) {
+      assert.equal((await send("via-relay", header)).status, 404);
+      assert.equal((await send(STAGING_SECRET, header)).status, 404);
+    }
+    assert.equal((await send(SECRET, "wrong")).status, 200);
+    await settledOnce();
+  });
+
+  test("a Preview sends no prompt unless its confirmations would come back through the relay", async () => {
+    const wrong: Record<string, string>[] = [
+      { MPESA_CALLBACK_SECRET_STAGING: "" },
+      { MPESA_CALLBACK_SECRET_STAGING: SECRET },
+      { MPESA_CALLBACK_URL: SITE + PATH },
+      { MPESA_CALLBACK_URL: `https://www.moderntalenthub.online${PATH}` },
+      { MPESA_CALLBACK_URL: `${RELAY}/api/mpesa/callback/${SECRET}` },
+      { MPESA_CALLBACK_URL: `${RELAY}${PATH}?x-vercel-protection-bypass=bypass-value-6` },
+    ];
+    for (const change of wrong) {
+      Object.assign(process.env, PREVIEW, change);
+      assert.equal((await pay()).status, 503);
+      assert.ok(!JSON.stringify(checkMpesaConfig()).includes(STAGING_SECRET));
+    }
+    assert.deepEqual([prompts, await payments()], [[], []]);
   });
 });
 

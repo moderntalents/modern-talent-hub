@@ -21,6 +21,16 @@ const SANDBOX_SHORTCODE = "174379"; // published by Safaricom for everyone's tes
 
 type Env = Record<string, string | undefined>;
 
+// A Preview gets its confirmations through our Cloudflare relay (cloudflare/mth-staging-callback-relay.js), which sends
+// the secret as a header so that it never appears in Vercel's request logs.
+export const RELAY_SECRET_HEADER = "x-mpesa-callback-secret";
+const RELAY_HOST = "mth-staging-callback-relay.moderntalentshub.workers.dev";
+
+/** The setting that holds the callback secret. Previews have their own, so testing never involves the live one. */
+export function callbackSecretName(env: Env = process.env): "MPESA_CALLBACK_SECRET_STAGING" | "MPESA_CALLBACK_SECRET" {
+  return env.VERCEL_ENV === "preview" ? "MPESA_CALLBACK_SECRET_STAGING" : "MPESA_CALLBACK_SECRET";
+}
+
 export function checkMpesaConfig(env: Env = process.env): MpesaCheck[] {
   const checks: MpesaCheck[] = [];
   const add = (name: string, status: MpesaCheckStatus, note = "") => checks.push({ name, status, note });
@@ -57,21 +67,24 @@ export function checkMpesaConfig(env: Env = process.env): MpesaCheck[] {
     else add("MPESA_PASSKEY", "check", "Shorter than a Safaricom passkey normally is.");
   }
 
-  const secret = read("MPESA_CALLBACK_SECRET");
+  const secretName = callbackSecretName(env);
+  const secret = read(secretName);
   if (secret) {
-    if (!/^[\w-]+$/.test(secret)) add("MPESA_CALLBACK_SECRET", "wrong", "May only contain letters, numbers, - and _.");
-    else if (secret.length < 32) add("MPESA_CALLBACK_SECRET", "check", "Too short to be hard to guess.");
-    else add("MPESA_CALLBACK_SECRET", "ok");
+    if (!/^[\w-]+$/.test(secret)) add(secretName, "wrong", "May only contain letters, numbers, - and _.");
+    else if (secret.length < 32) add(secretName, "check", "Too short to be hard to guess.");
+    else add(secretName, "ok");
   }
 
   const address = read("MPESA_CALLBACK_URL");
-  if (address) add("MPESA_CALLBACK_URL", ...checkCallbackUrl(address, env.MPESA_CALLBACK_SECRET, live));
+  if (address) add("MPESA_CALLBACK_URL", ...checkCallbackUrl(address, env, live));
 
   if (read("CRON_SECRET")) add("CRON_SECRET", "ok");
   return checks;
 }
 
-function checkCallbackUrl(address: string, secret: string | undefined, live: boolean): [MpesaCheckStatus, string] {
+function checkCallbackUrl(address: string, env: Env, live: boolean): [MpesaCheckStatus, string] {
+  const secretName = callbackSecretName(env);
+  const secret = env[secretName];
   let url: URL;
   try {
     url = new URL(address);
@@ -80,7 +93,12 @@ function checkCallbackUrl(address: string, secret: string | undefined, live: boo
   }
   if (url.protocol !== "https:") return ["wrong", "Must start with https://."];
   if (!secret || url.pathname.replace(/\/$/, "") !== CALLBACK_PATH + secret) {
-    return ["wrong", `Must be the site's address followed by ${CALLBACK_PATH} and exactly the value of MPESA_CALLBACK_SECRET.`];
+    return ["wrong", `Must be the site's address followed by ${CALLBACK_PATH} and exactly the value of ${secretName}.`];
+  }
+  if (env.VERCEL_ENV === "preview") {
+    if (url.host !== RELAY_HOST) return ["wrong", `Must be the relay's address (${RELAY_HOST}): confirmations can't reach a Preview directly.`];
+    if (url.search) return ["wrong", "Must not have anything after the secret: the relay adds the bypass itself."];
+    return ["ok", "Through the Staging relay."];
   }
   const site = new URL(SITE_URL);
   if (url.host === site.host) return ["ok", "On the live site's address."];
