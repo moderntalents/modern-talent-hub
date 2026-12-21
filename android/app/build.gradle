@@ -16,8 +16,26 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release signing. The key is NEVER stored in this repository: the GitHub workflow
+    // "Android release APK" writes it to a temporary file and passes its location and
+    // passwords in these environment variables. Without them (e.g. a local build) the
+    // release APK is simply left unsigned.
+    signingConfigs {
+        release {
+            def ksPath = System.getenv("MTH_KEYSTORE_PATH")
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv("MTH_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("MTH_KEY_ALIAS")
+                keyPassword System.getenv("MTH_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (System.getenv("MTH_KEYSTORE_PATH")) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

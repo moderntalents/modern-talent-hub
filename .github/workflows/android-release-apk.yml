@@ -1,0 +1,156 @@
+name: Android release APK
+
+# Builds the SIGNED release APK of the Modern Talent Hub Android app (the existing
+# Capacitor project in android/) from the `main` branch, verifies it, and keeps it as
+# a downloadable artifact of the run. It does not publish anything: no GitHub Release,
+# no website upload, no deployment.
+#
+# Run it: GitHub -> Actions -> "Android release APK" -> Run workflow (branch: main).
+# Setup (signing key, secrets): docs/android-release-signing.md.
+#
+# Security:
+# - Runs only by hand, only from `main`, and only inside the protected
+#   `android-release` environment (whose secrets GitHub releases to `main` only and,
+#   if configured, only after an approval).
+# - The keystore and passwords come from environment secrets. The keystore is written
+#   to a private temporary file (mode 600) and deleted at the end even if the build
+#   fails. No step prints a secret, and no step uses `set -x`.
+# - The job's GitHub token can only read the repository.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  build-signed-apk:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: android-release
+
+    env:
+      EXPECTED_PACKAGE: com.moderntalentshub.app
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Capacitor 8 needs Java 21.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Check the signing secrets are present (values are never shown)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: |
+          missing=""
+          [ -n "$KS_B64" ]      || missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -n "$KS_PASS" ]     || missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ]   || missing="$missing ANDROID_KEY_ALIAS"
+          [ -n "$KEY_PASS" ]    || missing="$missing ANDROID_KEY_PASSWORD"
+          [ -n "$CERT_SHA256" ] || missing="$missing ANDROID_CERT_SHA256(variable)"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing in the android-release environment:$missing"
+            exit 1
+          fi
+
+      - name: Read the app version from android/app/build.gradle
+        id: version
+        run: |
+          code=$(grep -E '^\s*versionCode\s+[0-9]+' android/app/build.gradle | grep -oE '[0-9]+' | head -1)
+          name=$(grep -E '^\s*versionName\s+"' android/app/build.gradle | sed -E 's/.*"([^"]+)".*/\1/' | head -1)
+          [ -n "$code" ] && [ -n "$name" ] || { echo "::error::Could not read versionCode/versionName"; exit 1; }
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Building version $name (versionCode $code)"
+
+      # GitHub's Ubuntu machines already include the Android SDK ($ANDROID_HOME).
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Sync Capacitor into the Android project
+        run: npx cap sync android
+
+      - name: Write the keystore to a private temporary file
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          umask 077
+          printf '%s' "$KS_B64" | base64 --decode > "$RUNNER_TEMP/mth-release.jks"
+          [ -s "$RUNNER_TEMP/mth-release.jks" ] || { echo "::error::Keystore secret could not be decoded"; exit 1; }
+
+      - name: Build the signed release APK
+        working-directory: android
+        env:
+          MTH_KEYSTORE_PATH: ${{ runner.temp }}/mth-release.jks
+          MTH_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          MTH_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          MTH_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Delete the temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/mth-release.jks"
+
+      - name: Verify signature, signing key, package ID and version
+        env:
+          EXPECTED_CERT: ${{ vars.ANDROID_CERT_SHA256 }}
+          EXPECTED_CODE: ${{ steps.version.outputs.code }}
+          EXPECTED_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          [ -f "$apk" ] || { echo "::error::Signed APK not found (was it left unsigned?)"; exit 1; }
+          bt="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+
+          # 1. Signature is valid (APK Signature Scheme v2 or newer).
+          out=$("$bt/apksigner" verify --verbose --print-certs "$apk")
+          echo "$out" | grep -qE "Verified using v2 scheme \(APK Signature Scheme v2\): true|Verified using v3 scheme \(APK Signature Scheme v3\): true" \
+            || { echo "::error::APK signature is not valid (v2/v3)"; exit 1; }
+
+          # 2. Signed with OUR key: compare the certificate's SHA-256 fingerprint (public).
+          actual=$(echo "$out" | grep -m1 "certificate SHA-256 digest" | awk '{print $NF}' | tr -d ':' | tr 'A-F' 'a-f')
+          want=$(printf '%s' "$EXPECTED_CERT" | tr -d ': ' | tr 'A-F' 'a-f')
+          [ "$actual" = "$want" ] || { echo "::error::APK is signed with a different key than ANDROID_CERT_SHA256"; exit 1; }
+          echo "Signing certificate SHA-256: $actual"
+
+          # 3. Package ID and version.
+          badging=$("$bt/aapt2" dump badging "$apk" | head -1)
+          echo "$badging"
+          echo "$badging" | grep -q "name='$EXPECTED_PACKAGE'"         || { echo "::error::Wrong package ID"; exit 1; }
+          echo "$badging" | grep -q "versionCode='$EXPECTED_CODE'"     || { echo "::error::Wrong versionCode"; exit 1; }
+          echo "$badging" | grep -q "versionName='$EXPECTED_NAME'"     || { echo "::error::Wrong versionName"; exit 1; }
+
+          # 4. Name the file and record its checksum.
+          mkdir -p dist
+          cp "$apk" "dist/ModernTalentHub-$EXPECTED_NAME.apk"
+          (cd dist && sha256sum "ModernTalentHub-$EXPECTED_NAME.apk" > "ModernTalentHub-$EXPECTED_NAME.apk.sha256")
+          cat dist/*.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ModernTalentHub-${{ steps.version.outputs.name }}-signed-apk
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
