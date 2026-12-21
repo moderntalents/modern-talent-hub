@@ -72,7 +72,7 @@ export default async function ActivityDetailPage({
         </p>
       </div>
 
-      {activity.description && <p className="text-sm text-ink-soft">{activity.description}</p>}
+      {activity.description && <p className="whitespace-pre-line text-sm text-ink-soft">{activity.description}</p>}
 
       <div className="flex flex-wrap gap-2 text-xs text-ink-faint">
         {activity.level && <Badge tone="info">Level: {activity.level}</Badge>}
