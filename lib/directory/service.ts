@@ -18,6 +18,7 @@ import {
   parseScope,
   roleLabel,
   scopeToArgs,
+  searchedCategory,
   type DirectoryScope,
   type DirectoryTeacher,
 } from "@/lib/directory/rules";
@@ -54,6 +55,74 @@ function toTeacher(row: Row, supabaseUrl: string | undefined): DirectoryTeacher 
   };
 }
 
+/** The database returns at most 51 rows a call; this many calls is far more coaches than one category has. */
+const MATCH_BATCH = 50;
+const MAX_MATCH_BATCHES = 20;
+
+type Matches = { terms: string[]; offer: string | null; subject: string | null; activities: string[] | null };
+
+/** Everyone who matches, or null if the database couldn't be read. */
+async function allMatches(admin: Admin, studentId: string, m: Matches): Promise<Row[] | null> {
+  const rows: Row[] = [];
+  for (let i = 0; i < MAX_MATCH_BATCHES; i++) {
+    const last = rows[rows.length - 1];
+    const { data, error } = await admin.rpc("student_directory", {
+      p_student: studentId,
+      p_terms: m.terms,
+      p_limit: MATCH_BATCH,
+      p_after_name: last?.sort_name ?? null,
+      p_after_id: last?.teacher_id ?? null,
+      p_teacher: null,
+      p_offer: m.offer,
+      p_subject: m.subject,
+      p_activities: m.activities,
+    });
+    if (error) {
+      console.error("[directory] student_directory failed:", error.message);
+      return null;
+    }
+    const batch = (data ?? []) as Row[];
+    rows.push(...batch);
+    if (batch.length < MATCH_BATCH) return rows;
+  }
+  console.warn("[directory] category search stopped at", rows.length, "people");
+  return rows;
+}
+
+const byName = (a: { sort_name: string; teacher_id: string }, b: { sort_name: string; teacher_id: string }) =>
+  a.sort_name.localeCompare(b.sort_name, "en") || (a.teacher_id < b.teacher_id ? -1 : a.teacher_id > b.teacher_id ? 1 : 0);
+
+/**
+ * A search that names a whole category ("martial arts"): everyone with a published activity in it, plus
+ * everyone the words match anyway (a specialty, a title). The database knows an activity's type but has no
+ * search on its category's name, so the two lists are joined here, each person once. Both lists come from
+ * student_directory() with the page's own scope, so who may be seen is decided exactly as for any search.
+ */
+async function categorySearchPage(
+  admin: Admin,
+  studentId: string,
+  scope: Matches,
+  categoryActivities: string[],
+  after: { name: string; id: string } | null,
+  pageSize: number,
+  supabaseUrl: string | undefined,
+): Promise<DirectoryPage> {
+  const [inCategory, byWords] = await Promise.all([
+    allMatches(admin, studentId, { ...scope, terms: [], activities: scope.activities ?? categoryActivities }),
+    allMatches(admin, studentId, scope),
+  ]);
+  if (!inCategory || !byWords) return { ok: false, message: DIRECTORY_UNAVAILABLE };
+  const people = [...new Map([...inCategory, ...byWords].map((r) => [r.teacher_id, r])).values()].sort(byName);
+  const rest = after ? people.filter((r) => byName(r, { sort_name: after.name, teacher_id: after.id }) > 0) : people;
+  const page = rest.slice(0, pageSize).map((r) => toTeacher(r, supabaseUrl));
+  const last = page[page.length - 1];
+  return {
+    ok: true,
+    teachers: page,
+    nextCursor: rest.length > pageSize && last ? encodeCursor({ name: last.sortName, id: last.id }) : null,
+  };
+}
+
 export type DirectoryPage =
   | { ok: true; teachers: DirectoryTeacher[]; nextCursor: string | null }
   | { ok: false; message: string };
@@ -78,9 +147,21 @@ export async function listDirectory(
   const after = options.cursor ? decodeCursor(options.cursor) : null;
   // A cursor that isn't one of ours restarts from the top rather than failing.
 
+  const terms = parseSearch(options.query);
+  const category = searchedCategory(options.query);
+  if (category) {
+    const wanted = scopeToArgs({ categoryId: category.id });
+    const inCategory = wanted.nobody ? [] : (wanted.activities ?? []);
+    // Inside another category's activity (Football + "martial arts") the words alone decide, as before.
+    if (!args.activities || args.activities.every((a) => inCategory.includes(a))) {
+      const scope = { terms, offer: args.offer, subject: args.subject, activities: args.activities };
+      return categorySearchPage(admin, studentId, scope, inCategory, after, pageSize, options.supabaseUrl);
+    }
+  }
+
   const { data, error } = await admin.rpc("student_directory", {
     p_student: studentId,
-    p_terms: parseSearch(options.query),
+    p_terms: terms,
     p_limit: pageSize + 1,
     p_after_name: after?.name ?? null,
     p_after_id: after?.id ?? null,

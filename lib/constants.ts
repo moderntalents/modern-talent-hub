@@ -51,8 +51,12 @@ export const ACTIVITY_CATEGORIES: ActivityCategory[] = [
     color: "red",
     activities: [
       { id: "karate", name: "Karate" },
+      { id: "kenpo", name: "Kenpo" },
       { id: "taekwondo", name: "Taekwondo" },
+      { id: "judo", name: "Judo" },
+      { id: "kungfu", name: "Kung Fu" },
       { id: "kickboxing", name: "Kickboxing" },
+      { id: "othermartial", name: "Other Martial Arts" },
     ],
   },
   {

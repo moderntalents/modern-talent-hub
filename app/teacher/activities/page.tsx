@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
 import { formatKes, BILLING_LABELS } from "@/lib/constants";
+import { activityLabel } from "@/lib/directory/rules";
 import { Card, Badge } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -37,7 +38,7 @@ export default async function TeacherActivitiesPage() {
                   <div>
                     <p className="font-semibold">{a.title}</p>
                     <p className="text-xs text-ink-faint">
-                      {a.price > 0 ? formatKes(a.price) : "Free"}
+                      {activityLabel(a.category, a.activity_type)} · {a.price > 0 ? formatKes(a.price) : "Free"}
                       {BILLING_LABELS[a.billing]}
                       {live ? ` · Live · ${formatSchedule(live.scheduled_at)}` : ""}
                     </p>

@@ -8,7 +8,7 @@
 // file grants access.
 
 import { isUuid } from "@/lib/messages/rules";
-import { ACTIVITY_CATEGORIES } from "@/lib/constants";
+import { ACTIVITY_CATEGORIES, type ActivityCategoryId } from "@/lib/constants";
 
 /** How many teachers one page shows. The server asks for one more, to know if there is a next page. */
 export const DIRECTORY_PAGE_SIZE = 12;
@@ -88,9 +88,53 @@ export function findCategory(raw: unknown): { id: string; name: string } | null 
   return c ? { id: c.id, name: c.name } : null;
 }
 
-/** Every catalog activity, in catalog order — what the Activities pills are made from. */
-export function listActivityChoices(): { id: string; name: string }[] {
-  return ACTIVITY_CATEGORIES.flatMap((c) => c.activities.map((a) => ({ id: a.id, name: a.name })));
+/** Every catalog activity (or one category's), in catalog order — what the Activities pills are made from. */
+export function listActivityChoices(categoryId?: string): { id: string; name: string }[] {
+  return ACTIVITY_CATEGORIES.filter((c) => !categoryId || c.id === categoryId).flatMap((c) =>
+    c.activities.map((a) => ({ id: a.id, name: a.name })),
+  );
+}
+
+/** The category an activity belongs to (Kenpo → Martial Arts), or null when it isn't in the catalog. */
+export function categoryOfActivity(raw: unknown): { id: string; name: string } | null {
+  const activity = findActivity(raw);
+  const c = activity && ACTIVITY_CATEGORIES.find((x) => x.activities.some((a) => a.id === activity.id));
+  return c ? { id: c.id, name: c.name } : null;
+}
+
+/** "Martial Arts · Kenpo". Older rows whose type isn't in the catalog show it as stored. */
+export function activityLabel(category: string, activityType: string): string {
+  return `${findCategory(category)?.name ?? category} · ${findActivity(activityType)?.name ?? activityType}`;
+}
+
+/**
+ * What a coach picked on the New activity form → the values to store, or null unless the activity
+ * belongs to the category. Only new activities are checked; existing ones are never re-validated.
+ */
+export function checkActivityChoice(
+  category: unknown,
+  activityType: unknown,
+): { category: ActivityCategoryId; activityType: string } | null {
+  const c = ACTIVITY_CATEGORIES.find((x) => x.id === category);
+  const activity = findActivity(activityType);
+  if (!c || !activity || !c.activities.some((a) => a.id === activity.id)) return null;
+  return { category: c.id, activityType: activity.name };
+}
+
+/**
+ * The category a search names ("martial arts", "Martial Art", "sport", "performing arts"), or null. The
+ * WHOLE search must be the category's name or its first words, so "karate" or "martial eagles" is not one.
+ */
+export function searchedCategory(raw: unknown): { id: string; name: string } | null {
+  const words = (s: string) =>
+    s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).map((w) => w.replace(/s$/, ""));
+  const typed = words(parseSearch(raw).join(" "));
+  if (typed.length === 0) return null;
+  const c = ACTIVITY_CATEGORIES.find((x) => {
+    const name = words(x.name);
+    return typed.length <= name.length && typed.every((w, i) => w === name[i]);
+  });
+  return c ? { id: c.id, name: c.name } : null;
 }
 
 /**

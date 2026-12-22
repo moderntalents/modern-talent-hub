@@ -8,6 +8,7 @@ import { isVideoFile } from "@/lib/uploads";
 import { StudentLiveCard } from "@/components/live/StudentLiveCard";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { BILLING_LABELS, formatKes } from "@/lib/constants";
+import { activityLabel } from "@/lib/directory/rules";
 import { Card, Badge } from "@/components/ui/Card";
 import { StartConversationButton } from "@/components/messages/StartConversationButton";
 import { MessagingLockedNote } from "@/components/messages/MessagingLockedNote";
@@ -64,7 +65,7 @@ export default async function ActivityDetailPage({
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <Badge tone="info">{activity.category}</Badge>
+        <Badge tone="info">{activityLabel(activity.category, activity.activity_type)}</Badge>
         <h1 className="mt-2 font-head text-xl font-extrabold">{activity.title}</h1>
         <p className="text-sm text-ink-soft">
           by {(activity as unknown as { profiles: { full_name: string } | null }).profiles?.full_name ?? "Teacher"}

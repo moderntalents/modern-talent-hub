@@ -17,7 +17,7 @@ on conflict (name) do nothing;
 -- validated in the app's activity form). The full set offered through Modern Talent Hub:
 --
 --   sports     -> skating, football, archery, rugby, tennis, athletics, swimming
---   martial    -> karate, taekwondo, kickboxing
+--   martial    -> karate, kenpo, taekwondo, judo, kungfu, kickboxing, othermartial
 --   performing -> ballet, moderndance, gymnastics, music (sub_type: Piano/Guitar/Drums/Violin)
 --   creative   -> coding, robotics, artcraft, chess
 --

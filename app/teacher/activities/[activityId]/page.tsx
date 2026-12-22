@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
 import { formatKes, BILLING_LABELS } from "@/lib/constants";
+import { activityLabel } from "@/lib/directory/rules";
 import { Badge } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -46,7 +47,7 @@ export default async function TeacherActivityPage({
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <Badge tone="info">{activity.category}</Badge>
+          <Badge tone="info">{activityLabel(activity.category, activity.activity_type)}</Badge>
           <h1 className="mt-2 font-head text-xl font-extrabold">{activity.title}</h1>
           <p className="text-sm text-ink-soft">
             {activity.price > 0 ? formatKes(activity.price) : "Free"}

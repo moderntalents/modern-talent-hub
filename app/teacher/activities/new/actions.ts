@@ -3,7 +3,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { createLiveSession } from "@/lib/live/sessions";
 import { parseSchedule } from "@/lib/live/status";
-import type { ActivityCategory, BillingCycle } from "@/lib/supabase/types";
+import { checkActivityChoice } from "@/lib/directory/rules";
+import type { BillingCycle } from "@/lib/supabase/types";
 
 export interface FormState {
   error?: string;
@@ -30,8 +31,6 @@ export async function createActivity(formData: FormData): Promise<FormState> {
     return { error: "Your teacher account must be approved before publishing activities." };
   }
 
-  const category = formData.get("category") as ActivityCategory;
-  const activityType = (formData.get("activityType") as string)?.trim();
   const title = (formData.get("title") as string)?.trim();
   const description = (formData.get("description") as string)?.trim();
   const level = (formData.get("level") as string)?.trim();
@@ -41,8 +40,8 @@ export async function createActivity(formData: FormData): Promise<FormState> {
   const priceRaw = formData.get("price") as string;
   const price = billing === "free" ? 0 : Number(priceRaw);
 
-  if (!category) return { error: "Choose a category." };
-  if (!activityType) return { error: "Enter the activity type (e.g. Karate, Piano)." };
+  const choice = checkActivityChoice(formData.get("category"), formData.get("activityType"));
+  if (!choice) return { error: "Choose a category, then an activity from its list." };
   if (!title) return { error: "Enter a title." };
   if (!billing) return { error: "Choose a billing cycle." };
   if (billing !== "free" && (!priceRaw || Number.isNaN(price) || price <= 0)) {
@@ -61,8 +60,8 @@ export async function createActivity(formData: FormData): Promise<FormState> {
     .from("activities")
     .insert({
       teacher_id: user.id,
-      category,
-      activity_type: activityType,
+      category: choice.category,
+      activity_type: choice.activityType,
       title,
       description: description || null,
       level: level || null,

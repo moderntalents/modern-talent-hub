@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionProfile } from "@/lib/auth";
-import { findActivity, findCategory, listActivityChoices, normalizeSearch } from "@/lib/directory/rules";
+import { ACTIVITY_CATEGORIES } from "@/lib/constants";
+import { categoryOfActivity, findActivity, findCategory, listActivityChoices, normalizeSearch } from "@/lib/directory/rules";
 import { CoachBrowser } from "@/components/directory/CoachBrowser";
 
 export const dynamic = "force-dynamic";
@@ -9,12 +10,17 @@ export const dynamic = "force-dynamic";
 const pill = (active: boolean) =>
   `shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${active ? "border-selected bg-selected text-on-selected" : "border-line bg-surface"}`;
 
+const pillRow = "-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0";
+
 /**
  * Activities = a coach directory. By default every coach who has published an activity; pick an activity
  * (Karate, Chess...) to see only the coaches who offer it. Who is listed comes from the database
  * (published activities -> activity type), so a coach offering Karate and Taekwondo appears under both.
  * Each coach's own courses/lessons are on their profile; the individual activity pages
  * (/student/marketplace/<id>) are unchanged and reached from there.
+ *
+ * The first row picks a category (Martial Arts), the second an activity: all of them, or only the chosen
+ * category's (Karate, Kenpo...).
  *
  * Old links keep working: /student/marketplace?category=martial (a whole category) lists the coaches who
  * offer any activity in it, and ?category=karate (an activity) is redirected to ?activity=karate.
@@ -44,6 +50,7 @@ export default async function MarketplacePage({
   }
   const session = await getSessionProfile();
   const noFilter = !selected && !category;
+  const openCategory = category ?? categoryOfActivity(selected?.id);
   const label = selected?.name ?? category?.name ?? null;
   const basePath = selected
     ? `/student/marketplace?activity=${selected.id}`
@@ -58,11 +65,24 @@ export default async function MarketplacePage({
         <p className="text-sm text-ink-soft">Sports, Martial Arts, Performing Arts &amp; Music, Creative Tech &amp; Mind Games.</p>
       </div>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0" role="navigation" aria-label="Activities">
+      <div className={pillRow} role="navigation" aria-label="Activity categories">
         <Link href="/student/marketplace" aria-current={noFilter ? "page" : undefined} className={pill(noFilter)}>
           All Coaches
         </Link>
-        {listActivityChoices().map((a) => (
+        {ACTIVITY_CATEGORIES.map((c) => (
+          <Link
+            key={c.id}
+            href={`/student/marketplace?category=${c.id}`}
+            aria-current={category?.id === c.id ? "page" : openCategory?.id === c.id ? "true" : undefined}
+            className={pill(openCategory?.id === c.id)}
+          >
+            {c.name}
+          </Link>
+        ))}
+      </div>
+
+      <div className={pillRow} role="navigation" aria-label={openCategory ? `${openCategory.name} activities` : "Activities"}>
+        {listActivityChoices(openCategory?.id).map((a) => (
           <Link
             key={a.id}
             href={`/student/marketplace?activity=${a.id}`}

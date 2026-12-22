@@ -136,7 +136,8 @@ export function NewActivityForm() {
         </Select>
       </Field>
       <Field label="Activity">
-        <Select name="activityType" defaultValue="">
+        {/* A new list for each category: otherwise the browser quietly picks its first activity when the category changes. */}
+        <Select key={categoryId} name="activityType" defaultValue="" required>
           <option value="" disabled>
             Choose an activity
           </option>
