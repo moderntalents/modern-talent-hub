@@ -1,0 +1,2 @@
+# Keep SQL files on LF everywhere: tests/setup-all.test.ts compares them exactly, and CRLF checkouts on Windows break it.
+*.sql text eol=lf

@@ -4,7 +4,7 @@
 -- Paste this whole file into the Supabase SQL Editor (the project whose URL is
 -- NEXT_PUBLIC_SUPABASE_URL in Vercel) and click Run ONCE, on an EMPTY database.
 -- It is the concatenation of, in order:
---   migrations/0001_init.sql, seed.sql, 0002 ... 0017 (every migration file, in order;
+--   migrations/0001_init.sql, seed.sql, 0002 ... 0032 (every migration file, in order;
 --   there is no 0014: it was removed before ever reaching production)
 -- (the individual files remain the source of truth — regenerate this file if
 -- they change). Running it twice will error on "already exists"; that's safe,
@@ -3169,3 +3169,2248 @@ revoke all on function authorize_b2c_retry(uuid, uuid, text) from public, anon, 
 revoke all on function admin_resolve_withdrawal(uuid, text, uuid, text, text) from public, anon, authenticated;
 revoke all on function claim_withdrawal_for_reconciliation(uuid, uuid, int) from public, anon, authenticated;
 revoke all on function sweep_withdrawal_to_review(uuid, text) from public, anon, authenticated;
+
+-- ############################################################################
+-- ## migrations/0018_message_edit_delete.sql
+-- ############################################################################
+
+-- Modern Talent Hub — edit and delete your own messages.
+-- Run after 0017_b2c_reconciliation.sql. Adds two columns and two functions; nothing is removed.
+--
+-- Rules (decided with the site owner):
+--   * A person can edit or delete ONLY a message they sent. The database checks this itself, so a
+--     bug in application code can never let one person change the other person's words.
+--   * Editing changes the text only (a PDF can't be swapped), keeps the message's place in the
+--     conversation, and stamps edited_at so both people see an "Edited" label. Saving text that is
+--     unchanged is not an edit. Editing follows the same rules as sending: it is refused while the
+--     conversation is closed or paused, exactly like a new message.
+--   * Deleting erases the CONTENT but keeps the row: the text is wiped, any attached PDF is detached
+--     (the server then removes the file from storage) and deleted_at is set, so the other person
+--     sees "This message was deleted" instead of a gap in the conversation. Deleting your own
+--     message stays possible after a conversation has closed, so a person can always take their
+--     own words back; it is refused only where the person couldn't read the thread at all.
+--   * Same security model as 0011: no browser can write to messages. Both functions are callable
+--     by the server (service role) only, and they re-check who is asking on every call. A person
+--     who is not in the conversation gets "message not found", never a hint that it exists.
+
+-- ------------------------------------------------------------
+-- Columns
+-- ------------------------------------------------------------
+
+alter table messages
+  add column edited_at  timestamptz,
+  add column deleted_at timestamptz;
+
+-- A deleted message has no content left, so the "at least one visible character" rule from 0011
+-- must let it through — and only it.
+alter table messages drop constraint messages_has_content;
+alter table messages add constraint messages_has_content check (
+  deleted_at is not null
+  or body ~ '[^\s ​　]'
+  or attachment_path is not null
+);
+
+-- A deleted message really is empty: nothing of the original text or file may remain on the row.
+alter table messages add constraint messages_deleted_is_empty check (
+  deleted_at is null
+  or (body = '' and attachment_path is null and attachment_name is null and attachment_size is null and edited_at is null)
+);
+
+-- ------------------------------------------------------------
+-- Editing
+-- ------------------------------------------------------------
+
+-- 'edited' or 'unchanged'. Raises messaging:<reason> when it isn't allowed:
+--   message_not_found  no such message, or the caller isn't in its conversation
+--   not_yours          the caller is in the conversation but didn't send this message
+--   message_deleted    the message was deleted
+--   closed / not_cleared / awaiting_student   the same reasons sending can be refused (see messaging_can_send)
+--   too_long / edit_empty   the new text breaks the same limits as a new message
+create or replace function edit_message(p_user uuid, p_message uuid, p_body text)
+returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  m messages%rowtype;
+  c conversations%rowtype;
+  v_status text;
+  v_body text := regexp_replace(coalesce(p_body, ''), '^[\s ​　]+|[\s ​　]+$', '', 'g');
+begin
+  -- Lock the message so two changes to it at once are applied one after the other.
+  select * into m from messages where id = p_message for update;
+  if not found then
+    raise exception 'messaging:message_not_found';
+  end if;
+
+  select * into c from conversations where id = m.conversation_id;
+  if p_user is null or p_user not in (c.student_id, c.teacher_id) then
+    raise exception 'messaging:message_not_found';
+  end if;
+  if m.sender_id <> p_user then
+    raise exception 'messaging:not_yours';
+  end if;
+  if m.deleted_at is not null then
+    raise exception 'messaging:message_deleted';
+  end if;
+
+  v_status := messaging_can_send(p_user, m.conversation_id);
+  if v_status <> 'ok' then
+    raise exception 'messaging:%', v_status;
+  end if;
+
+  if char_length(v_body) > 2000 then
+    raise exception 'messaging:too_long';
+  end if;
+  -- Without a PDF a message needs text; with one, the text may be removed and the file stays.
+  if v_body = '' and m.attachment_path is null then
+    raise exception 'messaging:edit_empty';
+  end if;
+
+  if v_body = m.body then
+    return 'unchanged';
+  end if;
+
+  update messages set body = v_body, edited_at = now() where id = m.id;
+  return 'edited';
+end;
+$$;
+
+-- ------------------------------------------------------------
+-- Deleting
+-- ------------------------------------------------------------
+
+-- Erases the message's content (see the rules above) and returns the storage path of the PDF that
+-- was attached, or null if there was none (or it was already deleted — deleting twice is harmless).
+-- The server removes that file from the private bucket afterwards. Raises the same
+-- message_not_found / not_yours reasons as edit_message, and not_cleared when the person couldn't
+-- read the thread at all. A closed conversation still allows deleting your own message.
+create or replace function delete_message(p_user uuid, p_message uuid)
+returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  m messages%rowtype;
+  c conversations%rowtype;
+  v_status text;
+begin
+  select * into m from messages where id = p_message for update;
+  if not found then
+    raise exception 'messaging:message_not_found';
+  end if;
+
+  select * into c from conversations where id = m.conversation_id;
+  if p_user is null or p_user not in (c.student_id, c.teacher_id) then
+    raise exception 'messaging:message_not_found';
+  end if;
+  if m.sender_id <> p_user then
+    raise exception 'messaging:not_yours';
+  end if;
+
+  v_status := messaging_can_send(p_user, m.conversation_id);
+  if v_status in ('not_found', 'not_cleared') then
+    raise exception 'messaging:%', v_status;
+  end if;
+
+  if m.deleted_at is not null then
+    return null;
+  end if;
+
+  update messages
+     set body = '',
+         attachment_path = null,
+         attachment_name = null,
+         attachment_size = null,
+         edited_at = null,
+         deleted_at = now()
+   where id = m.id;
+  return m.attachment_path;
+end;
+$$;
+
+-- ------------------------------------------------------------
+-- Who can call them: the server only (the same as every other messaging function)
+-- ------------------------------------------------------------
+
+revoke all on function edit_message(uuid, uuid, text) from public, anon, authenticated;
+revoke all on function delete_message(uuid, uuid) from public, anon, authenticated;
+
+grant execute on function edit_message(uuid, uuid, text) to service_role;
+grant execute on function delete_message(uuid, uuid) to service_role;
+
+-- ############################################################################
+-- ## migrations/0019_student_teacher_directory.sql
+-- ############################################################################
+
+-- Modern Talent Hub — student "Find your teacher or coach" directory.
+-- Run after 0018_message_edit_delete.sql. Adds NEW objects only; nothing existing is changed.
+--
+-- Who a student may find (no new permission system — this is the messaging rule from 0011):
+--   * A teacher is listed for a student only while the student has an ACTIVE subscription to one of
+--     that teacher's activities (messaging_active_subscription: status 'active', not past its period
+--     end, and the subscription's teacher is the activity's own teacher).
+--   * The teacher must be an approved teacher, and both people must be age-cleared (age_cleared():
+--     an adult, or an under-18 whose guardian approved the account) — exactly what _open_conversation()
+--     requires before a conversation can exist, so everyone in the list can actually be messaged.
+--   * Nothing else counts. A teacher who merely exists, has a published lesson, or is approved but is
+--     not connected to the student through a subscription is never returned.
+--
+-- Security model — the same as messaging: the browser cannot call these functions. The server works
+-- out who is asking from the login and calls them with the service role; the rule is checked here in
+-- the database on every call, so a bug in application code cannot widen the list.
+--
+-- What a student can learn about a teacher: id, display name, avatar path, specialty, bio, and the
+-- titles of the activities the student is enrolled in with that teacher. Never email, phone, payout
+-- details, wallet balance, or anything else from teacher_profiles / profiles.
+
+-- ------------------------------------------------------------
+-- The directory (list, search, one teacher)
+-- ------------------------------------------------------------
+
+-- p_terms: the search words, already trimmed and split by the server. A teacher matches when EVERY
+--          word appears somewhere in their full name, in any order and any capitalisation, so
+--          "david", "PAGNI", "pag", "dav pag" and "pagni david" all find "David Pagni". LIKE
+--          wildcards typed by the person are treated as plain characters.
+-- p_limit: how many rows to return, at most 51 (the server asks for one more than it shows, to
+--          know whether there is a next page).
+-- p_after_name / p_after_id: where the previous page ended (keyset paging on (sort_name, teacher_id)),
+--          so page N costs the same as page 1 and no one loads everyone at once.
+-- p_teacher: when set, only that teacher (used by the profile page). The same rule applies, so a
+--          teacher the student may not find returns no row — indistinguishable from "no such teacher".
+create or replace function student_directory(
+  p_student uuid,
+  p_terms text[] default '{}',
+  p_limit int default 12,
+  p_after_name text default null,
+  p_after_id uuid default null,
+  p_teacher uuid default null
+)
+returns table (
+  teacher_id uuid,
+  sort_name text,
+  full_name text,
+  avatar_url text,
+  specialty text,
+  bio text,
+  activities jsonb,
+  conversation_id uuid
+)
+language sql stable security definer set search_path = public as $$
+  with mine as (
+    -- The student's own active enrolments, grouped by teacher.
+    select s.teacher_id,
+           jsonb_agg(jsonb_build_object('id', a.id, 'title', a.title) order by a.title, a.id) as activities
+    from subscriptions s
+    join activities a on a.id = s.activity_id and a.teacher_id = s.teacher_id
+    where s.student_id = p_student
+      and s.status = 'active'
+      and (s.current_period_end is null or s.current_period_end > now())
+      and (p_teacher is null or s.teacher_id = p_teacher)
+    group by s.teacher_id
+  )
+  select p.id,
+         lower(p.full_name),
+         p.full_name,
+         p.avatar_url,
+         tp.specialty,
+         tp.bio,
+         mine.activities,
+         c.id
+  from mine
+  join profiles p on p.id = mine.teacher_id and p.role = 'teacher'
+  join teacher_profiles tp on tp.profile_id = p.id
+  left join conversations c on c.student_id = p_student and c.teacher_id = p.id
+  where exists (select 1 from profiles ps where ps.id = p_student and ps.role = 'student')
+    -- the very same checks that start_conversation_as_teacher / _open_conversation make
+    and messaging_relationship(p_student, p.id)
+    and age_cleared(p_student)
+    and age_cleared(p.id)
+    and not exists (
+      select 1
+      from unnest((coalesce(p_terms, '{}'::text[]))[1:5]) as t(term)
+      where t.term <> ''
+        and p.full_name not ilike '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%' escape '\'
+    )
+    and (p_after_name is null or (lower(p.full_name), p.id) > (p_after_name, coalesce(p_after_id, '00000000-0000-0000-0000-000000000000'::uuid)))
+  order by lower(p.full_name), p.id
+  limit least(greatest(coalesce(p_limit, 12), 1), 51);
+$$;
+
+-- Keeps the ordering above cheap however many teachers there are.
+create index if not exists profiles_teacher_name_idx on profiles (lower(full_name), id) where role = 'teacher';
+
+-- ------------------------------------------------------------
+-- Messaging a teacher from the directory
+-- ------------------------------------------------------------
+
+-- Student → a teacher they have an active subscription with. The mirror of
+-- start_conversation_as_teacher(): the subscription is the relationship, and _open_conversation()
+-- gets or creates THE ONE conversation for the pair (unique (student_id, teacher_id)), so pressing
+-- "Message" twice, or from two devices, can never produce a second conversation.
+create or replace function start_conversation_as_student(p_student uuid, p_teacher uuid)
+returns uuid
+language plpgsql security definer set search_path = public as $$
+begin
+  if not messaging_active_subscription(p_student, p_teacher) then
+    raise exception 'messaging:not_allowed';
+  end if;
+  return _open_conversation(p_student, p_teacher);
+end;
+$$;
+
+-- ------------------------------------------------------------
+-- Privileges: server (service role) only
+-- ------------------------------------------------------------
+
+revoke all on function student_directory(uuid, text[], int, text, uuid, uuid) from public, anon, authenticated;
+revoke all on function start_conversation_as_student(uuid, uuid) from public, anon, authenticated;
+
+grant execute on function student_directory(uuid, text[], int, text, uuid, uuid) to service_role;
+grant execute on function start_conversation_as_student(uuid, uuid) to service_role;
+
+-- ############################################################################
+-- ## migrations/0020_profile_pictures.sql
+-- ############################################################################
+
+-- Modern Talent Hub — coach profile pictures.
+-- Run after 0019_student_teacher_directory.sql. Safe to run more than once.
+--
+-- Until now the "avatars" storage bucket was public, any signed-in person could upload ANYTHING (any
+-- type, any size) into their own folder straight from the browser, and anyone could change their own
+-- profiles.avatar_url to any text. Nothing in the app used either. Now that students see coaches'
+-- pictures, both are closed and the upload goes through the server, the same way message PDFs do:
+--
+--   1. The server (service role) hands a coach a ONE-TIME upload link for a path the server chose
+--      (<coach id>/<random id>.jpg|png|webp). The browser never picks a path.
+--   2. The server looks at what was actually uploaded — real file type, size, and image dimensions —
+--      and deletes it if it isn't a normal JPEG, PNG or WebP photo.
+--   3. Only then does it call set_profile_avatar(), which records the path on the coach's profile.
+--      Replacing or removing a picture deletes the old file, so nothing piles up.
+--
+-- After this migration:
+--   * the bucket accepts only JPEG, PNG and WebP, at most 1 MB per file (the app shrinks photos to
+--     about 512 pixels before uploading, so real photos are far smaller)
+--   * the browser can neither write to the bucket nor list it. Pictures are still served from the
+--     bucket's public web address, which is how students' browsers load them
+--   * profiles.avatar_url can be changed only by the server (service role / SQL), never from a browser
+--     session — so nobody can point a profile at an outside web address or someone else's file
+--   * only a TEACHER (coach) account can have a picture
+
+-- ------------------------------------------------------------
+-- The bucket
+-- ------------------------------------------------------------
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 1048576, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update
+  set public = true,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+-- 0001 let every signed-in user write anything into their own folder, and let everyone list the whole
+-- bucket. A public bucket does not need a read policy to serve files, so removing it only stops
+-- listing; and uploads now use server-issued links, which need no policy.
+drop policy if exists "avatars_owner_write" on storage.objects;
+drop policy if exists "avatars_public_read" on storage.objects;
+
+-- ------------------------------------------------------------
+-- profiles.avatar_url: server only
+-- ------------------------------------------------------------
+
+-- Same idea as guard_profile_role (0004): only calls that come through the API with a visitor's or a
+-- signed-in user's key are restricted. The service role, the SQL Editor and the database's own
+-- triggers (where auth.role() is 'service_role' or null) are unaffected.
+create or replace function guard_profile_avatar()
+returns trigger language plpgsql as $$
+begin
+  if new.avatar_url is distinct from old.avatar_url and auth.role() in ('anon', 'authenticated') then
+    raise exception 'A profile picture can only be changed from the profile picture settings.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_guard_profile_avatar on profiles;
+create trigger trg_guard_profile_avatar
+  before update on profiles
+  for each row execute function guard_profile_avatar();
+
+-- ------------------------------------------------------------
+-- Setting and removing a picture (server / service role only)
+-- ------------------------------------------------------------
+
+-- Records the picture a coach has just uploaded and returns the one it replaces (or null), so the
+-- server can delete that old file. The path must be exactly <this coach's id>/<uuid>.jpg|png|webp —
+-- the only shape of path the server ever creates — so a profile can never point at another person's
+-- file or at anything outside the bucket. Failures are raised as "avatar:<reason>".
+create or replace function set_profile_avatar(p_user uuid, p_path text)
+returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  v_old text;
+begin
+  if p_user is null or not exists (select 1 from profiles where id = p_user and role = 'teacher') then
+    raise exception 'avatar:not_allowed';
+  end if;
+  if p_path is null
+     or p_path !~ ('^' || p_user::text || '/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp)$') then
+    raise exception 'avatar:bad_path';
+  end if;
+
+  select avatar_url into v_old from profiles where id = p_user for update;
+  update profiles set avatar_url = p_path where id = p_user;
+  return v_old;
+end;
+$$;
+
+-- Removes the coach's picture and returns the path it had (or null).
+create or replace function clear_profile_avatar(p_user uuid)
+returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  v_old text;
+begin
+  if p_user is null or not exists (select 1 from profiles where id = p_user and role = 'teacher') then
+    raise exception 'avatar:not_allowed';
+  end if;
+  select avatar_url into v_old from profiles where id = p_user for update;
+  update profiles set avatar_url = null where id = p_user;
+  return v_old;
+end;
+$$;
+
+revoke all on function set_profile_avatar(uuid, text) from public, anon, authenticated;
+revoke all on function clear_profile_avatar(uuid) from public, anon, authenticated;
+grant execute on function set_profile_avatar(uuid, text) to service_role;
+grant execute on function clear_profile_avatar(uuid) to service_role;
+
+-- ############################################################################
+-- ## migrations/0021_discoverable_coaches.sql
+-- ############################################################################
+
+-- Modern Talent Hub — let students discover coaches and teachers without first subscribing.
+-- Run after 0020_profile_pictures.sql. Safe to run more than once.
+--
+-- 0019 listed only the teachers a student was already subscribed to. That made the directory useless
+-- for finding someone NEW. This replaces student_directory() so a student can browse every teacher or
+-- coach that the platform already shows to students — and nobody else:
+--
+--   * the teacher is approved (teacher_profiles.approved, set by an administrator), and finished account
+--     setup (age_cleared(), the same Stage 2 rule messaging uses), and
+--   * they have something students can already see: at least one PUBLISHED activity or PUBLISHED lesson.
+--     (Published activities already show the teacher's name to every signed-in student in the Activities
+--     list, so the directory reveals nothing new about who they are.)
+--
+-- A teacher who is unapproved, hasn't finished setup, or has nothing published is never returned. A
+-- student whose own account setup is incomplete sees nobody.
+--
+-- What a student can learn about a teacher is unchanged: id, display name, picture path, specialty, bio and
+-- the titles of their published activities. Never email, phone, payout details, wallet or any other column.
+--
+-- Messaging is NOT loosened. 0011 says the only student–teacher relationship is an active activity
+-- subscription, so the list says, per teacher, whether the student can message them today (can_message) —
+-- and start_conversation_as_student() from 0019 still enforces that on every call. A student who has no
+-- subscription gets "View profile" and the teacher's activities instead of a Message button.
+--
+-- Same security model as before: service role only, checked in the database on every call. The browser
+-- cannot call this function.
+
+drop function if exists student_directory(uuid, text[], int, text, uuid, uuid);
+
+-- p_terms:       search words, already trimmed and split by the server. A teacher matches when EVERY word
+--                appears somewhere in their full name (any order, any capitalisation, partial words fine).
+--                LIKE wildcards typed by the person are plain characters.
+-- p_limit:       at most 51 rows (the server asks for one more than it shows, to know if there is a next page).
+-- p_after_name / p_after_id: where the previous page ended (keyset paging), so page N costs like page 1.
+-- p_teacher:     when set, only that teacher (the profile page). The same rule applies, so a teacher the
+--                student may not find is indistinguishable from "no such teacher".
+-- kind:          'Coach' when they have a published activity, otherwise 'Teacher' (lessons only).
+-- activities:    up to 6 of their published activities (id, title), by title.
+-- conversation_id / can_message: THIS student's existing conversation with them, and whether they may message today.
+create or replace function student_directory(
+  p_student uuid,
+  p_terms text[] default '{}',
+  p_limit int default 12,
+  p_after_name text default null,
+  p_after_id uuid default null,
+  p_teacher uuid default null
+)
+returns table (
+  teacher_id uuid,
+  sort_name text,
+  full_name text,
+  avatar_url text,
+  specialty text,
+  bio text,
+  kind text,
+  activities jsonb,
+  conversation_id uuid,
+  can_message boolean
+)
+language sql stable security definer set search_path = public as $$
+  select p.id,
+         lower(p.full_name),
+         p.full_name,
+         p.avatar_url,
+         tp.specialty,
+         tp.bio,
+         case when pa.n > 0 then 'Coach' else 'Teacher' end,
+         coalesce(pa.items, '[]'::jsonb),
+         c.id,
+         messaging_relationship(p_student, p.id)
+  from profiles p
+  join teacher_profiles tp on tp.profile_id = p.id and tp.approved
+  left join lateral (
+    select count(*) as n,
+           jsonb_agg(jsonb_build_object('id', x.id, 'title', x.title) order by x.title, x.id) as items
+    from (
+      select a.id, a.title
+      from activities a
+      where a.teacher_id = p.id and a.status = 'published'
+      order by a.title, a.id
+      limit 6
+    ) x
+  ) pa on true
+  left join conversations c on c.student_id = p_student and c.teacher_id = p.id
+  where p.role = 'teacher'
+    and exists (select 1 from profiles ps where ps.id = p_student and ps.role = 'student')
+    and age_cleared(p_student)
+    and age_cleared(p.id)
+    and (p_teacher is null or p.id = p_teacher)
+    -- something students can already see
+    and (pa.n > 0 or exists (select 1 from lessons l where l.teacher_id = p.id and l.status = 'published'))
+    and not exists (
+      select 1
+      from unnest((coalesce(p_terms, '{}'::text[]))[1:5]) as t(term)
+      where t.term <> ''
+        and p.full_name not ilike '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%' escape '\'
+    )
+    and (p_after_name is null or (lower(p.full_name), p.id) > (p_after_name, coalesce(p_after_id, '00000000-0000-0000-0000-000000000000'::uuid)))
+  order by lower(p.full_name), p.id
+  limit least(greatest(coalesce(p_limit, 12), 1), 51);
+$$;
+
+-- Keep "does this teacher have anything published" cheap however many activities and lessons exist.
+create index if not exists activities_published_teacher_idx on activities (teacher_id) where status = 'published';
+create index if not exists lessons_published_teacher_idx on lessons (teacher_id) where status = 'published';
+
+revoke all on function student_directory(uuid, text[], int, text, uuid, uuid) from public, anon, authenticated;
+grant execute on function student_directory(uuid, text[], int, text, uuid, uuid) to service_role;
+
+-- ############################################################################
+-- ## migrations/0022_remove_coach_activation_fee.sql
+-- ############################################################################
+
+-- Modern Talent Hub — retire the coach activation fee.
+--
+-- Business rule: posting lessons and activities is FREE for coaches and teachers. The only money that moves
+-- is a student/parent payment, split 70% coach / 30% MTH by the existing handle_transaction_completed()
+-- trigger (0013). That is not touched here.
+--
+-- This removes everything 0002_coach_activation_fee.sql added for the one-time coach fee:
+--   * the coach_activation_fee_kes setting (and the CHECK that validated it)
+--   * the coach_activation_payments table and its trigger/function
+--   * teacher_profiles.activated / activated_at and their guard trigger/function
+--
+-- Run AFTER the matching app release is live (that release no longer reads any of these). Safe to re-run.
+
+-- 1. The fee setting. platform_settings_history keeps the audit trail of past values.
+delete from platform_settings where key = 'coach_activation_fee_kes';
+alter table platform_settings drop constraint if exists coach_activation_fee_valid;
+
+comment on table platform_settings is
+  'Admin-editable platform configuration. Key payments_enabled = whether students are charged for priced activities.';
+
+-- 2. Activation payments. Money records are never dropped silently: if any row exists the table is kept
+--    (and nothing reads it any more); production had none.
+do $$
+begin
+  if to_regclass('public.coach_activation_payments') is not null then
+    if exists (select 1 from coach_activation_payments) then
+      raise notice 'coach_activation_payments holds rows, so it was kept for the records. Drop it by hand once they are archived.';
+    else
+      drop trigger if exists trg_activation_completed on coach_activation_payments;
+      drop table coach_activation_payments;
+    end if;
+  end if;
+end $$;
+-- Only drop the trigger function once the table (its only user) is gone.
+do $$
+begin
+  if to_regclass('public.coach_activation_payments') is null then
+    drop function if exists handle_activation_completed();
+  end if;
+end $$;
+
+-- 3. The activation flag on coaches. Nothing is gated on it any more, so every approved coach can publish.
+drop trigger if exists trg_guard_teacher_activation on teacher_profiles;
+drop function if exists guard_teacher_activation_columns();
+alter table teacher_profiles drop column if exists activated;
+alter table teacher_profiles drop column if exists activated_at;
+
+-- ############################################################################
+-- ## migrations/0023_directory_by_subject_and_activity.sql
+-- ############################################################################
+
+-- Modern Talent Hub — teacher-first discovery for Subjects and Activities.
+-- Run after 0022_remove_coach_activation_fee.sql (or 0021 — they do not depend on each other). Safe to run more than once.
+--
+-- When a student opens "Subjects" or "Activities" they now see PEOPLE first: every teacher (Subjects) or
+-- coach (Activities), and can narrow that to the ones who offer one subject or one activity. This extends
+-- student_directory() (0021) with three optional filters, so the same rule decides who may be found:
+--
+--   p_offer       'subjects'   -> only people with at least one PUBLISHED lesson   (the "All Teachers" list)
+--                 'activities' -> only people with at least one PUBLISHED activity  (the "All Coaches" list)
+--                 null         -> everyone the directory already shows (unchanged)
+--                 anything else returns nobody.
+--   p_subject     a subjects.id: only people with a PUBLISHED lesson in that subject.
+--   p_activities  activity names/ids (any capitalisation), e.g. {Karate,karate}: only people with a PUBLISHED
+--                 activity of that type. activities.activity_type holds the activity's display name ("Karate").
+--                 null = no filter; an empty list matches nobody.
+--
+-- p_terms (the search words) now match name, specialty, subject names and activity title/type — see the
+-- "Search" note in the function. Name-only searches behave as before.
+--
+-- Nothing is hard-coded: a teacher is under a subject because they published a lesson in it, and under an
+-- activity because they published that activity. A coach who offers Karate and Taekwondo appears under both;
+-- ten teachers with Mathematics lessons all appear under Mathematics.
+--
+-- New column: subjects = up to 6 {id, name} of the subjects they have published lessons in (by name).
+-- What a student can learn about a person is otherwise unchanged (no email, phone, payout or wallet data),
+-- and the function is still callable by the service role only.
+
+drop function if exists student_directory(uuid, text[], int, text, uuid, uuid);
+drop function if exists student_directory(uuid, text[], int, text, uuid, uuid, text, uuid, text[]);
+
+create or replace function student_directory(
+  p_student uuid,
+  p_terms text[] default '{}',
+  p_limit int default 12,
+  p_after_name text default null,
+  p_after_id uuid default null,
+  p_teacher uuid default null,
+  p_offer text default null,
+  p_subject uuid default null,
+  p_activities text[] default null
+)
+returns table (
+  teacher_id uuid,
+  sort_name text,
+  full_name text,
+  avatar_url text,
+  specialty text,
+  bio text,
+  kind text,
+  activities jsonb,
+  conversation_id uuid,
+  can_message boolean,
+  subjects jsonb
+)
+language sql stable security definer set search_path = public as $$
+  select p.id,
+         lower(p.full_name),
+         p.full_name,
+         p.avatar_url,
+         tp.specialty,
+         tp.bio,
+         case when pa.n > 0 then 'Coach' else 'Teacher' end,
+         coalesce(pa.items, '[]'::jsonb),
+         c.id,
+         messaging_relationship(p_student, p.id),
+         coalesce(ps.items, '[]'::jsonb)
+  from profiles p
+  join teacher_profiles tp on tp.profile_id = p.id and tp.approved
+  left join lateral (
+    select count(*) as n,
+           jsonb_agg(jsonb_build_object('id', x.id, 'title', x.title) order by x.title, x.id) as items
+    from (
+      select a.id, a.title
+      from activities a
+      where a.teacher_id = p.id and a.status = 'published'
+      order by a.title, a.id
+      limit 6
+    ) x
+  ) pa on true
+  left join lateral (
+    select count(*) as n,
+           jsonb_agg(jsonb_build_object('id', y.id, 'name', y.name) order by y.name, y.id) as items
+    from (
+      select s.id, s.name
+      from subjects s
+      where exists (
+        select 1 from lessons l where l.teacher_id = p.id and l.status = 'published' and l.subject_id = s.id
+      )
+      order by s.name, s.id
+      limit 6
+    ) y
+  ) ps on true
+  left join conversations c on c.student_id = p_student and c.teacher_id = p.id
+  where p.role = 'teacher'
+    and exists (select 1 from profiles st where st.id = p_student and st.role = 'student')
+    and age_cleared(p_student)
+    and age_cleared(p.id)
+    and (p_teacher is null or p.id = p_teacher)
+    -- something students can already see
+    and (pa.n > 0 or exists (select 1 from lessons l where l.teacher_id = p.id and l.status = 'published'))
+    -- "All Teachers" / "All Coaches"
+    and (
+      p_offer is null
+      or (p_offer = 'subjects' and exists (select 1 from lessons l where l.teacher_id = p.id and l.status = 'published'))
+      or (p_offer = 'activities' and pa.n > 0)
+    )
+    -- offers this subject
+    and (
+      p_subject is null
+      or exists (select 1 from lessons l where l.teacher_id = p.id and l.status = 'published' and l.subject_id = p_subject)
+    )
+    -- offers this activity
+    and (
+      p_activities is null
+      or exists (
+        select 1 from activities a
+        where a.teacher_id = p.id and a.status = 'published'
+          and lower(btrim(a.activity_type)) in (select lower(btrim(w)) from unnest(p_activities) as w)
+      )
+    )
+    -- Search: EVERY typed word must match somewhere in what the student can already see about the person —
+    -- their name, specialty, the name of a subject they have a published lesson in, or the title/type of a
+    -- published activity (any order, any capitalisation, partial words fine). One row per person, so a
+    -- person who matches through several fields still appears once. LIKE wildcards typed by the person
+    -- are plain characters.
+    and not exists (
+      select 1
+      from unnest((coalesce(p_terms, '{}'::text[]))[1:5]) as t(term)
+      cross join lateral (
+        select '%' || replace(replace(replace(t.term, '\', '\\'), '%', '\%'), '_', '\_') || '%' as pat
+      ) k
+      where t.term <> ''
+        and not (
+          p.full_name ilike k.pat escape '\'
+          or coalesce(tp.specialty, '') ilike k.pat escape '\'
+          or exists (
+            select 1
+            from lessons l join subjects s on s.id = l.subject_id
+            where l.teacher_id = p.id and l.status = 'published' and s.name ilike k.pat escape '\'
+          )
+          or exists (
+            select 1
+            from activities a
+            where a.teacher_id = p.id and a.status = 'published'
+              and (a.title ilike k.pat escape '\' or a.activity_type ilike k.pat escape '\')
+          )
+        )
+    )
+    and (p_after_name is null or (lower(p.full_name), p.id) > (p_after_name, coalesce(p_after_id, '00000000-0000-0000-0000-000000000000'::uuid)))
+  order by lower(p.full_name), p.id
+  limit least(greatest(coalesce(p_limit, 12), 1), 51);
+$$;
+
+-- Keep "who offers this subject / activity" cheap however many lessons and activities exist.
+create index if not exists lessons_published_subject_idx on lessons (subject_id, teacher_id) where status = 'published';
+create index if not exists activities_published_type_idx on activities (lower(btrim(activity_type)), teacher_id) where status = 'published';
+
+revoke all on function student_directory(uuid, text[], int, text, uuid, uuid, text, uuid, text[]) from public, anon, authenticated;
+grant execute on function student_directory(uuid, text[], int, text, uuid, uuid, text, uuid, text[]) to service_role;
+
+-- ############################################################################
+-- ## migrations/0024_subject_education_levels.sql
+-- ############################################################################
+
+-- 0024 — School levels for Subjects (Pre-primary → Senior School).
+--
+-- Additive only: nothing is dropped except the old "subject names must be unique" rule, which is replaced
+-- by "unique within a level" so that e.g. Mathematics can exist for Primary, Junior and Senior separately.
+-- No subject, lesson or material is deleted or moved; no ids change.
+--
+-- 1. education_levels: the four current levels (Pre-primary, Primary (CBC), Junior School, Senior School).
+-- 2. subjects.level    : which level a subject belongs to. Every existing subject becomes Primary (CBC).
+--    subjects.pathway  : Senior School only (Core / STEM / Social Sciences / Arts & Sports Science); optional.
+--    subjects.active   : admins hide a subject instead of deleting it.
+-- 3. lessons -> subjects is now ON DELETE RESTRICT (it was CASCADE, which deleted every lesson of a deleted
+--    subject). A subject that has lessons can no longer be deleted; hide it instead.
+-- 4. student_profiles.grade_code: PP1, PP2, G1 … G12, worked out by the database from the existing free-text
+--    grade ("Grade 6", "pp2", "class 7" …) on every save. The free-text grade column is unchanged. Anything
+--    that cannot be read (e.g. "Form 2") is left empty and the student is asked to choose their grade.
+--    A student's level comes from grade_code (education_level_for_grade).
+-- 5. Permissions: anyone signed in reads levels and subjects; only admins change them (as before).
+--
+-- No new subjects are added here: the Junior/Senior (and extra Primary/Pre-primary) subject lists are
+-- entered by an admin on Admin -> Subjects once approved.
+
+-- ---------------------------------------------------------------------------------------------------------
+-- 1. Levels
+-- ---------------------------------------------------------------------------------------------------------
+create table if not exists education_levels (
+  code text primary key check (code in ('pre_primary', 'primary', 'junior', 'senior')),
+  name text not null,
+  grades text not null,
+  order_index int not null
+);
+
+insert into education_levels (code, name, grades, order_index) values
+  ('pre_primary', 'Pre-primary',   'PP1–PP2',      1),
+  ('primary',     'Primary (CBC)', 'Grades 1–6',   2),
+  ('junior',      'Junior School', 'Grades 7–9',   3),
+  ('senior',      'Senior School', 'Grades 10–12', 4)
+on conflict (code) do nothing;
+
+alter table education_levels enable row level security;
+drop policy if exists "education_levels_read_all" on education_levels;
+create policy "education_levels_read_all" on education_levels for select using (auth.role() = 'authenticated');
+drop policy if exists "education_levels_admin_write" on education_levels;
+create policy "education_levels_admin_write" on education_levels for all using (is_admin()) with check (is_admin());
+
+-- ---------------------------------------------------------------------------------------------------------
+-- 2. Subjects: level, pathway, active
+-- ---------------------------------------------------------------------------------------------------------
+alter table subjects add column if not exists level text not null default 'primary' references education_levels(code);
+alter table subjects add column if not exists pathway text;
+alter table subjects add column if not exists active boolean not null default true;
+
+alter table subjects drop constraint if exists subjects_pathway_check;
+alter table subjects add constraint subjects_pathway_check check (
+  pathway is null
+  or (level = 'senior' and pathway in ('core', 'stem', 'social_sciences', 'arts_sports'))
+);
+
+-- Names are unique within a level (was: unique across everything).
+alter table subjects drop constraint if exists subjects_name_key;
+alter table subjects drop constraint if exists subjects_level_name_key;
+alter table subjects add constraint subjects_level_name_key unique (level, name);
+
+create index if not exists subjects_level_order_idx on subjects (level, order_index);
+
+-- ---------------------------------------------------------------------------------------------------------
+-- 3. Deleting a subject must never delete its lessons
+-- ---------------------------------------------------------------------------------------------------------
+alter table lessons drop constraint if exists lessons_subject_id_fkey;
+alter table lessons add constraint lessons_subject_id_fkey
+  foreign key (subject_id) references subjects(id) on delete restrict;
+
+-- ---------------------------------------------------------------------------------------------------------
+-- 4. Student grade -> grade_code -> level
+-- ---------------------------------------------------------------------------------------------------------
+
+-- Reads what students typed ("Grade 6", "grade6", "G 7", "Class 4", "Std 5", "PP1", "pp 2", "Pre-primary 1",
+-- "10"). Returns PP1, PP2, G1 … G12, or null when it cannot tell (e.g. "Form 2", empty).
+create or replace function grade_code_from_text(p_grade text) returns text
+language plpgsql immutable as $$
+declare
+  t text := lower(regexp_replace(coalesce(p_grade, ''), '[^a-zA-Z0-9]+', '', 'g'));
+  m text[];
+  n int;
+begin
+  if t = '' then
+    return null;
+  end if;
+  m := regexp_match(t, '^(?:pp|preprimary|preunit)([12])$');
+  if m is not null then
+    return 'PP' || m[1];
+  end if;
+  m := regexp_match(t, '^(?:grade|gr|g|class|standard|std)?([0-9]{1,2})$');
+  if m is not null then
+    n := m[1]::int;
+    if n between 1 and 12 then
+      return 'G' || n;
+    end if;
+  end if;
+  return null;
+end;
+$$;
+
+create or replace function education_level_for_grade(p_code text) returns text
+language sql immutable as $$
+  select case
+    when p_code in ('PP1', 'PP2') then 'pre_primary'
+    when p_code in ('G1', 'G2', 'G3', 'G4', 'G5', 'G6') then 'primary'
+    when p_code in ('G7', 'G8', 'G9') then 'junior'
+    when p_code in ('G10', 'G11', 'G12') then 'senior'
+    else null
+  end
+$$;
+
+alter table student_profiles add column if not exists grade_code text;
+alter table student_profiles drop constraint if exists student_profiles_grade_code_check;
+alter table student_profiles add constraint student_profiles_grade_code_check check (
+  grade_code is null
+  or grade_code in ('PP1', 'PP2', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10', 'G11', 'G12')
+);
+
+-- grade_code always follows the free-text grade; it cannot be set to something else directly.
+create or replace function student_profiles_set_grade_code() returns trigger
+language plpgsql as $$
+begin
+  new.grade_code := grade_code_from_text(new.grade);
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_student_profiles_grade_code on student_profiles;
+create trigger trg_student_profiles_grade_code
+  before insert or update on student_profiles
+  for each row execute function student_profiles_set_grade_code();
+
+-- Existing students: fill grade_code from what they already typed.
+update student_profiles set grade_code = grade_code_from_text(grade)
+where grade_code is distinct from grade_code_from_text(grade);
+
+-- ############################################################################
+-- ## migrations/0025_approved_starter_subjects.sql
+-- ############################################################################
+
+-- 0025 — Approved starter subjects (needs 0024).
+--
+-- Adds ONLY the 38 subjects approved for now, by school level and (Senior School) pathway. It never deletes,
+-- renames or changes an existing subject, lesson or material: a subject that already exists in the same level
+-- with the same name is left exactly as it is (on conflict do nothing). Safe to run more than once.
+--
+-- The 8 existing Primary (CBC) subjects are not touched. Subjects approved for "later" are not added here;
+-- admins add them on Admin -> Subjects whenever they are needed.
+--
+-- Mathematics in Senior School: both Core Mathematics (STEM pathway) and Essential Mathematics (Social Sciences
+-- and Arts & Sports Science pathways) are in the catalogue. Nothing here assigns subjects to students.
+
+insert into subjects (name, level, pathway, description, color, order_index) values
+  -- Pre-primary (PP1–PP2)
+  ('Language Activities',            'pre_primary', null, null, 'cyan',   1),
+  ('Mathematical Activities',        'pre_primary', null, null, 'orange', 2),
+  ('Creative Activities',            'pre_primary', null, null, 'red',    3),
+  ('Environmental Activities',       'pre_primary', null, null, 'blue',   4),
+  ('Religious Education Activities', 'pre_primary', null, null, 'cyan',   5),
+
+  -- Primary (CBC), Grades 1–6: two additions after the existing 8 (order 1–8)
+  ('Environmental Activities',       'primary', null, 'Grades 1–3.', 'blue', 9),
+  ('Islamic Religious Education',    'primary', null, null,          'cyan', 10),
+
+  -- Junior School, Grades 7–9
+  ('English',                        'junior', null, null, 'orange', 1),
+  ('Kiswahili',                      'junior', null, null, 'red',    2),
+  ('Mathematics',                    'junior', null, null, 'cyan',   3),
+  ('Integrated Science',             'junior', null, null, 'blue',   4),
+  ('Social Studies',                 'junior', null, null, 'cyan',   5),
+  ('Pre-Technical Studies',          'junior', null, null, 'orange', 6),
+  ('Agriculture and Nutrition',      'junior', null, null, 'red',    7),
+  ('Creative Arts and Sports',       'junior', null, null, 'blue',   8),
+  ('Christian Religious Education',  'junior', null, null, 'orange', 9),
+  ('Islamic Religious Education',    'junior', null, null, 'cyan',   10),
+
+  -- Senior School, Grades 10–12 — Core
+  ('English',                        'senior', 'core', null, 'orange', 1),
+  ('Kiswahili',                      'senior', 'core', null, 'red',    2),
+  ('Core Mathematics',               'senior', 'core', 'For learners in the STEM pathway.', 'cyan', 3),
+  ('Essential Mathematics',          'senior', 'core', 'For learners in the Social Sciences and Arts & Sports Science pathways.', 'cyan', 4),
+  ('Community Service Learning',     'senior', 'core', null, 'blue',   5),
+
+  -- Senior School — STEM
+  ('Biology',                        'senior', 'stem', null, 'cyan',   11),
+  ('Chemistry',                      'senior', 'stem', null, 'orange', 12),
+  ('Physics',                        'senior', 'stem', null, 'red',    13),
+  ('Agriculture',                    'senior', 'stem', null, 'blue',   14),
+  ('Computer Studies',               'senior', 'stem', null, 'cyan',   15),
+
+  -- Senior School — Social Sciences
+  ('Literature in English',          'senior', 'social_sciences', null, 'orange', 21),
+  ('Fasihi ya Kiswahili',            'senior', 'social_sciences', null, 'red',    22),
+  ('History and Citizenship',        'senior', 'social_sciences', null, 'blue',   23),
+  ('Geography',                      'senior', 'social_sciences', null, 'cyan',   24),
+  ('Business Studies',               'senior', 'social_sciences', null, 'orange', 25),
+  ('Christian Religious Education',  'senior', 'social_sciences', null, 'red',    26),
+  ('Islamic Religious Education',    'senior', 'social_sciences', null, 'blue',   27),
+
+  -- Senior School — Arts & Sports Science
+  ('Sports and Recreation',          'senior', 'arts_sports', null, 'cyan',   31),
+  ('Music and Dance',                'senior', 'arts_sports', null, 'orange', 32),
+  ('Theatre and Film',               'senior', 'arts_sports', null, 'red',    33),
+  ('Fine Arts',                      'senior', 'arts_sports', null, 'blue',   34)
+on conflict (level, name) do nothing;
+
+-- ############################################################################
+-- ## migrations/0026_playgroup_grade.sql
+-- ############################################################################
+
+-- 0026 — Playgroup as a grade under Pre-primary.
+--
+-- 0024 only reads PP1, PP2 and Grades 1–12, so a student whose grade says "Playgroup" got no grade_code
+-- (and no level) and was asked to pick one of those instead. This adds Playgroup (grade_code 'PG') as the
+-- first Pre-primary grade, before PP1. Nothing else changes:
+--   * grade_code_from_text() also reads "Playgroup", "Play group" and "PG"; every other answer is unchanged.
+--   * education_level_for_grade('PG') is Pre-primary.
+--   * the allowed grade_code values gain 'PG'.
+--   * Pre-primary's grade range reads "Playgroup–PP2" (only if it still has 0024's text).
+--   * Existing students whose grade says Playgroup get grade_code 'PG'. The grade text itself is unchanged.
+-- Safe to run again.
+
+create or replace function grade_code_from_text(p_grade text) returns text
+language plpgsql immutable as $$
+declare
+  t text := lower(regexp_replace(coalesce(p_grade, ''), '[^a-zA-Z0-9]+', '', 'g'));
+  m text[];
+  n int;
+begin
+  if t = '' then
+    return null;
+  end if;
+  if t in ('playgroup', 'pg') then
+    return 'PG';
+  end if;
+  m := regexp_match(t, '^(?:pp|preprimary|preunit)([12])$');
+  if m is not null then
+    return 'PP' || m[1];
+  end if;
+  m := regexp_match(t, '^(?:grade|gr|g|class|standard|std)?([0-9]{1,2})$');
+  if m is not null then
+    n := m[1]::int;
+    if n between 1 and 12 then
+      return 'G' || n;
+    end if;
+  end if;
+  return null;
+end;
+$$;
+
+create or replace function education_level_for_grade(p_code text) returns text
+language sql immutable as $$
+  select case
+    when p_code in ('PG', 'PP1', 'PP2') then 'pre_primary'
+    when p_code in ('G1', 'G2', 'G3', 'G4', 'G5', 'G6') then 'primary'
+    when p_code in ('G7', 'G8', 'G9') then 'junior'
+    when p_code in ('G10', 'G11', 'G12') then 'senior'
+    else null
+  end
+$$;
+
+alter table student_profiles drop constraint if exists student_profiles_grade_code_check;
+alter table student_profiles add constraint student_profiles_grade_code_check check (
+  grade_code is null
+  or grade_code in ('PG', 'PP1', 'PP2', 'G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10', 'G11', 'G12')
+);
+
+update education_levels set grades = 'Playgroup–PP2' where code = 'pre_primary' and grades = 'PP1–PP2';
+
+-- Existing students: read their grade again with the new rule (only rows whose answer changes).
+update student_profiles set grade_code = grade_code_from_text(grade)
+where grade_code is distinct from grade_code_from_text(grade);
+
+-- ############################################################################
+-- ## migrations/0027_stk_reconciliation_sweep.sql
+-- ############################################################################
+
+-- ------------------------------------------------------------------
+-- STK reconciliation sweep: a dedicated claim/lease pair on
+-- payment_transactions, mirroring 0017_b2c_reconciliation.sql's
+-- withdrawal_requests.reconciliation_claimed_at design, so the
+-- automatic sweep and the existing on-demand student query route
+-- (both of which call reconcilePendingPayment()) can never both act
+-- on the same stale STK payment at once.
+--
+-- Unlike the withdrawal claim, this one is identified by an opaque
+-- UUID fencing token rather than by its claimed_at timestamp, so that
+-- releasing a claim can never depend on exact microsecond-precision
+-- round-tripping of a timestamp through JavaScript (which would be
+-- lossy via `Date`). The token has no such failure mode: release only
+-- ever succeeds if the exact token it is given still matches the row,
+-- so an older/slower process can never release a different, newer
+-- process's live claim.
+--
+-- last_queried_at and query_attempts (0013) are completely untouched
+-- by any of this — they keep meaning exactly what they already mean:
+-- "a Daraja query actually ran" and "how many times it has run".
+-- ------------------------------------------------------------------
+
+alter table payment_transactions
+  add column reconciliation_claimed_at timestamptz,
+  add column reconciliation_claim_token uuid;
+
+-- ------------------------------------------------------------
+-- Claim: one guarded UPDATE, atomic against concurrent callers. Only a
+-- payment that is still pending/expired, and either never claimed or
+-- whose previous claim's lease has expired, can be claimed. Returns
+-- the fresh token on success, or NULL if nothing was claimed (already
+-- held by a live, unexpired claim, or the row is no longer open).
+--
+-- p_lease_minutes must be a positive number of minutes — this is a
+-- caller-configuration error, not a normal "not claimed" outcome, so
+-- it raises rather than silently returning NULL. The application
+-- layer treats a raised exception here as a claim failure and fails
+-- closed (never calls Daraja), exactly as it does for any other
+-- unexpected claim-RPC error.
+-- ------------------------------------------------------------
+
+create or replace function claim_payment_for_reconciliation(p_payment_id uuid, p_lease_minutes int)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare
+  v_token uuid := gen_random_uuid();
+begin
+  if p_lease_minutes is null or p_lease_minutes <= 0 then
+    raise exception 'p_lease_minutes must be a positive number of minutes, got %', p_lease_minutes;
+  end if;
+
+  update payment_transactions
+    set reconciliation_claimed_at = now(), reconciliation_claim_token = v_token
+    where id = p_payment_id
+      and status in ('pending', 'expired')
+      and (reconciliation_claimed_at is null or reconciliation_claimed_at < now() - make_interval(mins => p_lease_minutes));
+
+  if found then
+    return v_token;
+  end if;
+  return null;
+end;
+$$;
+
+-- ------------------------------------------------------------
+-- Release: clears a claim only if the token given still matches the
+-- one currently stored — i.e. only the process that is actually
+-- holding this exact claim can release it. A token that no longer
+-- matches (because the lease already expired and a different process
+-- re-claimed the row in the meantime) means this call simply does
+-- nothing and returns false; it can never clear someone else's live
+-- claim. Safe to call even after the lease has already expired on its
+-- own — it is a pure cleanup convenience, never required for
+-- correctness (the claim function's own lease-expiry check is what
+-- actually guarantees recovery after a crash).
+-- ------------------------------------------------------------
+
+create or replace function release_payment_reconciliation_claim(p_payment_id uuid, p_claim_token uuid)
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  update payment_transactions
+    set reconciliation_claimed_at = null, reconciliation_claim_token = null
+    where id = p_payment_id
+      and reconciliation_claim_token = p_claim_token;
+  return found;
+end;
+$$;
+
+revoke all on function claim_payment_for_reconciliation(uuid, int) from public, anon, authenticated;
+revoke all on function release_payment_reconciliation_claim(uuid, uuid) from public, anon, authenticated;
+grant execute on function claim_payment_for_reconciliation(uuid, int) to service_role;
+grant execute on function release_payment_reconciliation_claim(uuid, uuid) to service_role;
+
+-- ############################################################################
+-- ## migrations/0028_hide_profile_phone.sql
+-- ############################################################################
+
+-- Modern Talent Hub — hide profile phone numbers from browsers (privacy fix).
+-- Run AFTER the matching app release is live: the older app reads every column of a person's own profile
+-- ("select *") and would treat everyone as signed out once this is applied. Safe to run more than once.
+--
+-- The policy "profiles_select_public_teacher" (0001) lets anyone, signed in or not, read every coach's
+-- profiles ROW. Row level security cannot hide one COLUMN, so it also handed out the coach's phone number.
+-- As in 0015 (payer phones), the fix is column-level privileges: everything except phone stays readable.
+--
+-- After this migration:
+--   * No browser session (visitor, student, coach or admin) can select profiles.phone, filter on it, or
+--     use "select *". Every other column stays readable exactly as before, limited to the same rows.
+--   * People can still SAVE their own phone number: update privileges and policies are not touched.
+--   * The server (service role) is unchanged. It shows a person their own number in Settings, and shows
+--     coaches' numbers to administrators, after checking who is asking (lib/profile-phone.ts).
+--   * No data is changed or deleted, and no policy is changed.
+--
+-- Fail-closed note: a column added to profiles later is NOT readable by browsers until it is added to the
+-- grant below and to PROFILE_VISIBLE_COLUMNS (lib/profile-columns.ts).
+--
+-- To undo: grant select on profiles to anon, authenticated;
+
+revoke select on profiles from anon, authenticated;
+grant select (id, role, full_name, avatar_url, created_at, updated_at) on profiles to anon, authenticated;
+
+-- ############################################################################
+-- ## migrations/0029_progress_and_term_reports.sql
+-- ############################################################################
+
+-- Modern Talent Hub — student progress notes and term assessment reports.
+-- Run after 0028_hide_profile_phone.sql. Run this file ONCE. Adds NEW objects only; nothing existing is changed.
+--
+-- Two tables:
+--   progress_entries  a coach's dated note about one student in one activity, with an optional rating
+--   term_reports      the official "Student Assessment Report Form": one per student, activity, year and term
+--
+-- Who may do what (all of it enforced here, not only in the app):
+--   * The coach–student link is the EXISTING one: an active subscription to the coach's own activity
+--     (messaging_active_subscription, 0011). There is no second list of "a coach's students".
+--   * A coach writes only for such a student, while the coach is approved and both are age-cleared.
+--   * A coach reads only what they wrote. When the enrolment ends it becomes read-only (the same rule as
+--     messages). A coach who is no longer approved reads nothing.
+--   * A student reads their own progress notes and their own PUBLISHED reports, never a draft.
+--   * An administrator reads everything and changes nothing.
+--   * Browsers can never write: no insert/update/delete policy or grant exists. Writes go through the
+--     functions below, which only the server (service role) can run.
+--
+-- Failures are raised as "progress:<reason>" (see lib/progress/rules.ts for the words people see).
+
+-- ------------------------------------------------------------
+-- Tables
+-- ------------------------------------------------------------
+
+-- activity_id / teacher_id become null if the activity or the coach's account is deleted: the student
+-- keeps their record (as with published lessons). activity_title is a copy, so it still reads properly.
+create table progress_entries (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references profiles(id) on delete cascade,
+  activity_id uuid references activities(id) on delete set null,
+  teacher_id uuid references profiles(id) on delete set null,
+  activity_title text not null,
+  entry_date date not null,
+  skill text check (char_length(skill) between 1 and 60),
+  level text check (level in ('beyond', 'meeting', 'approaching', 'below')),
+  note text not null check (char_length(note) between 1 and 1000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index idx_progress_entries_student on progress_entries (student_id, entry_date desc);
+create index idx_progress_entries_teacher on progress_entries (teacher_id, entry_date desc);
+create index idx_progress_entries_activity on progress_entries (activity_id);
+
+create trigger trg_progress_entries_updated_at
+  before update on progress_entries
+  for each row execute function set_updated_at();
+
+create table term_reports (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references profiles(id) on delete cascade,
+  activity_id uuid references activities(id) on delete set null,
+  teacher_id uuid references profiles(id) on delete set null,
+  year int not null check (year between 2020 and 2100),
+  term smallint not null check (term between 1 and 3),
+  status text not null default 'draft' check (status in ('draft', 'published')),
+  -- As they were when the report was written.
+  activity_title text not null,
+  school_name text,
+  activity_level text check (char_length(activity_level) <= 60),
+  report_date date not null,
+  -- "Areas of Achievement": [{"skill": "Stance", "level": "meeting"}, ...] in the coach's order.
+  -- level is null only while the report is a draft.
+  ratings jsonb not null default '[]'::jsonb check (jsonb_typeof(ratings) = 'array'),
+  remarks text not null default '' check (char_length(remarks) <= 2000),
+  published_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (student_id, activity_id, year, term),
+  check ((status = 'published') = (published_at is not null))
+);
+create index idx_term_reports_teacher on term_reports (teacher_id, year desc, term desc);
+create index idx_term_reports_activity on term_reports (activity_id);
+create index idx_term_reports_period on term_reports (year desc, term desc);
+
+create trigger trg_term_reports_updated_at
+  before update on term_reports
+  for each row execute function set_updated_at();
+
+-- ------------------------------------------------------------
+-- Reading
+-- ------------------------------------------------------------
+
+-- May the CALLER read this row as its student or its coach? Takes the row's id, never a person's, so it
+-- reveals nothing about anyone else. If a guardian withdraws approval, neither side can read it.
+create or replace function caller_can_read_progress_entry(p_entry uuid)
+returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from progress_entries e
+    where e.id = p_entry
+      and age_cleared(e.student_id)
+      and (
+        e.student_id = auth.uid()
+        or (
+          e.teacher_id = auth.uid()
+          and age_cleared(e.teacher_id)
+          and exists (select 1 from teacher_profiles tp where tp.profile_id = e.teacher_id and tp.approved)
+        )
+      )
+  );
+$$;
+
+create or replace function caller_can_read_term_report(p_report uuid)
+returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from term_reports r
+    where r.id = p_report
+      and age_cleared(r.student_id)
+      and (
+        (r.student_id = auth.uid() and r.status = 'published')
+        or (
+          r.teacher_id = auth.uid()
+          and age_cleared(r.teacher_id)
+          and exists (select 1 from teacher_profiles tp where tp.profile_id = r.teacher_id and tp.approved)
+        )
+      )
+  );
+$$;
+
+alter table progress_entries enable row level security;
+alter table term_reports enable row level security;
+
+create policy "progress_entries_read" on progress_entries for select
+  using (is_admin() or ((student_id = auth.uid() or teacher_id = auth.uid()) and caller_can_read_progress_entry(id)));
+
+create policy "term_reports_read" on term_reports for select
+  using (is_admin() or ((student_id = auth.uid() or teacher_id = auth.uid()) and caller_can_read_term_report(id)));
+
+-- (No insert, update or delete policy on purpose.)
+revoke all on progress_entries, term_reports from anon, authenticated;
+grant select on progress_entries, term_reports to authenticated;
+
+-- ------------------------------------------------------------
+-- Writing (server only)
+-- ------------------------------------------------------------
+
+-- May this coach record progress for this student in this activity right now?
+create or replace function progress_can_record(p_teacher uuid, p_student uuid, p_activity uuid)
+returns boolean
+language sql stable security definer set search_path = public as $$
+  select p_activity is not null
+     and exists (select 1 from profiles where id = p_teacher and role = 'teacher')
+     and exists (select 1 from profiles where id = p_student and role = 'student')
+     and exists (select 1 from teacher_profiles where profile_id = p_teacher and approved)
+     and age_cleared(p_teacher)
+     and age_cleared(p_student)
+     and messaging_active_subscription(p_student, p_teacher, p_activity);
+$$;
+
+-- The coach's current students, one row per enrolment. Coaches cannot read student profiles, so this hands
+-- back only what the report form needs: the name and the school. Never a phone number, age or grade.
+create or replace function progress_roster(p_teacher uuid)
+returns table (
+  student_id uuid,
+  student_name text,
+  school_name text,
+  activity_id uuid,
+  activity_title text,
+  activity_type text,
+  activity_level text
+)
+language sql stable security definer set search_path = public as $$
+  select s.student_id, p.full_name, sp.school_name, a.id, a.title, a.activity_type, a.level
+  from subscriptions s
+  join activities a on a.id = s.activity_id
+  join profiles p on p.id = s.student_id
+  left join student_profiles sp on sp.profile_id = s.student_id
+  where s.teacher_id = p_teacher
+    and progress_can_record(p_teacher, s.student_id, s.activity_id)
+  order by lower(p.full_name), lower(a.title), s.student_id, a.id;
+$$;
+
+-- Adds a progress note, or changes one the same coach wrote (p_entry). Returns its id.
+create or replace function save_progress_entry(
+  p_teacher uuid,
+  p_student uuid,
+  p_activity uuid,
+  p_entry uuid,
+  p_date date,
+  p_skill text,
+  p_level text,
+  p_note text
+)
+returns uuid
+language plpgsql security definer set search_path = public as $$
+declare
+  v_id uuid;
+  v_skill text := nullif(btrim(coalesce(p_skill, '')), '');
+  v_note text := btrim(coalesce(p_note, ''));
+begin
+  if not progress_can_record(p_teacher, p_student, p_activity) then
+    raise exception 'progress:not_allowed';
+  end if;
+  if v_note = '' then raise exception 'progress:note_empty'; end if;
+  if char_length(v_note) > 1000 then raise exception 'progress:note_too_long'; end if;
+  if char_length(v_skill) > 60 then raise exception 'progress:skill_too_long'; end if;
+  if p_level is not null and p_level not in ('beyond', 'meeting', 'approaching', 'below') then
+    raise exception 'progress:bad_level';
+  end if;
+  if p_date is null or p_date > (now() at time zone 'Africa/Nairobi')::date or p_date < date '2020-01-01' then
+    raise exception 'progress:bad_date';
+  end if;
+
+  if p_entry is null then
+    insert into progress_entries (student_id, activity_id, teacher_id, activity_title, entry_date, skill, level, note)
+    select p_student, a.id, p_teacher, a.title, p_date, v_skill, p_level, v_note
+    from activities a where a.id = p_activity
+    returning id into v_id;
+  else
+    update progress_entries
+       set entry_date = p_date, skill = v_skill, level = p_level, note = v_note
+     where id = p_entry and teacher_id = p_teacher and student_id = p_student and activity_id = p_activity
+    returning id into v_id;
+    if v_id is null then raise exception 'progress:not_found'; end if;
+  end if;
+  return v_id;
+end;
+$$;
+
+-- Deletes a progress note the same coach wrote, while the student is still enrolled with them.
+create or replace function delete_progress_entry(p_teacher uuid, p_entry uuid)
+returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_row progress_entries%rowtype;
+begin
+  select * into v_row from progress_entries where id = p_entry and teacher_id = p_teacher;
+  if not found then raise exception 'progress:not_found'; end if;
+  if not progress_can_record(p_teacher, v_row.student_id, v_row.activity_id) then
+    raise exception 'progress:not_allowed';
+  end if;
+  delete from progress_entries where id = p_entry;
+end;
+$$;
+
+-- Creates or updates the DRAFT report for this student, activity, year and term. Returns its id.
+-- A published report has to be reopened first, so what a student is reading never changes under them.
+create or replace function save_term_report(
+  p_teacher uuid,
+  p_student uuid,
+  p_activity uuid,
+  p_year int,
+  p_term int,
+  p_level text,
+  p_report_date date,
+  p_ratings jsonb,
+  p_remarks text
+)
+returns uuid
+language plpgsql security definer set search_path = public as $$
+declare
+  v_id uuid;
+  v_today date := (now() at time zone 'Africa/Nairobi')::date;
+  v_level text := nullif(btrim(coalesce(p_level, '')), '');
+  v_remarks text := btrim(coalesce(p_remarks, ''));
+  v_ratings jsonb := '[]'::jsonb;
+  v_seen text[] := '{}';
+  v_item jsonb;
+  v_skill text;
+  v_item_level text;
+begin
+  if not progress_can_record(p_teacher, p_student, p_activity) then
+    raise exception 'progress:not_allowed';
+  end if;
+  if p_term is null or p_term not between 1 and 3
+     or p_year is null or p_year not between extract(year from v_today)::int - 1 and extract(year from v_today)::int then
+    raise exception 'progress:bad_term';
+  end if;
+  if p_report_date is null or p_report_date > v_today or p_report_date < make_date(p_year, 1, 1) then
+    raise exception 'progress:bad_date';
+  end if;
+  if char_length(v_level) > 60 then raise exception 'progress:activity_level_too_long'; end if;
+  if char_length(v_remarks) > 2000 then raise exception 'progress:remarks_too_long'; end if;
+
+  if p_ratings is null or jsonb_typeof(p_ratings) <> 'array' then raise exception 'progress:bad_ratings'; end if;
+  if jsonb_array_length(p_ratings) > 12 then raise exception 'progress:too_many_skills'; end if;
+  for v_item in select value from jsonb_array_elements(p_ratings) loop
+    if jsonb_typeof(v_item) <> 'object' then raise exception 'progress:bad_ratings'; end if;
+    v_skill := btrim(coalesce(v_item ->> 'skill', ''));
+    v_item_level := v_item ->> 'level';
+    if v_skill = '' then raise exception 'progress:skill_empty'; end if;
+    if char_length(v_skill) > 60 then raise exception 'progress:skill_too_long'; end if;
+    if v_item_level is not null and v_item_level not in ('beyond', 'meeting', 'approaching', 'below') then
+      raise exception 'progress:bad_level';
+    end if;
+    if lower(v_skill) = any (v_seen) then raise exception 'progress:skill_repeated'; end if;
+    v_seen := v_seen || lower(v_skill);
+    v_ratings := v_ratings || jsonb_build_array(jsonb_build_object('skill', v_skill, 'level', v_item_level));
+  end loop;
+
+  insert into term_reports as r
+    (student_id, activity_id, teacher_id, year, term, activity_title, school_name, activity_level, report_date, ratings, remarks)
+  select p_student, a.id, p_teacher, p_year, p_term, a.title, nullif(btrim(coalesce(sp.school_name, '')), ''),
+         v_level, p_report_date, v_ratings, v_remarks
+  from activities a
+  left join student_profiles sp on sp.profile_id = p_student
+  where a.id = p_activity
+  on conflict (student_id, activity_id, year, term) do update
+    set activity_title = excluded.activity_title, school_name = excluded.school_name,
+        activity_level = excluded.activity_level, report_date = excluded.report_date,
+        ratings = excluded.ratings, remarks = excluded.remarks
+    where r.status = 'draft' and r.teacher_id = p_teacher
+  returning r.id into v_id;
+
+  if v_id is null then raise exception 'progress:already_published'; end if;
+  return v_id;
+end;
+$$;
+
+-- Publishes a report (the student can read it) or reopens it for correction (the student no longer can).
+create or replace function set_term_report_published(p_teacher uuid, p_report uuid, p_published boolean)
+returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_row term_reports%rowtype;
+begin
+  select * into v_row from term_reports where id = p_report and teacher_id = p_teacher for update;
+  if not found then raise exception 'progress:not_found'; end if;
+  if not progress_can_record(p_teacher, v_row.student_id, v_row.activity_id) then
+    raise exception 'progress:not_allowed';
+  end if;
+
+  if p_published is true then
+    if v_row.status = 'published' then return; end if;
+    if jsonb_array_length(v_row.ratings) = 0
+       or exists (select 1 from jsonb_array_elements(v_row.ratings) x where x.value ->> 'level' is null) then
+      raise exception 'progress:incomplete';
+    end if;
+    update term_reports set status = 'published', published_at = now() where id = p_report;
+  else
+    update term_reports set status = 'draft', published_at = null where id = p_report;
+  end if;
+end;
+$$;
+
+-- Deletes a report that is still a draft.
+create or replace function delete_term_report_draft(p_teacher uuid, p_report uuid)
+returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_row term_reports%rowtype;
+begin
+  select * into v_row from term_reports where id = p_report and teacher_id = p_teacher for update;
+  if not found then raise exception 'progress:not_found'; end if;
+  if not progress_can_record(p_teacher, v_row.student_id, v_row.activity_id) then
+    raise exception 'progress:not_allowed';
+  end if;
+  if v_row.status = 'published' then raise exception 'progress:already_published'; end if;
+  delete from term_reports where id = p_report;
+end;
+$$;
+
+-- Account deletion, both paths (the "scrub" path keeps the profile row, so nothing would cascade).
+--   A student's notes and reports are all deleted. A coach's drafts are deleted; the notes and published
+--   reports they gave stay with the student, no longer linked to the coach.
+create or replace function delete_user_progress(p_user uuid)
+returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from progress_entries where student_id = p_user;
+  delete from term_reports where student_id = p_user or (teacher_id = p_user and status = 'draft');
+  update progress_entries set teacher_id = null where teacher_id = p_user;
+  update term_reports set teacher_id = null where teacher_id = p_user;
+end;
+$$;
+
+-- ------------------------------------------------------------
+-- Who may run what
+-- ------------------------------------------------------------
+
+revoke all on function caller_can_read_progress_entry(uuid) from public, anon;
+revoke all on function caller_can_read_term_report(uuid) from public, anon;
+grant execute on function caller_can_read_progress_entry(uuid) to authenticated, service_role;
+grant execute on function caller_can_read_term_report(uuid) to authenticated, service_role;
+
+revoke all on function progress_can_record(uuid, uuid, uuid) from public, anon, authenticated;
+revoke all on function progress_roster(uuid) from public, anon, authenticated;
+revoke all on function save_progress_entry(uuid, uuid, uuid, uuid, date, text, text, text) from public, anon, authenticated;
+revoke all on function delete_progress_entry(uuid, uuid) from public, anon, authenticated;
+revoke all on function save_term_report(uuid, uuid, uuid, int, int, text, date, jsonb, text) from public, anon, authenticated;
+revoke all on function set_term_report_published(uuid, uuid, boolean) from public, anon, authenticated;
+revoke all on function delete_term_report_draft(uuid, uuid) from public, anon, authenticated;
+revoke all on function delete_user_progress(uuid) from public, anon, authenticated;
+
+grant execute on function progress_can_record(uuid, uuid, uuid) to service_role;
+grant execute on function progress_roster(uuid) to service_role;
+grant execute on function save_progress_entry(uuid, uuid, uuid, uuid, date, text, text, text) to service_role;
+grant execute on function delete_progress_entry(uuid, uuid) to service_role;
+grant execute on function save_term_report(uuid, uuid, uuid, int, int, text, date, jsonb, text) to service_role;
+grant execute on function set_term_report_published(uuid, uuid, boolean) to service_role;
+grant execute on function delete_term_report_draft(uuid, uuid) to service_role;
+grant execute on function delete_user_progress(uuid) to service_role;
+
+-- ############################################################################
+-- ## migrations/0030_guard_submission_grades.sql
+-- ############################################################################
+
+-- Modern Talent Hub — students can't mark their own assignments.
+-- Run after 0028_hide_profile_phone.sql (it does not depend on 0029). Safe to run more than once. Changes no data.
+--
+-- The gap: the student policies on assignment_submissions (0001) check WHOSE row it is, not which columns are
+-- filled in. With their own login, and skipping the website, a student could hand in work that already carried
+-- a grade, or add feedback and a "marked on" date to work that hadn't been marked.
+--
+-- The rule, for every call made with a visitor's or user's key:
+--   * new work always arrives unmarked;
+--   * grade, feedback and graded_at can be changed only by the teacher of that lesson, and never by the
+--     student whose work it is;
+--   * a submission can't be moved to another student or another assignment (which would move its grade).
+--
+-- As with guard_profile_role (0004) and guard_teacher_privileged_columns (0012), the service role, the SQL
+-- Editor and the database's own actions are unaffected. Who can see or reach a row is still decided by the
+-- existing policies, which are unchanged.
+
+create or replace function guard_submission_grades()
+returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(auth.role(), '') not in ('anon', 'authenticated') then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    if new.grade is not null or new.feedback is not null or new.graded_at is not null then
+      raise exception 'Only the teacher of this lesson can mark an assignment.';
+    end if;
+    return new;
+  end if;
+
+  if new.id is distinct from old.id
+     or new.student_id is distinct from old.student_id
+     or new.assignment_id is distinct from old.assignment_id then
+    raise exception 'A submission cannot be moved to another student or assignment.';
+  end if;
+
+  if (new.grade is distinct from old.grade
+      or new.feedback is distinct from old.feedback
+      or new.graded_at is distinct from old.graded_at)
+     and (
+       old.student_id = auth.uid()
+       or not exists (
+         select 1 from assignments a join lessons l on l.id = a.lesson_id
+         where a.id = old.assignment_id and l.teacher_id = auth.uid()
+       )
+     ) then
+    raise exception 'Only the teacher of this lesson can mark an assignment.';
+  end if;
+
+  return new;
+end;
+$$;
+
+-- Only the trigger uses it.
+revoke all on function guard_submission_grades() from public, anon, authenticated;
+
+drop trigger if exists trg_guard_submission_grades on assignment_submissions;
+create trigger trg_guard_submission_grades
+  before insert or update on assignment_submissions
+  for each row execute function guard_submission_grades();
+
+-- ############################################################################
+-- ## migrations/0031_guard_paid_enrolments.sql
+-- ############################################################################
+
+-- Modern Talent Hub — a priced activity can only be joined by paying for it.
+-- Run after 0013_payment_state_machine_and_ledger.sql. Safe to run more than once. Changes no data.
+--
+-- The gap: while payments were switched off, the website enrolled students in priced activities for free, and
+-- those enrolments stayed active after payments were switched back on. The website no longer does this; this
+-- rule makes the database refuse it too, whichever website or key makes the request.
+--
+-- The rule, for activities priced above 0 (activities priced at 0 are unaffected, and so is the payments switch):
+--   * an enrolment becomes 'active', or gets more time, only while its own payment is being completed;
+--   * and, for every activity, an enrolment can't be moved to another student or activity, and an active one can't
+--     be put back to waiting for payment (it can still be cancelled).
+--
+-- How it knows a payment is being completed. handle_transaction_completed (0013) credits both wallets, then
+-- activates the enrolment, and only then is the payment stored as 'completed'. So at that moment, and at no other:
+--   * the ledger holds this payment's credits, for the full amount. Nobody else can write them: the browser and
+--     the server key may only read the ledger, and payment_state_machine has already required a verified result
+--     (M-Pesa result 0, how it was confirmed and, for a callback, the receipt and the exact amount); and
+--   * the payment itself is not yet stored as 'completed'. Afterwards it is, so a payment works once: an old one
+--     can't reactivate a cancelled enrolment.
+-- Being inside some trigger, or a payment merely existing, proves nothing and is not looked at.
+-- An 'expired' payment counts because M-Pesa can confirm one late; it needs the same verified result and credits.
+--
+-- That proof is only as good as the ledger, so part 2 closes the ways a database role other than the owner could
+-- get the owner's functions to write to it. None is reachable through the website or Supabase's API, which can't
+-- run SQL like this; the app uses none of it.
+--
+-- Existing enrolments, payments, ledger entries and wallets are not changed, and raising an activity's price later
+-- does not affect the students already in it. Unlike the guards in 0004, 0012 and 0030, this applies to the service
+-- role and the SQL Editor as well, because the website enrols students with the service role.
+
+-- ------------------------------------------------------------
+-- 1. The rule
+-- ------------------------------------------------------------
+
+create or replace function public.guard_paid_enrolments()
+returns trigger
+language plpgsql security definer
+-- Empty, with every table named in full, so a temporary table can't stand in for a real one.
+set search_path = '' as $$
+begin
+  if tg_op = 'UPDATE'
+     and (new.student_id is distinct from old.student_id or new.activity_id is distinct from old.activity_id) then
+    raise exception 'An enrolment cannot be moved to another student or activity.';
+  end if;
+
+  if tg_op = 'UPDATE' and old.status = 'active' and new.status = 'pending_payment' then
+    raise exception 'An active enrolment cannot be put back to waiting for payment.';
+  end if;
+
+  if new.status is distinct from 'active' then
+    return new;
+  end if;
+
+  -- Already active and not given more time (an empty end date means no end).
+  if tg_op = 'UPDATE'
+     and old.status = 'active'
+     and (old.current_period_end is null or new.current_period_end <= old.current_period_end) then
+    return new;
+  end if;
+
+  if not exists (select 1 from public.activities a where a.id = new.activity_id and a.price > 0) then
+    return new;
+  end if;
+
+  if exists (
+    select 1
+    from public.payment_transactions p
+    where p.subscription_id = new.id
+      and p.student_id = new.student_id
+      and p.status in ('pending', 'expired')
+      and p.expected_amount = (
+        select sum(l.amount)
+        from public.wallet_ledger l
+        where l.payment_transaction_id = p.id and l.entry_type = 'payment_credit'
+      )
+  ) then
+    return new;
+  end if;
+
+  raise exception 'This activity must be paid for before joining.';
+end;
+$$;
+
+
+drop trigger if exists trg_guard_paid_enrolments on public.subscriptions;
+create trigger trg_guard_paid_enrolments
+  before insert or update on public.subscriptions
+  for each row execute function public.guard_paid_enrolments();
+
+-- ------------------------------------------------------------
+-- 2. Keep the ledger trustworthy
+-- ------------------------------------------------------------
+
+do $$
+declare
+  f record;
+begin
+  for f in
+    select p.oid::regprocedure as name,
+           p.prorettype = 'trigger'::regtype as is_trigger,
+           coalesce('search_path=public' = any (p.proconfig), false) as trusts_temp
+    from pg_proc p
+    where p.pronamespace = 'public'::regnamespace
+      and p.prokind = 'f'
+      and not exists (select 1 from pg_depend d where d.classid = 'pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')
+  loop
+    -- A trigger function could be attached to someone's own table, skipping the checks on the real one: the
+    -- completion function would then credit and enrol unverified. Existing triggers don't need this permission.
+    if f.is_trigger then
+      execute format('revoke all on function %s from public, anon, authenticated, service_role', f.name);
+    end if;
+    -- Unless named last, temporary tables are searched first, so one could stand in for a real table.
+    if f.trusts_temp then
+      execute format('alter function %s set search_path = public, pg_temp', f.name);
+    end if;
+  end loop;
+end $$;
+
+-- A trigger added to a real table would run with the owner's rights whenever an owner's function writes there.
+revoke trigger on all tables in schema public from anon, authenticated, service_role;
+alter default privileges in schema public revoke trigger on tables from anon, authenticated, service_role;
+
+-- ############################################################################
+-- ## migrations/0032_payment_review_and_recovery.sql
+-- ############################################################################
+
+-- Modern Talent Hub — finishing the incoming M-Pesa journey: recovery, admin review and alerts.
+-- Run after 0031_guard_paid_enrolments.sql and BEFORE the website release that uses it. Safe to run more than once.
+-- Changes no existing payment, enrolment, wallet or ledger entry.
+--
+-- What it adds:
+--   1. Why a payment is waiting for a person (review_reason) and since when, and when a prompt was requested.
+--   2. A few more legal moves for a payment, each needing evidence:
+--        failed  -> review      M-Pesa reported success after reporting failure (money may have moved)
+--        expired -> review      a late result that doesn't add up
+--        review  -> completed / failed
+--            * by an administrator, through the functions in part 4 and only with their decision on record; or
+--            * by M-Pesa's own late answer, when the payment was only in review because no answer had come.
+--      Everything else stays as 0013 made it. A completed payment is still final; the one thing it may gain is a
+--      receipt, when M-Pesa confirmed it through a status check (which carries none) and the callback came later.
+--   3. payment_review_events: an append-only record of who decided what, and why.
+--   4. admin_resolve_payment / admin_resolve_callback: the only way for a person to close a payment or a
+--      confirmation that matched no payment. Server only.
+--   5. payment_attention_items(): everything waiting for a person, for the admin screen and the alert emails.
+
+-- ------------------------------------------------------------
+-- 1. Columns
+-- ------------------------------------------------------------
+
+alter table payment_transactions
+  add column if not exists prompt_requested_at timestamptz, -- when we asked Safaricom to prompt the payer
+  add column if not exists review_reason text,
+  add column if not exists review_opened_at timestamptz;
+
+alter table payment_transactions drop constraint if exists payment_transactions_confirmed_via_valid;
+alter table payment_transactions add constraint payment_transactions_confirmed_via_valid
+  check (confirmed_via is null or confirmed_via in ('callback', 'query', 'admin'));
+
+alter table payment_transactions drop constraint if exists payment_transactions_review_reason_valid;
+alter table payment_transactions add constraint payment_transactions_review_reason_valid check (
+  review_reason is null or review_reason in (
+    'amount_mismatch',       -- M-Pesa reported a different amount
+    'phone_mismatch',        -- M-Pesa reported a different payer
+    'paid_after_failure',    -- success reported after failure
+    'double_payment',        -- paid again while already enrolled by another payment
+    'no_result',             -- prompt sent, but M-Pesa never gave a final answer
+    'prompt_unconfirmed',    -- we don't know whether the prompt was ever sent
+    'unmatched_callback',    -- an administrator linked a confirmation to this payment
+    'other'
+  )
+);
+
+-- In these two, nothing suspicious happened; we only never heard back. M-Pesa's late answer may still settle them.
+create or replace function payment_review_is_unanswered(p_reason text)
+returns boolean language sql immutable set search_path = public, pg_temp as
+$$ select coalesce(p_reason in ('no_result', 'prompt_unconfirmed'), false) $$;
+
+-- ------------------------------------------------------------
+-- 2. The record of decisions
+-- ------------------------------------------------------------
+
+create table if not exists payment_review_events (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  payment_transaction_id uuid references payment_transactions(id) on delete restrict,
+  callback_id bigint references mpesa_callbacks(id) on delete restrict,
+  admin_id uuid not null references profiles(id) on delete restrict,
+  decision text not null check (decision in (
+    'approved',   -- the money was received: complete the payment
+    'not_paid',   -- no money was received
+    'refunded',   -- money was received and has been returned
+    'dismissed'   -- a confirmation that isn't a student payment
+  )),
+  reason text not null check (length(trim(reason)) >= 10),
+  receipt text,
+  constraint payment_review_events_about_something check (payment_transaction_id is not null or callback_id is not null)
+);
+create index if not exists payment_review_events_payment_idx on payment_review_events (payment_transaction_id);
+-- A confirmation is dealt with once.
+create unique index if not exists payment_review_events_callback_key on payment_review_events (callback_id) where callback_id is not null;
+
+drop trigger if exists trg_payment_review_events_append_only on payment_review_events;
+create trigger trg_payment_review_events_append_only
+  before update or delete on payment_review_events
+  for each row execute function reject_append_only_change();
+drop trigger if exists trg_payment_review_events_no_truncate on payment_review_events;
+create trigger trg_payment_review_events_no_truncate
+  before truncate on payment_review_events
+  for each statement execute function reject_append_only_change();
+
+-- Which waiting items an alert email has already gone out for.
+create table if not exists payment_alerts_sent (
+  item_key text primary key,
+  sent_at timestamptz not null default now()
+);
+
+alter table payment_review_events enable row level security;
+alter table payment_alerts_sent enable row level security;
+-- No browser reads either; the server can't write a decision itself, only through the functions below.
+revoke all on payment_review_events, payment_alerts_sent from anon, authenticated, service_role;
+grant select on payment_review_events to service_role;
+grant select, insert, delete on payment_alerts_sent to service_role;
+
+-- ------------------------------------------------------------
+-- 3. The payment state machine (0013), with the moves above
+-- ------------------------------------------------------------
+
+create or replace function payment_state_machine()
+returns trigger language plpgsql set search_path = public, pg_temp as $$
+declare
+  v_unanswered boolean := old.status = 'review' and payment_review_is_unanswered(old.review_reason);
+  v_receipt_columns text[] := array['provider_reference', 'callback_amount', 'callback_phone', 'callback_received_at'];
+begin
+  -- Who paid whom, for what, and how much, is fixed at creation — in every status.
+  if new.student_id is distinct from old.student_id
+     or new.teacher_id is distinct from old.teacher_id
+     or new.subscription_id is distinct from old.subscription_id
+     or new.amount is distinct from old.amount
+     or new.expected_amount is distinct from old.expected_amount
+     or new.currency is distinct from old.currency
+     or new.provider is distinct from old.provider
+     or new.created_at is distinct from old.created_at then
+    raise exception 'A payment''s amount and parties cannot be changed after it is created.';
+  end if;
+
+  -- A completed payment is final. Re-sending the very same values is a harmless no-op (a replayed callback);
+  -- anything that would change it is refused, except adding the receipt that a status check couldn't give us.
+  if old.status = 'completed' then
+    if new is distinct from old then
+      if old.confirmed_via = 'query' and coalesce(old.provider_reference, '') = ''
+         and coalesce(new.provider_reference, '') <> ''
+         and new.callback_amount = old.expected_amount
+         and (to_jsonb(new) - v_receipt_columns) = (to_jsonb(old) - v_receipt_columns) then
+        return new;
+      end if;
+      raise exception 'A completed payment is immutable and cannot be changed (attempted: % -> %).', old.status, new.status;
+    end if;
+    return new;
+  end if;
+
+  -- Failed and cancelled are final too, unless M-Pesa later reports that a failed one was paid.
+  if old.status in ('failed', 'cancelled')
+     and not (old.status = 'failed' and new.status = 'review'
+              and new.review_reason is not distinct from 'paid_after_failure' and new.result_code is not distinct from 0) then
+    if new is distinct from old then
+      raise exception 'A % payment is final and cannot be changed.', old.status;
+    end if;
+    return new;
+  end if;
+
+  if new.status is distinct from old.status then
+    if old.status = 'review' then
+      if not (
+        -- M-Pesa's own late answer.
+        (v_unanswered and new.status = 'completed' and new.confirmed_via in ('callback', 'query'))
+        or (v_unanswered and new.status = 'failed' and new.result_code <> 0)
+        -- An administrator's decision, on record since this review opened (only part 4 can write one).
+        or exists (
+          select 1 from payment_review_events e
+          where e.payment_transaction_id = new.id
+            and e.created_at >= old.review_opened_at
+            and ((new.status = 'completed' and new.confirmed_via = 'admin'
+                  and e.decision = 'approved' and e.receipt = new.provider_reference)
+                 or (new.status = 'failed' and e.decision in ('not_paid', 'refunded')))
+        )
+      ) then
+        raise exception 'Illegal payment status change: % -> %.', old.status, new.status;
+      end if;
+      new.needs_review := false;
+    elsif not (
+      old.status = 'pending' and new.status in ('completed', 'failed', 'cancelled', 'expired', 'review')
+      or old.status = 'expired' and new.status in ('completed', 'review')
+      or old.status = 'failed' and new.status = 'review'
+    ) then
+      raise exception 'Illegal payment status change: % -> %.', old.status, new.status;
+    end if;
+  elsif old.status = 'review' and not v_unanswered then
+    -- A payment under review is frozen until someone decides.
+    if new is distinct from old then
+      raise exception 'A payment under review cannot be changed.';
+    end if;
+    return new;
+  end if;
+
+  if new.status = 'review' then
+    new.needs_review := true;
+    new.review_reason := coalesce(new.review_reason, 'other');
+    if old.status is distinct from 'review' or new.review_reason is distinct from old.review_reason then
+      new.review_opened_at := now();
+    end if;
+  end if;
+
+  -- Completing requires a VERIFIED success.
+  if new.status = 'completed' then
+    if new.result_code is distinct from 0 then
+      raise exception 'A payment can only be completed with Daraja result code 0.';
+    end if;
+    if new.confirmed_via is null then
+      raise exception 'A payment can only be completed once it is confirmed (callback or query).';
+    end if;
+    if new.confirmed_via = 'admin' and old.status is distinct from 'review' then
+      raise exception 'Only a payment under review can be completed by an administrator.';
+    end if;
+    if new.needs_review then
+      raise exception 'A payment flagged for review cannot be completed.';
+    end if;
+    if new.confirmed_via = 'callback' then
+      if new.provider_reference is null or new.provider_reference = '' then
+        raise exception 'A callback-confirmed payment needs its M-Pesa receipt number.';
+      end if;
+      if new.callback_amount is distinct from new.expected_amount::numeric then
+        raise exception 'Payment amount mismatch: the callback reported % but % was expected.', new.callback_amount, new.expected_amount;
+      end if;
+    end if;
+  end if;
+
+  return new;
+end;
+$$;
+
+-- 0031's rule, with one more status: a payment approved out of review is still stored as 'review' while it is
+-- being completed. The proof is unchanged (this payment's own ledger credits, for the full amount).
+create or replace function public.guard_paid_enrolments()
+returns trigger
+language plpgsql security definer
+-- Empty, with every table named in full, so a temporary table can't stand in for a real one.
+set search_path = '' as $$
+begin
+  if tg_op = 'UPDATE'
+     and (new.student_id is distinct from old.student_id or new.activity_id is distinct from old.activity_id) then
+    raise exception 'An enrolment cannot be moved to another student or activity.';
+  end if;
+
+  if tg_op = 'UPDATE' and old.status = 'active' and new.status = 'pending_payment' then
+    raise exception 'An active enrolment cannot be put back to waiting for payment.';
+  end if;
+
+  if new.status is distinct from 'active' then
+    return new;
+  end if;
+
+  -- Already active and not given more time (an empty end date means no end).
+  if tg_op = 'UPDATE'
+     and old.status = 'active'
+     and (old.current_period_end is null or new.current_period_end <= old.current_period_end) then
+    return new;
+  end if;
+
+  if not exists (select 1 from public.activities a where a.id = new.activity_id and a.price > 0) then
+    return new;
+  end if;
+
+  if exists (
+    select 1
+    from public.payment_transactions p
+    where p.subscription_id = new.id
+      and p.student_id = new.student_id
+      and p.status in ('pending', 'expired', 'review')
+      and p.expected_amount = (
+        select sum(l.amount)
+        from public.wallet_ledger l
+        where l.payment_transaction_id = p.id and l.entry_type = 'payment_credit'
+      )
+  ) then
+    return new;
+  end if;
+
+  raise exception 'This activity must be paid for before joining.';
+end;
+$$;
+
+-- The reconciliation claim (0027) may now also be taken for a payment that is only waiting for an answer.
+create or replace function claim_payment_for_reconciliation(p_payment_id uuid, p_lease_minutes int)
+returns uuid language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  v_token uuid := gen_random_uuid();
+begin
+  if p_lease_minutes is null or p_lease_minutes <= 0 then
+    raise exception 'p_lease_minutes must be a positive number of minutes, got %', p_lease_minutes;
+  end if;
+
+  update payment_transactions
+    set reconciliation_claimed_at = now(), reconciliation_claim_token = v_token
+    where id = p_payment_id
+      and (status in ('pending', 'expired') or (status = 'review' and payment_review_is_unanswered(review_reason)))
+      and (reconciliation_claimed_at is null or reconciliation_claimed_at < now() - make_interval(mins => p_lease_minutes));
+
+  if found then
+    return v_token;
+  end if;
+  return null;
+end;
+$$;
+
+-- ------------------------------------------------------------
+-- 4. Decisions. Failures meant for the administrator to read are raised as 'payment-review: <message>'.
+-- ------------------------------------------------------------
+
+-- Already enrolled through another completed payment, so completing this one would charge twice for the same time.
+create or replace function payment_already_covered(p_payment_id uuid)
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select exists (
+    select 1
+    from payment_transactions p
+    join subscriptions s on s.id = p.subscription_id
+    join payment_transactions other on other.subscription_id = p.subscription_id and other.id <> p.id and other.status = 'completed'
+    where p.id = p_payment_id
+      and s.status = 'active'
+      and (s.current_period_end is null or s.current_period_end > now())
+  );
+$$;
+
+create or replace function admin_resolve_payment(
+  p_payment_id uuid, p_admin_id uuid, p_decision text, p_reason text, p_receipt text
+) returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  v_payment payment_transactions;
+  v_receipt text := nullif(upper(trim(coalesce(p_receipt, ''))), '');
+begin
+  if not exists (select 1 from profiles where id = p_admin_id and role = 'admin') then
+    raise exception 'payment-review: Administrator access is required.';
+  end if;
+  if p_decision is null or p_decision not in ('approved', 'not_paid', 'refunded') then
+    raise exception 'payment-review: Choose a decision.';
+  end if;
+  if length(trim(coalesce(p_reason, ''))) < 10 then
+    raise exception 'payment-review: Write a short explanation (at least 10 characters).';
+  end if;
+
+  select * into v_payment from payment_transactions where id = p_payment_id for update;
+  if not found or v_payment.status <> 'review' then
+    raise exception 'payment-review: This payment is no longer waiting for review.';
+  end if;
+
+  -- What M-Pesa itself reported wins over what was typed.
+  if v_receipt is not null and coalesce(v_payment.provider_reference, '') <> '' and v_receipt <> upper(v_payment.provider_reference) then
+    raise exception 'payment-review: The receipt doesn''t match the one M-Pesa reported for this payment.';
+  end if;
+  v_receipt := coalesce(upper(nullif(v_payment.provider_reference, '')), v_receipt);
+
+  if p_decision = 'approved' then
+    if v_receipt is null or v_receipt !~ '^[A-Z0-9]{8,12}$' then
+      raise exception 'payment-review: Enter the M-Pesa receipt number from your M-Pesa statement.';
+    end if;
+    if exists (select 1 from payment_transactions where provider_reference = v_receipt and id <> p_payment_id) then
+      raise exception 'payment-review: That receipt already belongs to another payment.';
+    end if;
+    if v_payment.callback_amount is distinct from null and v_payment.callback_amount <> v_payment.expected_amount then
+      raise exception 'payment-review: The amount received is different from the price, so it can''t be approved. Refund it and ask the student to pay again.';
+    end if;
+    if payment_already_covered(p_payment_id) then
+      raise exception 'payment-review: The student is already enrolled through another payment. Refund this one instead.';
+    end if;
+  end if;
+
+  insert into payment_review_events (payment_transaction_id, admin_id, decision, reason, receipt)
+  values (p_payment_id, p_admin_id, p_decision, trim(p_reason), v_receipt);
+
+  if p_decision = 'approved' then
+    update payment_transactions
+      set status = 'completed', result_code = 0, confirmed_via = 'admin', provider_reference = v_receipt,
+          reconciliation_claimed_at = null, reconciliation_claim_token = null
+      where id = p_payment_id;
+  else
+    update payment_transactions
+      set status = 'failed', reconciliation_claimed_at = null, reconciliation_claim_token = null
+      where id = p_payment_id;
+  end if;
+end;
+$$;
+
+create or replace function mpesa_callback_item(p_payload jsonb, p_name text)
+returns text language sql immutable set search_path = public, pg_temp as $$
+  select i ->> 'Value'
+  from jsonb_array_elements(
+    case when jsonb_typeof(p_payload #> '{Body,stkCallback,CallbackMetadata,Item}') = 'array'
+         then p_payload #> '{Body,stkCallback,CallbackMetadata,Item}' else '[]'::jsonb end) i
+  where i ->> 'Name' = p_name
+  limit 1;
+$$;
+
+-- Confirmations saying money was received that did not end up on any payment, and nobody has dealt with yet.
+create or replace function payment_callback_needs_attention(p_callback mpesa_callbacks)
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select p_callback.result_code = 0
+    and (
+      p_callback.outcome = 'unmatched'
+      or (p_callback.outcome = 'rejected' and not exists (
+            select 1 from payment_transactions p
+            where p.status in ('completed', 'review')
+              and (p.id = p_callback.payment_transaction_id or p.checkout_request_id = p_callback.checkout_request_id)))
+      or (p_callback.outcome = 'amount_mismatch' and exists (
+            select 1 from payment_transactions p where p.id = p_callback.payment_transaction_id and p.status = 'completed'))
+    )
+    and not exists (
+      -- Repeats of one confirmation are one piece of work.
+      select 1 from payment_review_events e join mpesa_callbacks c on c.id = e.callback_id
+      where c.checkout_request_id is not distinct from p_callback.checkout_request_id
+    )
+    and not exists (
+      -- It was sent to review on its payment, and that has been decided.
+      select 1 from payment_review_events e join payment_transactions p on p.id = e.payment_transaction_id
+      where p.checkout_request_id = p_callback.checkout_request_id
+        and e.receipt is not distinct from upper(mpesa_callback_item(p_callback.payload, 'MpesaReceiptNumber'))
+    )
+    and not exists (
+      select 1 from payment_transactions p
+      where p.status = 'completed' and p.provider_reference = mpesa_callback_item(p_callback.payload, 'MpesaReceiptNumber')
+    );
+$$;
+
+-- p_payment_id is only for 'approved': the student payment this money belongs to.
+create or replace function admin_resolve_callback(
+  p_callback_id bigint, p_admin_id uuid, p_decision text, p_reason text, p_payment_id uuid
+) returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  v_callback mpesa_callbacks;
+  v_payment payment_transactions;
+  v_receipt text;
+  v_amount numeric;
+begin
+  if not exists (select 1 from profiles where id = p_admin_id and role = 'admin') then
+    raise exception 'payment-review: Administrator access is required.';
+  end if;
+  if p_decision is null or p_decision not in ('approved', 'refunded', 'dismissed') then
+    raise exception 'payment-review: Choose a decision.';
+  end if;
+  if length(trim(coalesce(p_reason, ''))) < 10 then
+    raise exception 'payment-review: Write a short explanation (at least 10 characters).';
+  end if;
+
+  select * into v_callback from mpesa_callbacks where id = p_callback_id for update;
+  if not found or not payment_callback_needs_attention(v_callback) then
+    raise exception 'payment-review: This confirmation has already been dealt with.';
+  end if;
+  v_receipt := mpesa_callback_item(v_callback.payload, 'MpesaReceiptNumber');
+
+  if p_decision = 'approved' then
+    select * into v_payment from payment_transactions where id = p_payment_id for update;
+    if not found then
+      raise exception 'payment-review: Choose the payment this money belongs to.';
+    end if;
+    if v_payment.status not in ('pending', 'expired', 'failed', 'review') then
+      raise exception 'payment-review: That payment is already %.', v_payment.status;
+    end if;
+    if v_payment.checkout_request_id is not null and v_payment.checkout_request_id is distinct from v_callback.checkout_request_id then
+      raise exception 'payment-review: That payment belongs to a different M-Pesa request.';
+    end if;
+    v_amount := mpesa_callback_item(v_callback.payload, 'Amount')::numeric;
+    if v_amount is distinct from v_payment.expected_amount::numeric then
+      raise exception 'payment-review: The amount received is different from that payment''s price.';
+    end if;
+
+    if v_payment.status <> 'review' then
+      update payment_transactions
+        set status = 'review', result_code = 0,
+            review_reason = case when v_payment.status = 'failed' then 'paid_after_failure' else 'unmatched_callback' end
+        where id = p_payment_id;
+    end if;
+    perform admin_resolve_payment(p_payment_id, p_admin_id, 'approved', p_reason, v_receipt);
+  end if;
+
+  insert into payment_review_events (payment_transaction_id, callback_id, admin_id, decision, reason, receipt)
+  values (case when p_decision = 'approved' then p_payment_id end, p_callback_id, p_admin_id, p_decision, trim(p_reason), v_receipt);
+end;
+$$;
+
+-- ------------------------------------------------------------
+-- 5. What is waiting for a person
+-- ------------------------------------------------------------
+
+create or replace function payment_attention_items()
+returns table (
+  item_key text, kind text, payment_id uuid, callback_id bigint, reason text, opened_at timestamptz,
+  amount numeric, received_amount numeric, receipt text, payer_phone text,
+  student_name text, coach_name text, activity_title text, already_covered boolean
+)
+language sql stable security definer set search_path = public, pg_temp as $$
+  select 'payment:' || p.id || ':' || extract(epoch from p.review_opened_at)::bigint, 'payment', p.id, null::bigint,
+         p.review_reason, p.review_opened_at, p.expected_amount::numeric, p.callback_amount, p.provider_reference,
+         p.phone, st.full_name, co.full_name, a.title, payment_already_covered(p.id)
+  from payment_transactions p
+  join profiles st on st.id = p.student_id
+  join profiles co on co.id = p.teacher_id
+  join subscriptions s on s.id = p.subscription_id
+  join activities a on a.id = s.activity_id
+  where p.status = 'review'
+  union all
+  (select distinct on (c.checkout_request_id)
+         'callback:' || coalesce(c.checkout_request_id, c.id::text), 'callback', null::uuid, c.id,
+         c.outcome, c.received_at, null::numeric, mpesa_callback_item(c.payload, 'Amount')::numeric,
+         mpesa_callback_item(c.payload, 'MpesaReceiptNumber'), mpesa_callback_item(c.payload, 'PhoneNumber'),
+         null, null, null, false
+  from mpesa_callbacks c
+  where c.result_code = 0 and c.outcome in ('unmatched', 'rejected', 'amount_mismatch')
+    and payment_callback_needs_attention(c)
+  order by c.checkout_request_id, c.id)
+  order by 6;
+$$;
+
+-- ------------------------------------------------------------
+-- 6. Privileges: server only
+-- ------------------------------------------------------------
+
+revoke all on function
+  payment_review_is_unanswered(text), payment_already_covered(uuid), mpesa_callback_item(jsonb, text),
+  payment_callback_needs_attention(mpesa_callbacks), payment_attention_items(),
+  admin_resolve_payment(uuid, uuid, text, text, text), admin_resolve_callback(bigint, uuid, text, text, uuid)
+  from public, anon, authenticated, service_role;
+grant execute on function
+  payment_review_is_unanswered(text), payment_already_covered(uuid), payment_attention_items(),
+  admin_resolve_payment(uuid, uuid, text, text, text), admin_resolve_callback(bigint, uuid, text, text, uuid)
+  to service_role;
