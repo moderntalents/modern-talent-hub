@@ -90,7 +90,8 @@ GitHub never shows a secret again after it is saved, and hides it in logs.
 
 GitHub → **Actions** → **Android release APK** → **Run workflow** → branch **main**. When it is
 green, the run's **Artifacts** contain `ModernTalentHub-<version>.apk` and its `.sha256`
-checksum. Artifacts are kept 7 days and are only visible to people with access to the repository.
+checksum. Artifacts are kept 7 days. This repository is public, so any signed-in GitHub user can
+see the run, its log and its artifacts (the log never shows a secret).
 
 The workflow stops with an error if: a secret is missing, the run is not on `main`, the APK is
 not validly signed, it is signed with a different key than `ANDROID_CERT_SHA256`, or the package
@@ -101,3 +102,38 @@ ID or version differs from `android/app/build.gradle`.
 The version is set in `android/app/build.gradle` (`versionCode` and `versionName`). Every APK
 given to users must have a **higher `versionCode`** than the previous one, or phones refuse to
 install it as an update.
+
+## Offering the APK on the website
+
+The website never stores the APK. Visitors use **www.moderntalenthub.online/download** (the page
+with the button, version and installation steps); the button goes to `/download/android`, which
+redirects to the APK attached to a **GitHub Release** of this repository. The version shown, the
+file, its size and checksum are all set in `lib/android-app.ts`.
+
+To publish a version (each step needs approval):
+
+1. Build it with the workflow (section 4) and download the artifact.
+2. Check the file's SHA-256 matches the checksum the workflow printed.
+3. GitHub → **Releases** → **Draft a new release** → tag `v<versionName>` on `main` → attach
+   exactly that `ModernTalentHub-<versionName>.apk` (do not rename or rebuild it) → **Publish**.
+4. Open the release file's link and confirm it downloads.
+5. Only then update `lib/android-app.ts` (version, versionCode, fileName, sizeLabel, sha256,
+   whatsNew), run the tests, merge, and deploy the website. Deploying before the release exists
+   would make the button lead to a missing file.
+
+## Updates for people who already have the app
+
+The app shows the live website, so lessons, activities and website features reach it without any
+update. Only changes to the app itself (icon, Android settings, plugins) need a new APK.
+
+When `lib/android-app.ts` names a newer `versionCode` than the installed app, the app shows a
+small notice: "A new version of the app is ready" with **Download update** (opens /download in
+the phone's browser) and **Later** (hides it for that version). Installing the new APK over the
+old one keeps the user's sign-in and settings, as long as it is signed with the same key and has
+a higher `versionCode`.
+
+Suggested message for parents, teachers and coaches when a new version is out:
+
+> Modern Talent Hub app update (version X.Y.Z) is ready. Open the app and tap **Download
+> update**, or visit www.moderntalenthub.online/download, then tap **Install**. Only download
+> the app from our website.

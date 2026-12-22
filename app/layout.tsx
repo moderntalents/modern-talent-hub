@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, DM_Sans, DM_Mono } from "next/font/google";
 import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
 import { NativeAuthListener } from "@/components/auth/NativeAuthListener";
+import { AppUpdateNotice } from "@/components/AppUpdateNotice";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -49,6 +50,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RegisterServiceWorker />
         {/* Android app only: finishes Google sign-in when the phone's browser returns to the app. */}
         <NativeAuthListener />
+        {/* Android app only: offers the newer app version when one is available. */}
+        <AppUpdateNotice />
       </body>
     </html>
   );
