@@ -120,6 +120,9 @@ async function scrubAccount(admin: Admin, userId: string) {
   must(await admin.from("activities").update({ status: "draft" }).eq("teacher_id", userId), "hide activities");
   // Published lessons are kept, no longer linked to this person.
   must(await admin.from("lessons").update({ teacher_id: null }).eq("teacher_id", userId), "detach lessons");
+  // Loves and follows this person gave, and any they received, so no total counts a deleted account.
+  must(await admin.from("coach_reactions").delete().eq("profile_id", userId), "remove loves and follows given");
+  must(await admin.from("coach_reactions").delete().eq("coach_id", userId), "remove loves and follows received");
   must(await admin.from("student_profiles").delete().eq("profile_id", userId), "remove student details");
   // Stage 2: the profile row stays on this path, so the date of birth and guardian details
   // (which would otherwise disappear with it) are removed explicitly.

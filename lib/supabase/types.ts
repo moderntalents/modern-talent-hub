@@ -939,6 +939,13 @@ export interface Database {
           },
         ];
       };
+      // Who loves / follows which coach (0033). Server only: no browser access, and never shown by name.
+      coach_reactions: {
+        Row: { profile_id: string; coach_id: string; kind: "love" | "follow"; created_at: string };
+        Insert: { profile_id: string; coach_id: string; kind: "love" | "follow"; created_at?: string };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -1107,6 +1114,15 @@ export interface Database {
           can_message: boolean | null;
           subjects: { id: string; name: string }[];
         }[];
+      };
+      // Love / Follow on a coach profile (0033). null = this student may not find this coach.
+      coach_reaction_summary: {
+        Args: { p_student: string; p_coach: string };
+        Returns: { loves: number; follows: number; loved: boolean; following: boolean } | null;
+      };
+      set_coach_reaction: {
+        Args: { p_student: string; p_coach: string; p_kind: "love" | "follow"; p_on: boolean };
+        Returns: { loves: number; follows: number; loved: boolean; following: boolean } | null;
       };
       // Adult, approved students with an active subscription to this approved teacher's activities: the
       // only students the teacher may start a conversation with. Ids only, never ages.

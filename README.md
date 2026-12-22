@@ -63,6 +63,7 @@ supabase/
   migrations/0029_progress_and_term_reports.sql     coaches' progress notes + term assessment reports
   migrations/0031_guard_paid_enrolments.sql         a priced activity can only be joined by paying
   migrations/0032_payment_review_and_recovery.sql   M-Pesa: admin review, late results, alerts (run before its release)
+  migrations/0033_coach_loves_and_follows.sql       Love + Follow on coach profiles (run before its release)
   seed.sql                  CBC subjects seed data
 legacy-prototype/           the original static clickable prototype (archived)
 capacitor.config.ts         Android packaging config (see section 5)

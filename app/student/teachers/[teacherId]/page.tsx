@@ -12,6 +12,8 @@ import { canOpenConversation, subtitleOf } from "@/lib/directory/rules";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card, Badge } from "@/components/ui/Card";
 import { MessageAction } from "@/components/directory/MessageAction";
+import { CoachReactionButtons } from "@/components/directory/CoachReactionButtons";
+import { getCoachReactions } from "@/lib/reactions/service";
 
 // Per-person data: always rendered on request, never at build time.
 export const dynamic = "force-dynamic";
@@ -49,9 +51,10 @@ export default async function StudentTeacherProfilePage({
   // Their courses and lessons: only what is already published and visible to students. The directory
   // check above is what decides that this person may be shown at all.
   const supabase = await createClient();
-  const [account, paymentsOn, { data: lessons }, { data: activities }] = await Promise.all([
+  const [account, paymentsOn, reactions, { data: lessons }, { data: activities }] = await Promise.all([
     getAccountStatus(supabase, userId, admin),
     arePaymentsEnabled(),
+    getCoachReactions(admin, userId, teacherId),
     supabase
       .from("lessons")
       .select("id, title, description, video_url, subject_id, subjects(name, order_index)")
@@ -101,7 +104,10 @@ export default async function StudentTeacherProfilePage({
             <h1 className="font-head text-xl font-extrabold break-words">{teacher.name}</h1>
             <p className="mt-1 text-sm font-medium text-ink-soft break-words">{subtitleOf(teacher)}</p>
           </div>
-          <MessageAction teacher={teacher} messagingState={account.messaging} />
+          <div className="flex w-full flex-wrap items-start justify-center gap-2 sm:justify-start">
+            <MessageAction teacher={teacher} messagingState={account.messaging} />
+            {reactions && <CoachReactionButtons coachId={teacher.id} coachName={teacher.name} initial={reactions} />}
+          </div>
         </div>
       </Card>
 
