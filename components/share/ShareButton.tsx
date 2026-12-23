@@ -43,10 +43,14 @@ export function ShareButton({
       await navigator.clipboard.writeText(url);
       setNote("Link copied. You can paste it anywhere.");
     } catch {
-      // Some in-app browsers block copying: select the link so it can be copied by hand.
+      // Some in-app browsers block that: select the link, try the older way, and if that fails too it can be copied by hand.
       field.current?.focus();
       field.current?.select();
-      setNote("Press and hold the link above, then choose Copy.");
+      setNote(
+        document.execCommand("copy")
+          ? "Link copied. You can paste it anywhere."
+          : "Press and hold the link above (or right-click it on a computer), then choose Copy.",
+      );
     }
   }
 
