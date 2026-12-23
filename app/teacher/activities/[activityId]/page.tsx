@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { TeacherLivePanel } from "@/components/live/TeacherLivePanel";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { getParticipantRows } from "@/lib/live/queries";
+import { ShareActivity } from "@/components/share/ShareActivity";
 import { ActivityMaterialsManager } from "./ActivityMaterialsManager";
 import { ActivityPublishToggle } from "./ActivityPublishToggle";
 
@@ -62,6 +63,8 @@ export default async function TeacherActivityPage({
           <ActivityPublishToggle activityId={activity.id} status={activity.status} />
         </div>
       </div>
+
+      <ShareActivity activity={activity} />
 
       {live && (
         <TeacherLivePanel

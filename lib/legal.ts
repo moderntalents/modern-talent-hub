@@ -3,7 +3,7 @@
 
 export const CONTACT_EMAIL = "moderntalentshub@gmail.com";
 export const SITE_URL = "https://www.moderntalenthub.online";
-export const LEGAL_LAST_UPDATED = "15 December 2026";
+export const LEGAL_LAST_UPDATED = "23 December 2026";
 
 // How quickly a deletion request sent by email is completed. It is stated on the
 // deletion page, so it is a promise — keep it something you can actually do.
