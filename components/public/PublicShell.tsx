@@ -36,10 +36,12 @@ export function PublicShell({ path, viewer = "visitor", children }: { path?: str
 }
 
 /** The next step for whoever is looking. Nothing here acts on its own: every action needs a student login. */
-export function NextStep({ path, viewer, actions }: { path: string; viewer: Viewer; actions: { label: string; primary?: boolean }[] }) {
+export function NextStep({ path, viewer, actions, centered }: { path: string; viewer: Viewer; actions: { label: string; primary?: boolean }[]; centered?: boolean }) {
+  // Centred on a phone where the text around it is (the coach profile).
+  const side = centered ? "items-center sm:items-start" : "items-start";
   if (viewer === "visitor") {
     return (
-      <div className="flex flex-col gap-2">
+      <div className={`flex flex-col gap-2 ${side}`}>
         <div className="flex flex-wrap gap-2">
           {actions.map((a) => (
             <LinkButton key={a.label} href={withNext("/login", path)} variant={a.primary ? "primary" : "outline"}>
@@ -53,7 +55,7 @@ export function NextStep({ path, viewer, actions }: { path: string; viewer: View
   }
   if (viewer === "needs_age") {
     return (
-      <div className="flex flex-col items-start gap-2">
+      <div className={`flex flex-col gap-2 ${side}`}>
         <p className="text-sm text-ink-soft">One more step: finish setting up your account, then you&apos;ll come back here.</p>
         <LinkButton href={withNext("/age-check", path)}>Finish my account</LinkButton>
       </div>
@@ -61,7 +63,7 @@ export function NextStep({ path, viewer, actions }: { path: string; viewer: View
   }
   if (viewer === "waiting") {
     return (
-      <div className="flex flex-col items-start gap-2">
+      <div className={`flex flex-col gap-2 ${side}`}>
         <p className="text-sm text-ink-soft">
           Your parent or guardian needs to approve your account first. Keep this link and open it again once they have.
         </p>

@@ -60,7 +60,7 @@ export default async function PublicActivityPage({ params }: Props) {
           {activity.price > 0 && <span className="text-sm font-normal text-ink-faint">{BILLING_LABELS[activity.billing] ?? ""}</span>}
         </p>
         <NextStep path={path} viewer={viewer} actions={[{ label: "Enrol", primary: true }]} />
-        <p className="text-xs text-ink-faint">Any location, class times and files are shown after you log in.</p>
+        <p className="text-xs text-ink-faint">Log in to see any location and class times. Files open once you&apos;re enrolled.</p>
       </Card>
     </PublicShell>
   );

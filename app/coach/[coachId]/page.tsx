@@ -37,7 +37,7 @@ export default async function PublicCoachPage({ params }: Props) {
             <h1 className="font-head text-xl font-extrabold break-words">{coach.name}</h1>
             <p className="mt-1 text-sm font-medium text-ink-soft break-words">{subtitleOf(coach)}</p>
           </div>
-          <NextStep path={path} viewer={viewer} actions={[{ label: "Love" }, { label: "Follow" }]} />
+          <NextStep path={path} viewer={viewer} actions={[{ label: "Love" }, { label: "Follow" }]} centered />
         </div>
       </Card>
 
