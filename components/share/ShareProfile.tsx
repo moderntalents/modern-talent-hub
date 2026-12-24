@@ -40,8 +40,11 @@ export async function ShareProfile({ coachId }: { coachId: string }) {
             coach.activities.length > 0
               ? `Your published activities, with prices: ${coach.activities.map((a) => a.title).join(", ")}`
               : "No activities yet",
+            coach.lessons.length > 0
+              ? `Your published lessons, with subjects: ${coach.lessons.map((l) => l.title).join(", ")}`
+              : "No lessons yet",
           ]}
-          hidden="your phone, email, wallet and payout details, draft activities, lessons, files, students, locations and class times."
+          hidden="your phone, email, wallet and payout details, drafts, lesson videos, files, homework, students, locations and class times."
         />
       )}
     </Card>

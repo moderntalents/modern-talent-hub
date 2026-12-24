@@ -11,7 +11,7 @@ const noChange = () => () => {};
 const canShare = () => typeof navigator.share === "function";
 
 /**
- * "Share Profile" / "Share Activity". Opens a panel that first says what the public will see, then offers
+ * "Share Profile" / "Share Activity" / "Share Lesson". Opens a panel that first says what the public will see, then offers
  * the link: copy, WhatsApp, Facebook, and the device's own share menu where there is one.
  */
 export function ShareButton({
@@ -22,7 +22,7 @@ export function ShareButton({
   hidden,
   compact,
 }: {
-  label: "Share Profile" | "Share Activity";
+  label: "Share Profile" | "Share Activity" | "Share Lesson";
   url: string;
   title: string;
   /** What anyone with the link can see. */

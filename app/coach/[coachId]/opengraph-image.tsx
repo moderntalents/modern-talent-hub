@@ -11,6 +11,6 @@ export const dynamic = "force-dynamic";
 export default async function Image({ params }: { params: Promise<{ coachId: string }> }) {
   const coach = await loadCoach((await params).coachId);
   if (!coach) notFound();
-  const titles = coach.activities.map((a) => a.title).join(", ");
+  const titles = [...coach.activities, ...coach.lessons].map((a) => a.title).join(", ");
   return shareCard({ eyebrow: subtitleOf(coach), title: coach.name, line: titles || "See the full profile", person: coach });
 }

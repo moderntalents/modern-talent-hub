@@ -1,10 +1,10 @@
-// What a visitor who is NOT logged in may see of a coach or an activity.
+// What a visitor who is NOT logged in may see of a coach, an activity or a lesson.
 //
 // This is the only place that decides it. It reads with the service role, so every column is named here on
-// purpose: never "*", and never phone, email, payout, wallet, files, location, class times, lessons or
-// anything about students. Rules (the same as the student directory, plus the coach check for activities):
+// purpose: never "*", and never phone, email, payout, wallet, files, videos, homework, location, class
+// times or anything about students. Rules (the same as the student directory, plus the coach check for activities and lessons):
 //   * a coach is public only if approved, through the age check, and with something published;
-//   * an activity is public only while published, and only if its coach is approved and through the age check.
+//   * an activity or lesson is public only while published, and only if its coach or teacher is approved and through the age check.
 // Everything else gives null, whatever the reason, so a link can't be used to find out what exists.
 // It takes the client as a parameter so the tests can run it against a real Postgres.
 
@@ -12,7 +12,7 @@ import type { createAdminClient } from "@/lib/supabase/admin";
 import { consentComplete } from "@/lib/account-setup";
 import { activityLabel, avatarSrc } from "@/lib/directory/rules";
 import { isUuid } from "@/lib/messages/rules";
-import { hideContacts } from "@/lib/share/rules";
+import { hideContacts, hideLinks } from "@/lib/share/rules";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -26,6 +26,7 @@ export interface PublicCoach extends PublicPerson {
   role: "Coach" | "Teacher";
   bio: string | null;
   activities: { id: string; title: string; label: string; price: number; billing: string }[];
+  lessons: { id: string; title: string; subject: string }[];
 }
 export interface PublicActivity {
   id: string;
@@ -39,6 +40,14 @@ export interface PublicActivity {
   coach: PublicPerson;
 }
 
+export interface PublicLesson {
+  id: string;
+  title: string;
+  subject: string;
+  description: string | null;
+  teacher: PublicPerson;
+}
+
 const clean = (text: string | null | undefined): string | null => (text?.trim() ? hideContacts(text.trim()) : null);
 
 /** A database problem is thrown, not shown as "not available": the page may well exist. */
@@ -46,6 +55,8 @@ function unwrap<T>(result: { data: T; error: { message: string } | null }, what:
   if (result.error) throw new Error(`[share] could not read ${what}: ${result.error.message}`);
   return result.data;
 }
+
+const lessonText = (text: string) => hideContacts(hideLinks(text));
 
 /** An approved teacher/coach who finished the age check, or null. */
 async function readPerson(admin: Admin, id: string, supabaseUrl?: string): Promise<(PublicPerson & { bio: string | null }) | null> {
@@ -67,6 +78,12 @@ async function readPerson(admin: Admin, id: string, supabaseUrl?: string): Promi
   };
 }
 
+async function subjectNames(admin: Admin, ids: string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const rows = unwrap(await admin.from("subjects").select("id, name").in("id", [...new Set(ids)]), "subjects") ?? [];
+  return new Map(rows.map((s) => [s.id, s.name]));
+}
+
 export async function getPublicCoach(admin: Admin, coachId: unknown, supabaseUrl?: string): Promise<PublicCoach | null> {
   if (!isUuid(coachId)) return null;
   const person = await readPerson(admin, coachId, supabaseUrl);
@@ -78,8 +95,7 @@ export async function getPublicCoach(admin: Admin, coachId: unknown, supabaseUrl
       .eq("teacher_id", coachId)
       .eq("status", "published")
       .order("title"),
-    // Only whether there is one: lessons themselves need a login.
-    admin.from("lessons").select("id").eq("teacher_id", coachId).eq("status", "published").limit(1),
+    admin.from("lessons").select("id, title, subject_id").eq("teacher_id", coachId).eq("status", "published").order("title"),
   ]);
   const activities = (unwrap(activityRows, "a coach's activities") ?? []).map((a) => ({
     id: a.id,
@@ -88,8 +104,11 @@ export async function getPublicCoach(admin: Admin, coachId: unknown, supabaseUrl
     price: Number(a.price),
     billing: a.billing,
   }));
-  if (activities.length === 0 && !unwrap(lessonRows, "a coach's lessons")?.length) return null;
-  return { ...person, role: activities.length > 0 ? "Coach" : "Teacher", activities };
+  const published = unwrap(lessonRows, "a coach's lessons") ?? [];
+  if (activities.length === 0 && published.length === 0) return null;
+  const subjects = await subjectNames(admin, published.map((l) => l.subject_id));
+  const lessons = published.map((l) => ({ id: l.id, title: lessonText(l.title), subject: subjects.get(l.subject_id) ?? "Lesson" }));
+  return { ...person, role: activities.length > 0 ? "Coach" : "Teacher", activities, lessons };
 }
 
 export async function getPublicActivity(admin: Admin, activityId: unknown, supabaseUrl?: string): Promise<PublicActivity | null> {
@@ -116,5 +135,29 @@ export async function getPublicActivity(admin: Admin, activityId: unknown, supab
     price: Number(a.price),
     billing: a.billing,
     coach: { id: person.id, name: person.name, avatarSrc: person.avatarSrc, specialty: person.specialty },
+  };
+}
+
+export async function getPublicLesson(admin: Admin, lessonId: unknown, supabaseUrl?: string): Promise<PublicLesson | null> {
+  if (!isUuid(lessonId)) return null;
+  const l = unwrap(
+    await admin
+      .from("lessons")
+      .select("id, teacher_id, subject_id, title, description")
+      .eq("id", lessonId)
+      .eq("status", "published")
+      .maybeSingle(),
+    "a lesson",
+  );
+  // A lesson stays, with no teacher, after its teacher's account is closed. Then there is nobody to check, so it isn't public.
+  if (!l?.teacher_id) return null;
+  const person = await readPerson(admin, l.teacher_id, supabaseUrl);
+  if (!person) return null;
+  return {
+    id: l.id,
+    title: lessonText(l.title),
+    subject: (await subjectNames(admin, [l.subject_id])).get(l.subject_id) ?? "Lesson",
+    description: l.description?.trim() ? lessonText(l.description.trim()) : null,
+    teacher: { id: person.id, name: person.name, avatarSrc: person.avatarSrc, specialty: person.specialty },
   };
 }

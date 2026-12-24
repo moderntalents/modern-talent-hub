@@ -1,19 +1,20 @@
-// Sharing links for coach profiles and activities: addresses, the way back after login, and tidying text
+// Sharing links for coach profiles, activities and lessons: addresses, the way back after login, and tidying text
 // that will be public. Pure functions, so the browser, the server, proxy.ts and the tests all use the same code.
 
 import { isUuid } from "@/lib/messages/rules";
 
-/** Addresses use the record's id, never its name, so renaming a coach or an activity can't break a shared link. */
+/** Addresses use the record's id, never its name, so renaming a coach, an activity or a lesson can't break a shared link. */
 export const coachPath = (id: string) => `/coach/${id}`;
 export const activityPath = (id: string) => `/activity/${id}`;
+export const lessonPath = (id: string) => `/lesson/${id}`;
 
 /**
- * Where to go back to after login: ONLY a shared coach or activity page, or null. Anything else (another
+ * Where to go back to after login: ONLY a shared coach, activity or lesson page, or null. Anything else (another
  * site, another part of the app, extra text) is refused, so a crafted login link can't send anyone elsewhere.
  */
 export function sharedPath(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
-  const match = /^\/(coach|activity)\/([0-9a-f-]{36})$/i.exec(raw);
+  const match = /^\/(coach|activity|lesson)\/([0-9a-f-]{36})$/i.exec(raw);
   return match && isUuid(match[2]) ? `/${match[1].toLowerCase()}/${match[2].toLowerCase()}` : null;
 }
 
@@ -45,6 +46,15 @@ const PHONE = /(?:(?:\+|\b00)\d{1,3}|\b254|\b0)(?:[\s().-]*\d){8,12}/g;
 /** Coaches write their own bio and descriptions. Phone numbers and emails typed there are not shown to visitors. */
 export function hideContacts(text: string): string {
   return text.replace(EMAIL, CONTACT_HIDDEN).replace(PHONE, CONTACT_HIDDEN);
+}
+
+export const LINK_HIDDEN = "(link hidden)";
+// https://…, www.…, and addresses typed without either, such as youtu.be/abc.
+const LINK = /\b(?:https?:\/\/|www\.)\S+|\b(?:[a-z0-9-]+\.)+[a-z]{2,}\/\S*/gi;
+
+/** A lesson's video needs a login, so a link typed into its title or description isn't shown to visitors either. */
+export function hideLinks(text: string): string {
+  return text.replace(LINK, LINK_HIDDEN);
 }
 
 /** One tidy line for a link preview, cut at a word. */

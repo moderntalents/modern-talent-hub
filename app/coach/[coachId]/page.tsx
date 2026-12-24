@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { BILLING_LABELS, formatKes } from "@/lib/constants";
 import { subtitleOf } from "@/lib/directory/rules";
 import { loadCoach, NOT_AVAILABLE, shareMetadata, viewerOrStudentPage } from "@/lib/share/page";
-import { activityPath, coachPath, previewText } from "@/lib/share/rules";
+import { activityPath, coachPath, lessonPath, previewText } from "@/lib/share/rules";
 
 // A coach's shared profile: no login needed. What may be shown is decided in lib/share/service.ts.
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ type Props = { params: Promise<{ coachId: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const coach = await loadCoach((await params).coachId);
   if (!coach) return NOT_AVAILABLE;
-  const about = coach.bio ?? `See ${coach.name}'s profile and activities on Modern Talent Hub.`;
+  const about = coach.bio ?? `See ${coach.name}'s activities and lessons on Modern Talent Hub.`;
   return shareMetadata(`${coach.name} · ${subtitleOf(coach)}`, previewText(about), coachPath(coach.id));
 }
 
@@ -67,6 +67,31 @@ export default async function PublicCoachPage({ params }: Props) {
                       <p className="text-xs text-ink-faint break-words">
                         {a.label} · {a.price > 0 ? `${formatKes(a.price)}${BILLING_LABELS[a.billing] ?? ""}` : "Free"}
                       </p>
+                    </div>
+                    <span aria-hidden="true" className="text-ink-faint">
+                      →
+                    </span>
+                  </Card>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {coach.lessons.length > 0 && (
+        <section aria-labelledby="lessons-heading">
+          <h2 id="lessons-heading" className="mb-2 font-head text-sm font-bold uppercase tracking-wide text-ink-faint">
+            Lessons by {first}
+          </h2>
+          <ul className="flex flex-col gap-2">
+            {coach.lessons.map((l) => (
+              <li key={l.id}>
+                <Link href={lessonPath(l.id)}>
+                  <Card className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold break-words">{l.title}</p>
+                      <p className="text-xs text-ink-faint break-words">{l.subject}</p>
                     </div>
                     <span aria-hidden="true" className="text-ink-faint">
                       →

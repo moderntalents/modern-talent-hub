@@ -7,6 +7,7 @@ import { LinkButton } from "@/components/ui/Button";
 import { TeacherLivePanel } from "@/components/live/TeacherLivePanel";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { getParticipantRows } from "@/lib/live/queries";
+import { ShareLesson } from "@/components/share/ShareLesson";
 import { MaterialsManager } from "./MaterialsManager";
 import { PublishToggle } from "./PublishToggle";
 import { CreateAssignmentForm, SubmissionsList, type SubmissionRow } from "./AssignmentPanel";
@@ -70,6 +71,8 @@ export default async function TeacherLessonPage({ params }: { params: Promise<{ 
           <PublishToggle lessonId={lesson.id} status={lesson.status} />
         </div>
       </div>
+
+      <ShareLesson lesson={lesson} />
 
       {live && (
         <TeacherLivePanel

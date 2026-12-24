@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAgeState } from "@/lib/account-setup";
 import { getSessionProfile } from "@/lib/auth";
-import { getPublicActivity, getPublicCoach } from "@/lib/share/service";
+import { getPublicActivity, getPublicCoach, getPublicLesson } from "@/lib/share/service";
 import { getSiteUrl } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 // Once per request, though the page and its preview details both ask.
 export const loadCoach = cache((id: string) => getPublicCoach(createAdminClient(), id, process.env.NEXT_PUBLIC_SUPABASE_URL));
 export const loadActivity = cache((id: string) => getPublicActivity(createAdminClient(), id, process.env.NEXT_PUBLIC_SUPABASE_URL));
+export const loadLesson = cache((id: string) => getPublicLesson(createAdminClient(), id, process.env.NEXT_PUBLIC_SUPABASE_URL));
 
 /** Who is looking at a shared page, which decides only what the page invites them to do next. */
 export type Viewer = "visitor" | "staff" | "owner" | "needs_age" | "waiting";

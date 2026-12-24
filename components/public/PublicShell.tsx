@@ -75,13 +75,13 @@ export function NextStep({ path, viewer, actions, centered }: { path: string; vi
   }
   return (
     <p className="text-sm text-ink-soft">
-      {viewer === "owner" ? "This is what visitors see when they open your link." : "Loving, following and enrolling are for student accounts."}
+      {viewer === "owner" ? "This is what visitors see when they open your link." : "Loving, following, enrolling and opening lessons are for student accounts."}
     </p>
   );
 }
 
 /** Same words whatever the reason, so a link never says whether something exists. */
-export function NotAvailable({ what }: { what: "profile" | "activity" }) {
+export function NotAvailable({ what }: { what: "profile" | "activity" | "lesson" }) {
   return (
     <PublicShell>
       <Card className="flex flex-col items-center gap-3 py-10 text-center">
