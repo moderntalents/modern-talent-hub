@@ -170,7 +170,7 @@ test("students can't make themselves enrolled, and nobody can ask about another 
 test("the rollback puts back exactly the rules that were there before", async () => {
   const rules = async (d: PGlite) => (await d.query("select schemaname, tablename, policyname, cmd, roles::text, qual, with_check from pg_policies order by 1, 2, 3")).rows;
   const old = await rules(await createTestDb({ upTo: "0033_z" }));
-  const d = await createTestDb();
+  const d = await createTestDb({ upTo: "0034_z" });
   assert.notDeepEqual(await rules(d), old);
   await d.exec(readFileSync("supabase/rollback/0034_protect_class_files_rollback.sql", "utf8"));
   assert.deepEqual(await rules(d), old);
@@ -180,7 +180,7 @@ test("the rollback puts back exactly the rules that were there before", async ()
 test("only the five read rules changed", async () => {
   const rules = async (d: PGlite) => new Map((await d.query<{ k: string; v: string }>(
     "select schemaname||'.'||tablename||'.'||policyname k, concat_ws('|', cmd, roles::text, qual, with_check) v from pg_policies")).rows.map((r) => [r.k, r.v]));
-  const [old, now] = [await rules(await createTestDb({ upTo: "0033_z" })), await rules(db)];
+  const [old, now] = [await rules(await createTestDb({ upTo: "0033_z" })), await rules(await createTestDb({ upTo: "0034_z" }))];
   assert.deepEqual([...now.keys()].sort(), [...old.keys()].sort());
   assert.deepEqual([...now].filter(([k, v]) => old.get(k) !== v).map(([k]) => k).sort(), [
     "public.activity_materials.activity_materials_read", "public.lesson_materials.lesson_materials_read", "public.live_sessions.live_sessions_read",
