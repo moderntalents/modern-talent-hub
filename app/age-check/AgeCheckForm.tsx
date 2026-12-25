@@ -9,9 +9,19 @@ import { Card, Field, Input } from "@/components/ui/Card";
 import { ErrorBanner } from "@/components/ui/EmptyState";
 import { DateOfBirthField, EMPTY_DOB, dobToAge, dobToIso, type DobParts } from "@/components/auth/DateOfBirthField";
 import { ADULT_AGE, guardianEmailProblem } from "@/lib/age";
+import { withNext } from "@/lib/share/rules";
 import { submitAge } from "./actions";
 
-export function AgeCheckForm({ role, accountEmail }: { role: "student" | "teacher"; accountEmail: string }) {
+export function AgeCheckForm({
+  role,
+  accountEmail,
+  returnTo,
+}: {
+  role: "student" | "teacher";
+  accountEmail: string;
+  /** The shared coach or activity page they came from, if any. */
+  returnTo: string | null;
+}) {
   const router = useRouter();
   const [dob, setDob] = useState<DobParts>(EMPTY_DOB);
   const [guardianEmail, setGuardianEmail] = useState("");
@@ -49,7 +59,7 @@ export function AgeCheckForm({ role, accountEmail }: { role: "student" | "teache
         setRemoved(true);
         return;
       }
-      router.replace(result.next === "consent" ? "/consent-pending" : `/${role}`);
+      router.replace(result.next === "consent" ? withNext("/consent-pending", returnTo) : (returnTo ?? `/${role}`));
       router.refresh();
     });
   }
@@ -62,7 +72,7 @@ export function AgeCheckForm({ role, accountEmail }: { role: "student" | "teache
           For your age, sign-up needs an email address and a parent or guardian. We haven&apos;t kept anything from your
           Google account. Ask a parent or guardian to help you, and choose sign up with email.
         </p>
-        <Link href="/signup" className="font-semibold text-brand-cyan-deep">
+        <Link href={withNext("/signup", returnTo)} className="font-semibold text-brand-cyan-deep">
           Go to sign up
         </Link>
       </main>

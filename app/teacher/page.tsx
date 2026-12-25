@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressNotice } from "@/components/progress/ProgressNotice";
 import { PAYMENT_VISIBLE_COLUMNS } from "@/lib/payment-columns";
+import { ShareProfile } from "@/components/share/ShareProfile";
 
 export default async function TeacherHome() {
   const session = await getSessionProfile();
@@ -60,6 +61,8 @@ export default async function TeacherHome() {
           <p className="text-xs text-ink-faint">Active students</p>
         </Card>
       </div>
+
+      <ShareProfile coachId={session!.user.id} />
 
       <div className="flex gap-3">
         <Link href="/teacher/lessons/new" className="text-sm font-semibold text-brand-cyan-deep">

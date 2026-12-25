@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { sharedPath } from "@/lib/share/rules";
 
 // Refreshes the Supabase auth session on every request and gate-keeps the
 // role-specific sections of the app before any page code runs.
@@ -64,7 +65,9 @@ export async function proxy(request: NextRequest) {
       .eq("id", user.id)
       .single();
     if (profile) {
-      return NextResponse.redirect(new URL(`/${profile.role}`, request.url));
+      // Already signed in: carry on to the shared page they came from, if there is one.
+      const back = sharedPath(request.nextUrl.searchParams.get("next"));
+      return NextResponse.redirect(new URL(back ?? `/${profile.role}`, request.url));
     }
   }
 

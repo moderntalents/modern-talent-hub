@@ -9,6 +9,8 @@ import { Card, Field, Input } from "@/components/ui/Card";
 import { ErrorBanner } from "@/components/ui/EmptyState";
 import { GoogleButton } from "@/components/auth/GoogleButton";
 import { friendlyAuthError, safeNextPath } from "@/lib/auth-errors";
+import { rememberReturn } from "@/lib/share/return-cookie";
+import { sharedPath, withNext } from "@/lib/share/rules";
 
 function LoginForm() {
   const router = useRouter();
@@ -25,6 +27,10 @@ function LoginForm() {
     const oauthError = params.get("error");
     if (oauthError) setError(friendlyAuthError(oauthError));
   }, [params]);
+
+  // Google sign-in leaves this page, so remember the shared page someone came from (or forget an old one).
+  const next = params.get("next");
+  useEffect(() => rememberReturn(next), [next]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -54,8 +60,8 @@ function LoginForm() {
         .eq("id", data.user.id)
         .single();
 
-      const next = safeNextPath(params.get("next"));
-      router.push(next || `/${profile?.role ?? "student"}`);
+      rememberReturn(null);
+      router.push(safeNextPath(next) || `/${profile?.role ?? "student"}`);
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
@@ -68,7 +74,9 @@ function LoginForm() {
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-5 p-6">
       <div className="text-center">
         <h1 className="font-head text-2xl font-extrabold">Welcome back</h1>
-        <p className="mt-1 text-sm text-ink-soft">Log in to Modern Talent Hub.</p>
+        <p className="mt-1 text-sm text-ink-soft">
+          {sharedPath(next) ? "Log in, and we'll take you back to the page you opened." : "Log in to Modern Talent Hub."}
+        </p>
       </div>
 
       <Card>
@@ -96,7 +104,7 @@ function LoginForm() {
 
           {error && <ErrorBanner message={error} />}
           {needsVerification && (
-            <Link href="/signup" className="-mt-2 text-center text-sm font-semibold text-brand-cyan-deep">
+            <Link href={withNext("/signup", next)} className="-mt-2 text-center text-sm font-semibold text-brand-cyan-deep">
               Register again to get a new verification code
             </Link>
           )}
@@ -109,7 +117,7 @@ function LoginForm() {
 
       <p className="text-center text-sm text-ink-soft">
         New to Modern Talent Hub?{" "}
-        <Link href="/signup" className="font-semibold text-brand-cyan-deep">
+        <Link href={withNext("/signup", next)} className="font-semibold text-brand-cyan-deep">
           Create an account
         </Link>
       </p>

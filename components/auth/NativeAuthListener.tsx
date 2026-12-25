@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { friendlyAuthError } from "@/lib/auth-errors";
 import { isNativeApp } from "@/lib/native";
 import { parseAuthCallbackUrl } from "@/lib/native-auth";
+import { takeReturn } from "@/lib/share/return-cookie";
 import { Spinner } from "@/components/ui/EmptyState";
 
 // Runs only inside the Android app (renders nothing on the website). When the
@@ -43,7 +44,7 @@ async function finishSignIn(code: string) {
   }
 
   // A full navigation, so the server sees the new session cookies.
-  window.location.assign(`/${role}`);
+  window.location.assign(takeReturn() ?? `/${role}`);
 }
 
 export function NativeAuthListener() {

@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
@@ -12,6 +12,8 @@ import { DateOfBirthField, EMPTY_DOB, dobToAge, dobToIso, type DobParts } from "
 import { CHILD_AGE, ADULT_AGE, guardianEmailProblem } from "@/lib/age";
 import { friendlyAuthError } from "@/lib/auth-errors";
 import { hidesSchoolDetails, schoolDetailsPayload } from "@/lib/registration";
+import { rememberReturn } from "@/lib/share/return-cookie";
+import { sharedPath, withNext } from "@/lib/share/rules";
 
 type Role = "student" | "teacher";
 type Stage = "form" | "verify";
@@ -31,6 +33,9 @@ function postSignupPath(role: unknown): string {
 
 function SignupForm() {
   const router = useRouter();
+  // A shared coach or activity page to go back to. The cookie covers "Continue with Google".
+  const next = useSearchParams().get("next");
+  useEffect(() => rememberReturn(next), [next]);
   const [stage, setStage] = useState<Stage>("form");
   const [role, setRole] = useState<Role>("student");
   const [fullName, setFullName] = useState("");
@@ -196,12 +201,13 @@ function SignupForm() {
       });
       if (signInError) {
         console.error("[signup] sign-in after verification failed:", signInError.message);
-        router.replace("/login");
+        router.replace(withNext("/login", next));
         return;
       }
 
       // replace (not push) so Back doesn't return to the signup form.
-      router.replace(postSignupPath(role));
+      rememberReturn(null);
+      router.replace(sharedPath(next) ?? postSignupPath(role));
       router.refresh();
     } catch (err) {
       setError(friendlyAuthError(err instanceof Error ? err.message : "") || "Something went wrong. Please try again.");
@@ -411,7 +417,7 @@ function SignupForm() {
 
       <p className="text-center text-sm text-ink-soft">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-brand-cyan-deep">
+        <Link href={withNext("/login", next)} className="font-semibold text-brand-cyan-deep">
           Log in
         </Link>
       </p>

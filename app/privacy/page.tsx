@@ -129,6 +129,13 @@ export default function PrivacyPolicyPage() {
         <li><strong>Safaricom (M-Pesa)</strong> — to process payments and payouts.</li>
       </UL>
       <P>
+        <strong>Public coach, activity and lesson pages.</strong> Anyone with the link can open an approved teacher or coach&apos;s
+        profile (name, photo, specialty, bio, published activities and lessons), each published activity (title, description,
+        level, ages and price) and each published lesson (title, subject and description) without logging in, for example from WhatsApp or Facebook. Those services may keep a copy
+        of the preview. These pages never show phone numbers, email addresses, payment details, unpublished activities
+        or lessons, lesson videos, files, homework, locations, class times or anything about students.
+      </P>
+      <P>
         Inside the platform, teachers can see the names of the students in their classes and activities, and
         administrators can see account details so they can run the service. Messages, and the files attached to them, can
         be read only by the student and the teacher in that conversation; administrators cannot open them through the

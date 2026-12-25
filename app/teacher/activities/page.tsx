@@ -6,6 +6,7 @@ import { activityLabel } from "@/lib/directory/rules";
 import { Card, Badge } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ShareActivity } from "@/components/share/ShareActivity";
 import { LiveBadge } from "@/components/live/LiveBadge";
 import { getLiveSummaries } from "@/lib/live/queries";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
@@ -33,22 +34,25 @@ export default async function TeacherActivitiesPage() {
           {activities.map((a) => {
             const live = liveByActivity.get(a.id);
             return (
-              <Link key={a.id} href={`/teacher/activities/${a.id}`}>
-                <Card className="flex items-center justify-between">
-                  <div>
-                    <p className="font-semibold">{a.title}</p>
-                    <p className="text-xs text-ink-faint">
-                      {activityLabel(a.category, a.activity_type)} · {a.price > 0 ? formatKes(a.price) : "Free"}
-                      {BILLING_LABELS[a.billing]}
-                      {live ? ` · Live · ${formatSchedule(live.scheduled_at)}` : ""}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    {live && <LiveBadge status={effectiveLiveStatus(live)} />}
-                    <Badge tone={a.status === "published" ? "success" : "warning"}>{a.status}</Badge>
-                  </div>
-                </Card>
-              </Link>
+              <div key={a.id} className="flex flex-col gap-2">
+                <Link href={`/teacher/activities/${a.id}`}>
+                  <Card className="flex items-center justify-between">
+                    <div>
+                      <p className="font-semibold">{a.title}</p>
+                      <p className="text-xs text-ink-faint">
+                        {activityLabel(a.category, a.activity_type)} · {a.price > 0 ? formatKes(a.price) : "Free"}
+                        {BILLING_LABELS[a.billing]}
+                        {live ? ` · Live · ${formatSchedule(live.scheduled_at)}` : ""}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {live && <LiveBadge status={effectiveLiveStatus(live)} />}
+                      <Badge tone={a.status === "published" ? "success" : "warning"}>{a.status}</Badge>
+                    </div>
+                  </Card>
+                </Link>
+                <ShareActivity activity={a} compact />
+              </div>
             );
           })}
         </div>
