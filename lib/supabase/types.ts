@@ -8,7 +8,7 @@
 
 export type UserRole = "student" | "teacher" | "admin";
 export type ActivityCategory = "sports" | "martial" | "performing" | "creative";
-export type BillingCycle = "month" | "week" | "lesson" | "day" | "one-time" | "free";
+export type BillingCycle = "month" | "term" | "week" | "lesson" | "day" | "one-time" | "free";
 export type LessonStatus = "draft" | "published";
 export type SubscriptionStatus = "pending_payment" | "active" | "cancelled" | "expired";
 export type TransactionStatus = "pending" | "completed" | "failed" | "cancelled" | "expired" | "review";
@@ -156,6 +156,8 @@ export interface Database {
           title: string;
           description: string | null;
           video_url: string | null;
+          price: number;
+          billing: BillingCycle;
           status: LessonStatus;
           order_index: number;
           created_at: string;
@@ -335,7 +337,9 @@ export interface Database {
         Row: {
           id: string;
           student_id: string;
-          activity_id: string;
+          // One of the two, never both (0036_lesson_pricing.sql).
+          activity_id: string | null;
+          lesson_id: string | null;
           teacher_id: string;
           status: SubscriptionStatus;
           current_period_end: string | null;
@@ -343,7 +347,6 @@ export interface Database {
         };
         Insert: Partial<Database["public"]["Tables"]["subscriptions"]["Row"]> & {
           student_id: string;
-          activity_id: string;
           teacher_id: string;
         };
         Update: Partial<Database["public"]["Tables"]["subscriptions"]["Row"]>;
@@ -360,6 +363,13 @@ export interface Database {
             columns: ["activity_id"];
             isOneToOne: false;
             referencedRelation: "activities";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "subscriptions_lesson_id_fkey";
+            columns: ["lesson_id"];
+            isOneToOne: false;
+            referencedRelation: "lessons";
             referencedColumns: ["id"];
           },
           {

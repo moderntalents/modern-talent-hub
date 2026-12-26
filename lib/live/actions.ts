@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createMeetingToken, createRoom, deleteRoom, isLiveConfigured, roomUrl } from "@/lib/live/daily";
 import { effectiveLiveStatus, LIVE_GRACE_MINUTES } from "@/lib/live/status";
+import { isCurrent } from "@/lib/enrolment";
 import { AGE_GATE_MESSAGE, isAgeCleared } from "@/lib/age-gate";
 
 // Every live-class action lives here. Each one works out WHO is asking (teacher /
@@ -41,7 +42,7 @@ async function isApprovedTeacher(admin: ReturnType<typeof createAdminClient>, us
   return data?.approved === true;
 }
 
-// A student may join a live LESSON if the lesson is published, and a live
+// A student may join a live LESSON if the lesson is published (and, if it has a price, paid for), and a live
 // ACTIVITY if it is published and they're enrolled (active subscription).
 async function studentJoinProblem(
   admin: ReturnType<typeof createAdminClient>,
@@ -49,8 +50,16 @@ async function studentJoinProblem(
   studentId: string,
 ): Promise<string | null> {
   if (session.kind === "lesson") {
-    const { data } = await admin.from("lessons").select("status").eq("id", session.lesson_id!).maybeSingle();
-    return data?.status === "published" ? null : "This lesson isn't available.";
+    const { data } = await admin.from("lessons").select("status, price").eq("id", session.lesson_id!).maybeSingle();
+    if (data?.status !== "published") return "This lesson isn't available.";
+    if (!(Number(data.price) > 0)) return null;
+    const { data: enrolment } = await admin
+      .from("subscriptions")
+      .select("status, current_period_end")
+      .eq("lesson_id", session.lesson_id!)
+      .eq("student_id", studentId)
+      .maybeSingle();
+    return isCurrent(enrolment) ? null : "Pay for this lesson to join its live class.";
   }
 
   const { data: activity } = await admin.from("activities").select("status").eq("id", session.activity_id!).maybeSingle();

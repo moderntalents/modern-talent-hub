@@ -70,9 +70,9 @@ export function DeleteAccountPanel({ role }: { role: "student" | "teacher" }) {
           {role === "student" && <li>Your progress notes and term reports.</li>}
           {role === "teacher" && (
             <>
-              <li>Your activities and their files, and any draft lessons.</li>
+              <li>Your activities and their files, and any draft lessons. Lessons with a price are closed and their content deleted.</li>
               <li>
-                Lessons you <strong>published</strong> stay for students, but your name and details are removed from them.
+                Free lessons you <strong>published</strong> stay for students, but your name and details are removed from them.
               </li>
               <li>
                 Your draft term reports. Progress notes and <strong>published</strong> term reports stay with your students,

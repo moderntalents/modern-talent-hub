@@ -22,18 +22,22 @@ const STILL_CHECKING =
 const UNDER_REVIEW =
   "Your payment is being checked by our team. Please don't pay again. Contact support if you need help.";
 
+// Joining an activity, or paying for a lesson: exactly one of activityId and lessonId.
 export function SubscribeForm({
   activityId,
+  lessonId,
   join,
   alreadySubscribed,
   openPayment = null,
 }: {
-  activityId: string;
+  activityId?: string;
+  lessonId?: string;
   join: JoinOption;
   alreadySubscribed: boolean;
   /** An earlier payment that isn't settled yet. */
   openPayment?: { id: string; status: string } | null;
 }) {
+  const noun = lessonId ? "lesson" : "activity";
   const router = useRouter();
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
@@ -84,7 +88,7 @@ export function SubscribeForm({
 
       if (status === "completed") {
         setPhase("confirmed");
-        setMessage("Payment confirmed — you're enrolled!");
+        setMessage(lessonId ? "Payment confirmed. Opening your lesson…" : "Payment confirmed — you're enrolled!");
         setError(null);
         router.refresh();
         return;
@@ -105,19 +109,19 @@ export function SubscribeForm({
   }
 
   if (alreadySubscribed) {
-    return <p className="text-sm font-semibold text-[var(--success-text)]">✓ You&apos;re enrolled in this activity.</p>;
+    return <p className="text-sm font-semibold text-[var(--success-text)]">✓ You&apos;re enrolled in this {noun}.</p>;
   }
 
   if (join === "opening_soon") {
     return (
       <div>
         <p className="text-sm font-semibold">{PAYMENTS_SOON}</p>
-        <p className="text-xs text-ink-faint">You&apos;ll be able to pay and join here once payments open.</p>
+        <p className="text-xs text-ink-faint">You&apos;ll be able to pay and {lessonId ? "open this lesson" : "join"} here once payments open.</p>
       </div>
     );
   }
 
-  if (join === "free") {
+  if (join === "free" && activityId) {
     return (
       <div className="flex flex-col gap-2">
         <Button
@@ -152,7 +156,7 @@ export function SubscribeForm({
       const res = await fetch("/api/mpesa/stkpush", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ activityId, phoneNumber: phone }),
+        body: JSON.stringify(lessonId ? { lessonId, phoneNumber: phone } : { activityId, phoneNumber: phone }),
       });
       const data = await res.json();
       if (!res.ok && data.transactionId) {

@@ -26,7 +26,7 @@ export interface PublicCoach extends PublicPerson {
   role: "Coach" | "Teacher";
   bio: string | null;
   activities: { id: string; title: string; label: string; price: number; billing: string }[];
-  lessons: { id: string; title: string; subject: string }[];
+  lessons: { id: string; title: string; subject: string; price: number; billing: string }[];
 }
 export interface PublicActivity {
   id: string;
@@ -45,6 +45,8 @@ export interface PublicLesson {
   title: string;
   subject: string;
   description: string | null;
+  price: number;
+  billing: string;
   teacher: PublicPerson;
 }
 
@@ -95,7 +97,7 @@ export async function getPublicCoach(admin: Admin, coachId: unknown, supabaseUrl
       .eq("teacher_id", coachId)
       .eq("status", "published")
       .order("title"),
-    admin.from("lessons").select("id, title, subject_id").eq("teacher_id", coachId).eq("status", "published").order("title"),
+    admin.from("lessons").select("id, title, subject_id, price, billing").eq("teacher_id", coachId).eq("status", "published").order("title"),
   ]);
   const activities = (unwrap(activityRows, "a coach's activities") ?? []).map((a) => ({
     id: a.id,
@@ -107,7 +109,7 @@ export async function getPublicCoach(admin: Admin, coachId: unknown, supabaseUrl
   const published = unwrap(lessonRows, "a coach's lessons") ?? [];
   if (activities.length === 0 && published.length === 0) return null;
   const subjects = await subjectNames(admin, published.map((l) => l.subject_id));
-  const lessons = published.map((l) => ({ id: l.id, title: lessonText(l.title), subject: subjects.get(l.subject_id) ?? "Lesson" }));
+  const lessons = published.map((l) => ({ id: l.id, title: lessonText(l.title), subject: subjects.get(l.subject_id) ?? "Lesson", price: Number(l.price), billing: l.billing }));
   return { ...person, role: activities.length > 0 ? "Coach" : "Teacher", activities, lessons };
 }
 
@@ -143,7 +145,7 @@ export async function getPublicLesson(admin: Admin, lessonId: unknown, supabaseU
   const l = unwrap(
     await admin
       .from("lessons")
-      .select("id, teacher_id, subject_id, title, description")
+      .select("id, teacher_id, subject_id, title, description, price, billing")
       .eq("id", lessonId)
       .eq("status", "published")
       .maybeSingle(),
@@ -158,6 +160,8 @@ export async function getPublicLesson(admin: Admin, lessonId: unknown, supabaseU
     title: lessonText(l.title),
     subject: (await subjectNames(admin, [l.subject_id])).get(l.subject_id) ?? "Lesson",
     description: l.description?.trim() ? lessonText(l.description.trim()) : null,
+    price: Number(l.price),
+    billing: l.billing,
     teacher: { id: person.id, name: person.name, avatarSrc: person.avatarSrc, specialty: person.specialty },
   };
 }

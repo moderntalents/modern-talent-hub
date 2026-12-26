@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { Field, Input, Select, Textarea } from "@/components/ui/Card";
 import { ErrorBanner } from "@/components/ui/EmptyState";
+import { LessonPricingFields } from "@/components/LessonPricingFields";
 import { EDUCATION_LEVELS } from "@/lib/education";
 import { updateLesson } from "../actions";
 
@@ -20,6 +21,8 @@ export function EditLessonForm({
     description: string | null;
     video_url: string | null;
     status: "draft" | "published";
+    price: number;
+    billing: string;
   };
   isLive: boolean;
   subjects: { id: string; name: string; level: string }[];
@@ -68,6 +71,11 @@ export function EditLessonForm({
       <Field label="Description (optional)" htmlFor="description">
         <Textarea id="description" name="description" defaultValue={lesson.description ?? ""} />
       </Field>
+      <LessonPricingFields billing={lesson.billing} price={Number(lesson.price)} />
+      <p className="-mt-2 text-xs text-ink-faint">
+        A new price applies to payments made from now on. Students who already paid keep the time they paid for. If you put a
+        price on a free lesson, students must pay before they can open it again.
+      </p>
       {!isLive && (
         <Field
           label="Video link (optional)"

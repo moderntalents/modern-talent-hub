@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { NextStep, PublicShell } from "@/components/public/PublicShell";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
-import { BILLING_LABELS, formatKes } from "@/lib/constants";
+import { priceLabel } from "@/lib/constants";
 import { subtitleOf } from "@/lib/directory/rules";
 import { loadCoach, NOT_AVAILABLE, shareMetadata, viewerOrStudentPage } from "@/lib/share/page";
 import { activityPath, coachPath, lessonPath, previewText } from "@/lib/share/rules";
@@ -65,7 +65,7 @@ export default async function PublicCoachPage({ params }: Props) {
                     <div className="min-w-0">
                       <p className="font-semibold break-words">{a.title}</p>
                       <p className="text-xs text-ink-faint break-words">
-                        {a.label} · {a.price > 0 ? `${formatKes(a.price)}${BILLING_LABELS[a.billing] ?? ""}` : "Free"}
+                        {a.label} · {priceLabel(a.price, a.billing)}
                       </p>
                     </div>
                     <span aria-hidden="true" className="text-ink-faint">
@@ -91,7 +91,9 @@ export default async function PublicCoachPage({ params }: Props) {
                   <Card className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-semibold break-words">{l.title}</p>
-                      <p className="text-xs text-ink-faint break-words">{l.subject}</p>
+                      <p className="text-xs text-ink-faint break-words">
+                        {l.subject} · {priceLabel(l.price, l.billing)}
+                      </p>
                     </div>
                     <span aria-hidden="true" className="text-ink-faint">
                       →

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { NextStep, PublicShell } from "@/components/public/PublicShell";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge, Card } from "@/components/ui/Card";
+import { priceLabel } from "@/lib/constants";
 import { loadLesson, NOT_AVAILABLE, shareMetadata, viewerOrStudentPage } from "@/lib/share/page";
 import { coachPath, lessonPath, previewText } from "@/lib/share/rules";
 
@@ -47,8 +48,9 @@ export default async function PublicLessonPage({ params }: Props) {
       {lesson.description && <p className="whitespace-pre-line break-words text-sm text-ink-soft">{lesson.description}</p>}
 
       <Card className="flex flex-col gap-3">
+        <p className="font-head text-lg font-extrabold">{priceLabel(lesson.price, lesson.billing)}</p>
         <NextStep path={path} viewer={viewer} actions={[{ label: "Open Lesson", primary: true }]} />
-        <p className="text-xs text-ink-faint">Any video, files, homework and live class are for students who have logged in.</p>
+        <p className="text-xs text-ink-faint">Any video, files, homework and live class are for students who have logged in{lesson.price > 0 ? " and paid" : ""}.</p>
       </Card>
     </PublicShell>
   );

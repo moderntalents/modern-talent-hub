@@ -11,7 +11,7 @@ export default async function EditLessonPage({ params }: { params: Promise<{ les
 
   const { data: lesson } = await supabase
     .from("lessons")
-    .select("id, subject_id, title, description, video_url, status")
+    .select("id, subject_id, title, description, video_url, status, price, billing")
     .eq("id", lessonId)
     .eq("teacher_id", session!.user.id)
     .maybeSingle();

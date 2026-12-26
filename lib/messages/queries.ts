@@ -204,15 +204,15 @@ export async function listEnrolledStudents(teacherId: string): Promise<EnrolledS
   const supabase = await createClient();
   const { data } = await supabase
     .from("subscriptions")
-    .select("student_id, current_period_end, activities(title)")
+    .select("student_id, lesson_id, current_period_end, activities(title)")
     .eq("teacher_id", teacherId)
     .eq("status", "active")
-    .returns<{ student_id: string; current_period_end: string | null; activities: { title: string } | null }[]>();
+    .returns<{ student_id: string; lesson_id: string | null; current_period_end: string | null; activities: { title: string } | null }[]>();
 
   // Show the title of a subscription that is still current (not one past its end date).
   const now = Date.now();
   const rows = (data ?? []).filter(
-    (r) => allowed.has(r.student_id) && (r.current_period_end === null || Date.parse(r.current_period_end) > now),
+    (r) => !r.lesson_id && allowed.has(r.student_id) && (r.current_period_end === null || Date.parse(r.current_period_end) > now),
   );
   const names = await getDisplayNames(rows.map((r) => r.student_id));
   const seen = new Set<string>();

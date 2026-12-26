@@ -21,10 +21,10 @@ export default async function StudentHome({
 
   const { data: activeSubs } = await supabase
     .from("subscriptions")
-    .select("id, activities(title)")
+    .select("id, activities(title), lessons(title)")
     .eq("student_id", session!.user.id)
     .eq("status", "active")
-    .returns<{ id: string; activities: { title: string } | null }[]>();
+    .returns<{ id: string; activities: { title: string } | null; lessons: { title: string } | null }[]>();
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
@@ -85,7 +85,7 @@ export default async function StudentHome({
         {activeSubs && activeSubs.length > 0 ? (
           <div className="flex flex-col gap-2">
             {activeSubs.map((s) => (
-              <Card key={s.id}>{s.activities?.title ?? "Activity"}</Card>
+              <Card key={s.id}>{s.activities?.title ?? s.lessons?.title ?? "Lesson"}</Card>
             ))}
           </div>
         ) : (

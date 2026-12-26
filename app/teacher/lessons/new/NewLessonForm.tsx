@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { Field, Input, Select, Textarea } from "@/components/ui/Card";
 import { ErrorBanner } from "@/components/ui/EmptyState";
+import { LessonPricingFields } from "@/components/LessonPricingFields";
 import { FileRow, PickButton } from "@/components/UploadPickers";
 import { ModeToggle, ScheduleFields } from "@/components/live/LiveModeFields";
 import { uploadAndAttach } from "@/lib/upload-client";
@@ -143,6 +144,7 @@ export function NewLessonForm({ subjects }: { subjects: { id: string; name: stri
       <Field label="Description (optional)">
         <Textarea name="description" placeholder="What this lesson covers" />
       </Field>
+      <LessonPricingFields />
 
       {mode === "live" ? (
         <ScheduleFields

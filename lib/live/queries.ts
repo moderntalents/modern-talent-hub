@@ -20,11 +20,13 @@ export interface LiveSummary {
 export async function getLiveSummaries(
   kind: "lesson" | "activity",
   parentIds: string[],
+  /** The server's client, to show when a priced lesson's class is before the student has paid. Never joins it. */
+  client?: Awaited<ReturnType<typeof createClient>>,
 ): Promise<Map<string, LiveSummary>> {
   const byParent = new Map<string, LiveSummary>();
   if (parentIds.length === 0) return byParent;
 
-  const supabase = await createClient();
+  const supabase = client ?? (await createClient());
   const { data } = await supabase
     .from("live_sessions")
     .select("id, lesson_id, activity_id, status, scheduled_at, duration_minutes, started_at")

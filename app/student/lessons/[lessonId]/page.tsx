@@ -1,7 +1,8 @@
-import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
 import { getSignedUrl } from "@/lib/storage";
+import { isCurrent } from "@/lib/enrolment";
+import { priceLabel } from "@/lib/constants";
 import { humanFileSize } from "@/lib/format";
 import { getVideoSource } from "@/lib/video";
 import { StudentLiveCard } from "@/components/live/StudentLiveCard";
@@ -9,19 +10,27 @@ import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { isVideoFile } from "@/lib/uploads";
 import { Card } from "@/components/ui/Card";
 import { AssignmentSubmitForm } from "./AssignmentSubmitForm";
+import { LockedLesson } from "./LockedLesson";
 
 export default async function LessonPage({ params }: { params: Promise<{ lessonId: string }> }) {
   const { lessonId } = await params;
   const session = await getSessionProfile();
   const supabase = await createClient();
 
-  const [{ data: lesson }, { data: materials }, { data: assignment }] = await Promise.all([
+  const [{ data: lesson }, { data: materials }, { data: assignment }, { data: enrolment }] = await Promise.all([
     supabase.from("lessons").select("*, subjects(name)").eq("id", lessonId).single(),
     supabase.from("lesson_materials").select("*").eq("lesson_id", lessonId),
     supabase.from("assignments").select("*").eq("lesson_id", lessonId).maybeSingle(),
+    supabase
+      .from("subscriptions")
+      .select("id, status, current_period_end")
+      .eq("lesson_id", lessonId)
+      .eq("student_id", session!.user.id)
+      .maybeSingle(),
   ]);
 
-  if (!lesson) notFound();
+  // The database gives a priced lesson only to students who have paid for it (0036). Anyone else sees its price.
+  if (!lesson) return <LockedLesson lessonId={lessonId} enrolment={enrolment} />;
 
   let submission = null;
   if (assignment) {
@@ -60,6 +69,14 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
         </p>
         <h1 className="font-head text-xl font-extrabold">{lesson.title}</h1>
         {lesson.description && <p className="mt-1 text-sm text-ink-soft">{lesson.description}</p>}
+        {lesson.price > 0 && isCurrent(enrolment) && (
+          <p className="mt-1 text-xs font-semibold text-[var(--success-text)]">
+            ✓ Paid · {priceLabel(lesson.price, lesson.billing)}
+            {enrolment?.current_period_end
+              ? ` · open until ${new Date(enrolment.current_period_end).toLocaleDateString("en-KE", { dateStyle: "medium", timeZone: "Africa/Nairobi" })}`
+              : ""}
+          </p>
+        )}
       </div>
 
       {live && (

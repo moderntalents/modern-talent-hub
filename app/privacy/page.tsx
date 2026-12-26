@@ -131,7 +131,7 @@ export default function PrivacyPolicyPage() {
       <P>
         <strong>Public coach, activity and lesson pages.</strong> Anyone with the link can open an approved teacher or coach&apos;s
         profile (name, photo, specialty, bio, published activities and lessons), each published activity (title, description,
-        level, ages and price) and each published lesson (title, subject and description) without logging in, for example from WhatsApp or Facebook. Those services may keep a copy
+        level, ages and price) and each published lesson (title, subject, description and price) without logging in, for example from WhatsApp or Facebook. Those services may keep a copy
         of the preview. These pages never show phone numbers, email addresses, payment details, unpublished activities
         or lessons, lesson videos, files, homework, locations, class times or anything about students.
       </P>

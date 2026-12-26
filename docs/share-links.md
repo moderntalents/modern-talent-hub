@@ -13,9 +13,9 @@ link say "not available"; publishing it again brings it back.
 
 | | Shown | Never shown |
 |---|---|---|
-| Coach | name, photo, Coach/Teacher, specialty, bio, published activities and their prices, published lessons and their subjects | phone, email, wallet, payout details, drafts, students |
+| Coach | name, photo, Coach/Teacher, specialty, bio, published activities and their prices, published lessons with their subjects and prices | phone, email, wallet, payout details, drafts, students |
 | Activity | title, category, level, ages, description, price, the coach's name, photo and specialty | location, class times, live class, file names and files, students |
-| Lesson | title, subject, description, the teacher's name, photo and specialty | video, web links typed in the text, file names and files, homework, live class, students |
+| Lesson | title, subject, description, price, the teacher's name, photo and specialty | video, web links typed in the text, file names and files, homework, live class, students |
 
 - A coach is public only if approved, through the age check, and with something published (the rule students already have).
 - An activity or lesson is public only while published, and only if its coach or teacher is approved and through the age check.

@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
-import { formatKes } from "@/lib/constants";
+import { formatKes, priceLabel } from "@/lib/constants";
+import { getLessonPrices } from "@/lib/lessons";
 import { Card, Badge } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PAYMENT_VISIBLE_COLUMNS } from "@/lib/payment-columns";
@@ -29,6 +30,9 @@ export default async function SubscriptionsPage() {
       .order("created_at", { ascending: false }),
   ]);
 
+  // A lesson that isn't paid for yet can't be read with the student's own login, so its title and price come from the server.
+  const lessons = await getLessonPrices((subscriptions ?? []).flatMap((s) => (s.lesson_id ? [s.lesson_id] : [])));
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -40,11 +44,13 @@ export default async function SubscriptionsPage() {
         <div className="flex flex-col gap-2">
           {subscriptions.map((s) => {
             const activity = (s as unknown as { activities: { title: string; price: number; billing: string } | null }).activities;
+            const lesson = s.lesson_id ? lessons.get(s.lesson_id) : undefined;
             return (
               <Card key={s.id} className="flex items-center justify-between">
                 <div>
-                  <p className="font-semibold">{activity?.title ?? "Activity"}</p>
+                  <p className="font-semibold">{s.lesson_id ? (lesson?.title ?? "Lesson") : (activity?.title ?? "Activity")}</p>
                   <p className="text-xs text-ink-faint">
+                    {lesson ? `Lesson · ${priceLabel(lesson.price, lesson.billing)}` : ""}
                     {activity ? (activity.price > 0 ? formatKes(activity.price) : "Free") : ""}
                   </p>
                 </div>
@@ -54,7 +60,7 @@ export default async function SubscriptionsPage() {
           })}
         </div>
       ) : (
-        <EmptyState title="No subscriptions yet" description="Enrol in an activity to see it here." />
+        <EmptyState title="No subscriptions yet" description="Enrol in an activity or pay for a lesson to see it here." />
       )}
 
       <div>

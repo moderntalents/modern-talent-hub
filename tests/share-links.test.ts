@@ -77,7 +77,7 @@ describe("a coach's public profile", () => {
     const teacher = await coach(ID.T1);
     assert.equal(teacher?.role, "Teacher");
     assert.deepEqual(teacher?.activities, []);
-    assert.deepEqual(teacher?.lessons, [{ id: ID.L1, title: "Fractions", subject: "Mathematics" }]);
+    assert.deepEqual(teacher?.lessons, [{ id: ID.L1, title: "Fractions", subject: "Mathematics", price: 0, billing: "free" }]);
   });
 
   test("only a safe picture address is used", async () => {
@@ -144,6 +144,8 @@ describe("a public lesson", () => {
       title: "Fractions",
       subject: "Mathematics",
       description: `Halves and quarters.\nWatch ${LINK_HIDDEN} or call ${CONTACT_HIDDEN}`,
+      price: 0,
+      billing: "free",
       teacher: { id: ID.T1, name: "Teacher One", avatarSrc: null, specialty: null },
     });
   });

@@ -7,7 +7,8 @@ import { getAccountStatus } from "@/lib/messaging-gate";
 import { getDirectoryTeacher } from "@/lib/directory/service";
 import { arePaymentsEnabled } from "@/lib/settings";
 import { joinOption, PAYMENTS_SOON } from "@/lib/enrolment";
-import { BILLING_LABELS, formatKes } from "@/lib/constants";
+import { BILLING_LABELS, formatKes, priceLabel } from "@/lib/constants";
+import { getPublishedLessons } from "@/lib/lessons";
 import { canOpenConversation, subtitleOf } from "@/lib/directory/rules";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card, Badge } from "@/components/ui/Card";
@@ -51,27 +52,11 @@ export default async function StudentTeacherProfilePage({
   // Their courses and lessons: only what is already published and visible to students. The directory
   // check above is what decides that this person may be shown at all.
   const supabase = await createClient();
-  const [account, paymentsOn, reactions, { data: lessons }, { data: activities }] = await Promise.all([
+  const [account, paymentsOn, reactions, lessons, { data: activities }] = await Promise.all([
     getAccountStatus(supabase, userId, admin),
     arePaymentsEnabled(),
     getCoachReactions(admin, userId, teacherId),
-    supabase
-      .from("lessons")
-      .select("id, title, description, video_url, subject_id, subjects(name, order_index)")
-      .eq("teacher_id", teacherId)
-      .eq("status", "published")
-      .order("order_index")
-      .limit(PROFILE_LESSON_LIMIT)
-      .returns<
-        {
-          id: string;
-          title: string;
-          description: string | null;
-          video_url: string | null;
-          subject_id: string;
-          subjects: { name: string; order_index: number } | null;
-        }[]
-      >(),
+    getPublishedLessons({ teacherId }, PROFILE_LESSON_LIMIT),
     supabase
       .from("activities")
       .select("id, title, activity_type, price, billing")
@@ -81,11 +66,11 @@ export default async function StudentTeacherProfilePage({
   ]);
 
   // Lessons grouped under their subject, subjects in the platform's usual order.
-  const bySubject = new Map<string, { name: string; order: number; lessons: NonNullable<typeof lessons> }>();
-  for (const l of lessons ?? []) {
-    const group = bySubject.get(l.subject_id) ?? { name: l.subjects?.name ?? "Lessons", order: l.subjects?.order_index ?? 0, lessons: [] };
+  const bySubject = new Map<string, { name: string; order: number; lessons: typeof lessons }>();
+  for (const l of lessons) {
+    const group = bySubject.get(l.subject.id) ?? { name: l.subject.name, order: l.subject.order, lessons: [] };
     group.lessons.push(l);
-    bySubject.set(l.subject_id, group);
+    bySubject.set(l.subject.id, group);
   }
   const subjectGroups = [...bySubject.entries()].sort((a, b) => a[1].order - b[1].order || a[1].name.localeCompare(b[1].name));
 
@@ -176,8 +161,9 @@ export default async function StudentTeacherProfilePage({
                           {lesson.description && (
                             <p className="line-clamp-1 text-xs text-ink-faint break-words">{lesson.description}</p>
                           )}
+                          <p className="text-xs font-semibold text-ink-soft">{priceLabel(lesson.price, lesson.billing)}</p>
                         </div>
-                        {lesson.video_url && <Badge tone="info">Video</Badge>}
+                        {lesson.hasVideo && <Badge tone="info">Video</Badge>}
                       </Card>
                     </Link>
                   </li>

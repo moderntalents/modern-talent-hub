@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
 import { getSignedUrl } from "@/lib/storage";
+import { priceLabel } from "@/lib/constants";
 import { Badge } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
 import { TeacherLivePanel } from "@/components/live/TeacherLivePanel";
@@ -62,6 +63,7 @@ export default async function TeacherLessonPage({ params }: { params: Promise<{ 
             {(lesson as unknown as { subjects: { name: string } | null }).subjects?.name}
           </p>
           <h1 className="font-head text-xl font-extrabold">{lesson.title}</h1>
+          <p className="mb-1 text-sm text-ink-soft">{priceLabel(Number(lesson.price), lesson.billing)}</p>
           <Badge tone={lesson.status === "published" ? "success" : "warning"}>{lesson.status}</Badge>
         </div>
         <div className="flex shrink-0 flex-col gap-2">

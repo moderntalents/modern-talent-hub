@@ -7,6 +7,9 @@ import { LiveBadge } from "@/components/live/LiveBadge";
 import { getLiveSummaries } from "@/lib/live/queries";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { levelName } from "@/lib/education";
+import { priceLabel } from "@/lib/constants";
+import { getPublishedLessons } from "@/lib/lessons";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export default async function SubjectDetailPage({
   params,
@@ -16,20 +19,15 @@ export default async function SubjectDetailPage({
   const { subjectId } = await params;
   const supabase = await createClient();
 
-  const [{ data: subject }, { data: lessons }] = await Promise.all([
+  const [{ data: subject }, lessons] = await Promise.all([
     supabase.from("subjects").select("*").eq("id", subjectId).single(),
-    supabase
-      .from("lessons")
-      .select("*")
-      .eq("subject_id", subjectId)
-      .eq("status", "published")
-      .order("order_index"),
+    getPublishedLessons({ subjectId }),
   ]);
 
   if (!subject) notFound();
 
   // Live lessons carry an UPCOMING / LIVE / ENDED badge; recorded lessons look as before.
-  const liveByLesson = await getLiveSummaries("lesson", (lessons ?? []).map((l) => l.id));
+  const liveByLesson = await getLiveSummaries("lesson", lessons.map((l) => l.id), createAdminClient());
 
   return (
     <div className="flex flex-col gap-4">
@@ -37,11 +35,11 @@ export default async function SubjectDetailPage({
         <h1 className="font-head text-xl font-extrabold">{subject.name}</h1>
         <p className="text-sm text-ink-soft">
           {levelName(subject.level) ? `${levelName(subject.level)} · ` : ""}
-          {lessons?.length ?? 0} lessons available
+          {lessons.length} lessons available
         </p>
       </div>
 
-      {lessons && lessons.length > 0 ? (
+      {lessons.length > 0 ? (
         <div className="flex flex-col gap-2">
           {lessons.map((lesson) => {
             const live = liveByLesson.get(lesson.id);
@@ -59,11 +57,12 @@ export default async function SubjectDetailPage({
                         <p className="line-clamp-1 text-xs text-ink-faint">{lesson.description}</p>
                       )
                     )}
+                    <p className="text-xs font-semibold text-ink-soft">{priceLabel(lesson.price, lesson.billing)}</p>
                   </div>
                   {live ? (
                     <LiveBadge status={effectiveLiveStatus(live)} />
                   ) : (
-                    lesson.video_url && <Badge tone="info">Video</Badge>
+                    lesson.hasVideo && <Badge tone="info">Video</Badge>
                   )}
                 </Card>
               </Link>

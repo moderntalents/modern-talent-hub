@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createLiveSession } from "@/lib/live/sessions";
 import { parseSchedule } from "@/lib/live/status";
+import { checkLessonPricing } from "@/lib/listing-edit";
 
 export interface FormState {
   error?: string;
@@ -48,6 +49,9 @@ export async function createLesson(formData: FormData): Promise<FormState> {
     return { error: "The video link must start with http:// or https://" };
   }
 
+  const pricing = checkLessonPricing(formData);
+  if (!pricing.ok) return { error: pricing.error };
+
   // Validate the schedule BEFORE creating anything.
   let schedule: { scheduledAt: string; durationMinutes: number } | null = null;
   if (isLive) {
@@ -64,6 +68,7 @@ export async function createLesson(formData: FormData): Promise<FormState> {
       title,
       description: description || null,
       video_url: videoUrl || null,
+      ...pricing.values,
       status: "draft",
     })
     .select()

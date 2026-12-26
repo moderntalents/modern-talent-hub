@@ -16,8 +16,8 @@ import type { createAdminClient } from "@/lib/supabase/admin";
 type AdminClient = ReturnType<typeof createAdminClient>;
 
 type Row = Record<string, unknown>;
-type Filter = { col: string; op: "eq" | "in" | "is"; val: unknown };
-type Result = { data: unknown; error: { message: string; code?: string } | null };
+type Filter = { col: string; op: "eq" | "in" | "is" | "gt" | "or"; val: unknown };
+type Result = { count?: number; data: unknown; error: { message: string; code?: string } | null };
 
 // The test database has one connection, and the caller's role is set on it, so simultaneous requests take turns
 // statement by statement.
@@ -30,7 +30,8 @@ function takeTurn<T>(work: () => Promise<T>): Promise<T> {
 
 /** Turns "alias:profiles!payment_transactions_student_id_fkey(full_name)" into a lookup of that person. */
 const embed = (cols: string) =>
-  cols.replace(/(\w+):profiles(?:!payment_transactions_(\w+)_fkey)?\(full_name\)/g, (_, alias, col) =>
+  cols.replace("subjects(name, order_index)", "(select jsonb_build_object('name', x.name, 'order_index', x.order_index) from subjects x where x.id = subject_id) as subjects")
+    .replace(/(\w+):profiles(?:!payment_transactions_(\w+)_fkey)?\(full_name\)/g, (_, alias, col) =>
     `(select jsonb_build_object('full_name', p.full_name) from profiles p where p.id = ${col ?? `${alias}_id`}) as "${alias}"`);
 
 /** A bound placeholder for one value, e.g. "$3" or "$3::jsonb" for an object/array. */
@@ -51,6 +52,7 @@ class QueryBuilder implements PromiseLike<Result> {
   private tail = "";
   private payload: Row | null = null;
   private conflict = "";
+  private counting = false;
   private wantSingle: "single" | "maybeSingle" | null = null;
 
   constructor(
@@ -59,7 +61,8 @@ class QueryBuilder implements PromiseLike<Result> {
     private actor: Actor = "service",
   ) {}
 
-  select(cols = "*") {
+  select(cols = "*", o: { count?: string } = {}) {
+    this.counting = !!o.count;
     this.cols = embed(cols);
     this.selectCalled = true;
     return this;
@@ -70,6 +73,18 @@ class QueryBuilder implements PromiseLike<Result> {
   }
   in(col: string, vals: unknown[]) {
     this.filters.push({ col, op: "in", val: vals });
+    return this;
+  }
+  gt(col: string, val: unknown) {
+    this.filters.push({ col, op: "gt", val });
+    return this;
+  }
+  /** "a.eq.1,b.eq.1", the only form the app uses. */
+  or(either: string) {
+    this.filters.push({ col: "", op: "or", val: either.split(",").map((p) => p.split(".eq.")) });
+    return this;
+  }
+  returns() {
     return this;
   }
   is(col: string, val: null) {
@@ -116,6 +131,8 @@ class QueryBuilder implements PromiseLike<Result> {
     if (!this.filters.length) return "";
     const parts = this.filters.map((f) => {
       if (f.op === "is") return `${f.col} is null`;
+      if (f.op === "gt") return `${f.col} > ${bindValue(values, f.val)}`;
+      if (f.op === "or") return `(${(f.val as string[][]).map(([c, v]) => `${c} = ${bindValue(values, v)}`).join(" or ")})`;
       if (f.op === "eq") return `${f.col} = ${bindValue(values, f.val)}`;
       const placeholders = (f.val as unknown[]).map((v) => bindValue(values, v));
       return `${f.col} in (${placeholders.join(",")})`;
@@ -164,7 +181,7 @@ class QueryBuilder implements PromiseLike<Result> {
         } else if (this.mode !== "select" && !this.selectCalled) {
           data = null;
         }
-        return { data, error: null };
+        return { data, error: null, ...(this.counting && { count: r.rows.length }) };
       } catch (e) {
         return { data: null, error: { message: (e as Error).message, code: (e as { code?: string }).code } };
       }

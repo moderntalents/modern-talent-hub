@@ -16,7 +16,7 @@ import { removeUserProgress } from "@/lib/progress/service";
 //
 // Two ways an account goes:
 //   * HARD DELETE (normal): the login and everything tied to it is removed. A teacher's
-//     PUBLISHED lessons stay but become ownerless (lessons.teacher_id is set to NULL by
+//     PUBLISHED free lessons stay but become ownerless (lessons.teacher_id is set to NULL by
 //     the database when the profile goes), so the teacher's name/details disappear.
 //   * SCRUB (only if the person has payment/payout records): those records reference the
 //     user and the law expects them to be kept, so the row stays but every personal
@@ -66,7 +66,9 @@ async function removeStudentFiles(admin: Admin, userId: string) {
 }
 
 // A teacher's activities' files, and their DRAFT lessons (with those lessons' files and
-// student submissions). Published lessons are left alone — they are kept, ownerless.
+// student submissions). Published free lessons are left alone — they are kept, ownerless. Lessons with a price
+// go the way of activities, because nobody is left to pay: hidden, their content removed, and the bare row kept
+// only where an enrolment (and so the payment history) points to it.
 async function cleanUpTeacherContent(admin: Admin, userId: string) {
   const { data: activities } = await admin.from("activities").select("id").eq("teacher_id", userId);
   const activityIds = (activities ?? []).map((a) => a.id);
@@ -76,6 +78,10 @@ async function cleanUpTeacherContent(admin: Admin, userId: string) {
     must(await admin.from("activity_materials").delete().in("activity_id", activityIds), "delete activity materials");
   }
 
+  must(
+    await admin.from("lessons").update({ status: "draft" }).eq("teacher_id", userId).gt("price", 0),
+    "hide priced lessons",
+  );
   const { data: drafts } = await admin.from("lessons").select("id").eq("teacher_id", userId).eq("status", "draft");
   const draftIds = (drafts ?? []).map((l) => l.id);
   if (draftIds.length > 0) {
@@ -92,8 +98,19 @@ async function cleanUpTeacherContent(admin: Admin, userId: string) {
       await removeStoredFiles(admin, "assignment-submissions", (submissions ?? []).map((s) => s.storage_path));
     }
 
+    const enrolments = await admin.from("subscriptions").select("lesson_id").in("lesson_id", draftIds);
+    must(enrolments, "check lesson enrolments");
+    const kept = new Set((enrolments.data ?? []).map((s) => s.lesson_id));
+    const keptIds = draftIds.filter((id) => kept.has(id));
+    if (keptIds.length > 0) {
+      must(await admin.from("lesson_materials").delete().in("lesson_id", keptIds), "delete lesson materials");
+      must(await admin.from("assignments").delete().in("lesson_id", keptIds), "delete lesson homework");
+      must(await admin.from("lessons").update({ description: null, video_url: null }).in("id", keptIds), "clear priced lessons");
+    }
+
     // Cascades to the lessons' materials, assignments and submissions rows.
-    must(await admin.from("lessons").delete().in("id", draftIds), "delete draft lessons");
+    const goneIds = draftIds.filter((id) => !kept.has(id));
+    if (goneIds.length > 0) must(await admin.from("lessons").delete().in("id", goneIds), "delete draft lessons");
   }
 }
 

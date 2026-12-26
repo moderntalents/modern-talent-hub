@@ -85,12 +85,27 @@ export const ACTIVITY_CATEGORIES: ActivityCategory[] = [
 
 export const BILLING_LABELS: Record<string, string> = {
   month: "/month",
+  term: "/term",
   week: "/week",
   lesson: "/lesson",
   day: "/day",
   "one-time": " one-time",
   free: "",
 };
+
+/** What a teacher can choose for a lesson. "Free" has no price. */
+export const LESSON_BILLING_OPTIONS = [
+  { value: "lesson", label: "Per lesson" },
+  { value: "month", label: "Per month" },
+  { value: "term", label: "Per term" },
+  { value: "one-time", label: "One-time payment" },
+  { value: "free", label: "Free" },
+] as const;
+
+/** "KSh 500/month", or "Free". */
+export function priceLabel(price: number, billing: string): string {
+  return price > 0 ? `${formatKes(price)}${BILLING_LABELS[billing] ?? ""}` : "Free";
+}
 
 export function formatKes(amount: number): string {
   return "KSh " + Math.round(amount).toLocaleString("en-KE");

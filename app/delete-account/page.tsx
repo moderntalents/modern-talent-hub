@@ -59,7 +59,8 @@ export default function DeleteAccountPage() {
           <strong>Students:</strong> the progress notes and term reports your coaches wrote about you.
         </li>
         <li>
-          <strong>Teachers and coaches:</strong> your activities and their files, and any draft lessons, are deleted. Lessons you had{" "}
+          <strong>Teachers and coaches:</strong> your activities and their files, and any draft lessons, are deleted, and lessons
+          you put a price on are closed and their content deleted. Free lessons you had{" "}
           <strong>published</strong> are kept so students can keep using them, but they are no longer linked to you — your name and
           details are removed. Your draft term reports are deleted too.
         </li>
@@ -73,7 +74,7 @@ export default function DeleteAccountPage() {
           remains is an anonymous record: amounts, dates, statuses and payment reference numbers.
         </li>
         <li>
-          Published lessons, as described above, without your name or details.
+          Published free lessons, as described above, without your name or details.
         </li>
         <li>
           <strong>Coaches:</strong> the progress notes and published term reports you gave students stay with those students

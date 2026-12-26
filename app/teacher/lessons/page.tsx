@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
+import { priceLabel } from "@/lib/constants";
 import { Card, Badge } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -39,6 +40,8 @@ export default async function TeacherLessonsPage() {
                       <p className="font-semibold">{lesson.title}</p>
                       <p className="text-xs text-ink-faint">
                         {(lesson as unknown as { subjects: { name: string } | null }).subjects?.name}
+                        {" · "}
+                        {priceLabel(Number(lesson.price), lesson.billing)}
                         {live ? ` · Live · ${formatSchedule(live.scheduled_at)}` : ""}
                       </p>
                     </div>

@@ -10,6 +10,7 @@ import {
 import { mpesaConfigProblems } from "@/lib/mpesa-config";
 import { settleEarlierPayment } from "@/lib/mpesa-payments";
 import { normalizeKenyanPhone as normalizePhone } from "@/lib/phone";
+import { isCurrent } from "@/lib/enrolment";
 import { arePaymentsEnabled } from "@/lib/settings";
 import { AGE_GATE_MESSAGE, isAgeCleared } from "@/lib/age-gate";
 
@@ -20,6 +21,7 @@ const PAYMENT_IN_PROGRESS =
 const PAYMENT_NOT_SENT =
   "M-Pesa couldn't send the payment request. You haven't been charged. Check the phone number and try again, or contact support.";
 
+// A student pays for one activity ({ activityId }) or one lesson ({ lessonId }). Everything after the price is the same.
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {
@@ -34,10 +36,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: AGE_GATE_MESSAGE }, { status: 403 });
   }
 
+  const body = await request.json().catch(() => null);
+  const lessonId: string | undefined = body?.lessonId;
+  const activityId: string | undefined = body?.activityId;
+  const phoneInput: string | undefined = body?.phoneNumber;
+  const noun = lessonId ? "lesson" : "activity";
+
   try {
     if (!(await arePaymentsEnabled())) {
       return NextResponse.json(
-        { error: "Payments are opening soon. You can't pay for this activity yet." },
+        { error: `Payments are opening soon. You can't pay for this ${noun} yet.` },
         { status: 403 },
       );
     }
@@ -56,13 +64,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const body = await request.json().catch(() => null);
-  const activityId: string | undefined = body?.activityId;
-  const phoneInput: string | undefined = body?.phoneNumber;
-
-  if (!activityId || !phoneInput) {
+  if (!activityId === !lessonId || !phoneInput) {
     return NextResponse.json(
-      { error: "activityId and phoneNumber are required." },
+      { error: "phoneNumber and either activityId or lessonId are required." },
       { status: 400 },
     );
   }
@@ -75,21 +79,22 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data: activity, error: activityError } = await supabase
-    .from("activities")
-    .select("id, teacher_id, title, price, status")
-    .eq("id", activityId)
-    .single();
+  // A student can't read a priced lesson before paying for it, so the server reads its price for them.
+  const { data: item, error: itemError } = lessonId
+    ? await createAdminClient().from("lessons").select("id, teacher_id, title, price, status").eq("id", lessonId).single()
+    : await supabase.from("activities").select("id, teacher_id, title, price, status").eq("id", activityId!).single();
 
-  if (activityError || !activity) {
-    return NextResponse.json({ error: "Activity not found." }, { status: 404 });
+  if (itemError || !item) {
+    return NextResponse.json({ error: `${lessonId ? "Lesson" : "Activity"} not found.` }, { status: 404 });
   }
-  if (activity.status !== "published") {
-    return NextResponse.json({ error: "This activity is not available." }, { status: 400 });
+  // A lesson whose teacher closed their account has nobody to pay.
+  const teacherId = item.teacher_id;
+  if (item.status !== "published" || !teacherId) {
+    return NextResponse.json({ error: `This ${noun} is not available.` }, { status: 400 });
   }
-  if (activity.price <= 0) {
+  if (item.price <= 0) {
     return NextResponse.json(
-      { error: "This activity is free — use the enrol action instead of paying." },
+      { error: lessonId ? "This lesson is free, so there is nothing to pay." : "This activity is free — use the enrol action instead of paying." },
       { status: 400 },
     );
   }
@@ -97,42 +102,40 @@ export async function POST(request: Request) {
   // Fail closed on a bad price rather than letting an invalid amount reach
   // Daraja (or get silently rounded): this is money, not a display value.
   try {
-    validatePaymentAmount(activity.price);
+    validatePaymentAmount(item.price);
   } catch (err) {
-    console.error(`[stkpush] activity ${activity.id} has an invalid price (${activity.price}):`, err);
+    console.error(`[stkpush] ${noun} ${item.id} has an invalid price (${item.price}):`, err);
     return NextResponse.json(
-      { error: "This activity's price is invalid. Please contact support." },
+      { error: `This ${noun}'s price is invalid. Please contact support.` },
       { status: 500 },
     );
   }
 
-  // One enrolment row per student and activity. An existing one is reused exactly as it is (only a completed
+  // One enrolment row per student and activity (or lesson). An existing one is reused exactly as it is (only a completed
   // payment may change it), so paying again after a failed attempt works and can't undo an active enrolment.
+  const itemColumn = lessonId ? "lesson_id" : "activity_id";
   const { error: createError } = await supabase.from("subscriptions").upsert(
     {
       student_id: user.id,
-      activity_id: activity.id,
-      teacher_id: activity.teacher_id,
+      ...(lessonId ? { lesson_id: item.id } : { activity_id: item.id }),
+      teacher_id: teacherId,
       status: "pending_payment",
     },
-    { onConflict: "student_id,activity_id", ignoreDuplicates: true },
+    { onConflict: `student_id,${itemColumn}`, ignoreDuplicates: true },
   );
   const { data: subscription, error: subError } = await supabase
     .from("subscriptions")
     .select("id, status, current_period_end")
     .eq("student_id", user.id)
-    .eq("activity_id", activity.id)
+    .eq(itemColumn, item.id)
     .maybeSingle();
 
   if (createError || subError || !subscription) {
     console.error("[stkpush] could not prepare the enrolment:", (createError ?? subError)?.message ?? "not found");
     return NextResponse.json({ error: "Could not start the payment. Please try again." }, { status: 500 });
   }
-  if (
-    subscription.status === "active" &&
-    (!subscription.current_period_end || new Date(subscription.current_period_end) > new Date())
-  ) {
-    return NextResponse.json({ error: "You're already enrolled in this activity." }, { status: 409 });
+  if (isCurrent(subscription)) {
+    return NextResponse.json({ error: `You're already enrolled in this ${noun}.` }, { status: 409 });
   }
 
   // payment_transactions has no client-facing RLS write policy at all — every
@@ -169,8 +172,8 @@ export async function POST(request: Request) {
     .insert({
       subscription_id: subscription.id,
       student_id: user.id,
-      teacher_id: activity.teacher_id,
-      amount: activity.price,
+      teacher_id: teacherId,
+      amount: item.price,
       provider: "mpesa",
       status: "pending",
       // Recorded so the callback can later verify the payer's phone matches
@@ -192,12 +195,12 @@ export async function POST(request: Request) {
   try {
     const stk = await initiateStkPush({
       phoneNumber,
-      amount: activity.price,
-      accountReference: `MTH-${activity.id.slice(0, 8)}`,
-      // activity.title is free text with no length limit in the app; Daraja's
+      amount: item.price,
+      accountReference: `MTH-${item.id.slice(0, 8)}`,
+      // The title is free text with no length limit in the app; Daraja's
       // TransactionDesc is capped, so it's truncated here rather than left to
       // fail the STK push for any activity with a longer title.
-      transactionDesc: activity.title.slice(0, TRANSACTION_DESC_MAX_LENGTH),
+      transactionDesc: item.title.slice(0, TRANSACTION_DESC_MAX_LENGTH),
       paymentId: transaction.id,
     });
 
