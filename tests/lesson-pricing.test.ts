@@ -176,7 +176,7 @@ describe("a coach's forms", () => {
   test("without billing or a price nothing is created", async () => {
     visitor = ID.T1;
     const before = await count("service", "select id from lessons");
-    for (const extra of [{}, { billing: "month" }, { billing: "", price: "500" }]) assert.ok((await createLesson(form({ ...fields, ...extra }))).error);
+    for (const extra of [{}, { billing: "month" }, { billing: "", price: "500" }] as Record<string, string>[]) assert.ok((await createLesson(form({ ...fields, ...extra }))).error);
     assert.equal(await count("service", "select id from lessons"), before);
   });
 
