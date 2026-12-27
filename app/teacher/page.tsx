@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
 import { formatKes } from "@/lib/constants";
 import { Card } from "@/components/ui/Card";
+import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressNotice } from "@/components/progress/ProgressNotice";
 import { PAYMENT_VISIBLE_COLUMNS } from "@/lib/payment-columns";
@@ -45,6 +46,23 @@ export default async function TeacherHome() {
         <p className="text-sm text-ink-soft">Your teaching &amp; earnings overview.</p>
       </div>
 
+      <div className="grid grid-cols-2 gap-3">
+        <Link href="/teacher/lessons">
+          <Card className="flex h-full flex-col gap-1">
+            <span aria-hidden="true" className="text-2xl">📘</span>
+            <p className="font-semibold">School Subjects</p>
+            <p className="text-xs text-ink-faint">Primary &amp; High School</p>
+          </Card>
+        </Link>
+        <Link href="/teacher/activities">
+          <Card className="flex h-full flex-col gap-1">
+            <span aria-hidden="true" className="text-2xl">🎯</span>
+            <p className="font-semibold">Activities</p>
+            <p className="text-xs text-ink-faint">Sports, arts, music &amp; more</p>
+          </Card>
+        </Link>
+      </div>
+
       <ProgressNotice role="teacher" userId={session!.user.id} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -64,14 +82,19 @@ export default async function TeacherHome() {
 
       <ShareProfile coachId={session!.user.id} />
 
-      <div className="flex gap-3">
-        <Link href="/teacher/lessons/new" className="text-sm font-semibold text-brand-cyan-deep">
-          + New lesson
-        </Link>
-        <Link href="/teacher/activities/new" className="text-sm font-semibold text-brand-cyan-deep">
-          + New activity
-        </Link>
-      </div>
+      <details>
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold text-brand-cyan-deep [&::-webkit-details-marker]:hidden">
+          + Add lesson
+        </summary>
+        <div className="mt-2 flex flex-wrap gap-3">
+          <LinkButton href="/teacher/lessons/new" variant="outline" compact>
+            <span aria-hidden="true">📘</span> School Subjects
+          </LinkButton>
+          <LinkButton href="/teacher/activities/new" variant="outline" compact>
+            <span aria-hidden="true">🎯</span> Activities
+          </LinkButton>
+        </div>
+      </details>
 
       <div>
         <h2 className="mb-2 font-head text-sm font-bold uppercase tracking-wide text-ink-faint">
