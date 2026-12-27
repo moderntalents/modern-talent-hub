@@ -333,6 +333,28 @@ export interface Database {
           },
         ];
       };
+      // Server only (0037_video_streams.sql).
+      video_streams: {
+        Row: {
+          id: string;
+          bucket: string;
+          storage_path: string;
+          provider_video_id: string | null;
+          status: "sending" | "processing" | "ready" | "failed" | "deleting";
+          attempts: number;
+          width: number | null;
+          height: number | null;
+          duration_seconds: number | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["video_streams"]["Row"]> & {
+          bucket: string;
+          storage_path: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["video_streams"]["Row"]>;
+        Relationships: [];
+      };
       subscriptions: {
         Row: {
           id: string;

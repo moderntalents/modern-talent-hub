@@ -1,10 +1,13 @@
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
 import { getSignedUrl } from "@/lib/storage";
 import { isCurrent } from "@/lib/enrolment";
 import { priceLabel } from "@/lib/constants";
 import { humanFileSize } from "@/lib/format";
-import { getVideoSource } from "@/lib/video";
+import { getVideoSource, videoTitle } from "@/lib/video";
+import { getVideoStreams, prepareVideoStreams } from "@/lib/video-streams";
+import { VideoPlayer } from "@/components/video/VideoPlayer";
 import { StudentLiveCard } from "@/components/live/StudentLiveCard";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { isVideoFile } from "@/lib/uploads";
@@ -59,6 +62,10 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
   // tolerant query: if it fails the lesson simply shows as a normal lesson.
   const { data: live } = await supabase.from("live_sessions").select("*").eq("lesson_id", lessonId).maybeSingle();
   const videoMaterials = materialLinks.filter((m) => isVideoFile(m.file_type, m.file_name));
+  // Only files this student could open just now (a signed link was given) get the version with several qualities.
+  const videoPaths = videoMaterials.filter((m) => m.url).map((m) => m.storage_path);
+  const streams = await getVideoStreams("lesson-materials", videoPaths);
+  if (videoPaths.length > 0) after(() => prepareVideoStreams("lesson-materials", videoPaths));
   const otherMaterials = materialLinks.filter((m) => !isVideoFile(m.file_type, m.file_name));
 
   return (
@@ -89,32 +96,29 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
         />
       )}
 
-      {lessonVideo && (
+      {lessonVideo?.kind === "embed" && (
         <div className="overflow-hidden rounded-[var(--radius-brand)] border border-line bg-black">
-          {lessonVideo.kind === "embed" ? (
-            <iframe
-              src={lessonVideo.src}
-              title={lesson.title}
-              className="aspect-video w-full"
-              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-            />
-          ) : (
-            <video src={lessonVideo.src} controls className="aspect-video w-full" />
-          )}
+          <iframe
+            src={lessonVideo.src}
+            title={lesson.title}
+            className="aspect-video w-full"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
         </div>
       )}
+      {lessonVideo?.kind === "file" && <VideoPlayer src={lessonVideo.src} title={lesson.title} />}
 
       {videoMaterials.map(
-        (m) =>
+        (m, i) =>
           m.url && (
-            <div key={m.id} className="flex flex-col gap-1.5">
-              <p className="text-sm font-semibold">{m.file_name}</p>
-              <div className="overflow-hidden rounded-[var(--radius-brand)] border border-line bg-black">
-                <video src={m.url} controls preload="metadata" className="aspect-video w-full" />
-              </div>
-            </div>
+            <VideoPlayer
+              key={m.id}
+              src={m.url}
+              stream={streams.get(m.storage_path)}
+              title={videoTitle(m.file_name, lesson.title, i, videoMaterials.length)}
+            />
           ),
       )}
 

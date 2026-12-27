@@ -1,10 +1,14 @@
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
 import { getSignedUrl } from "@/lib/storage";
 import { arePaymentsEnabled } from "@/lib/settings";
 import { joinOption } from "@/lib/enrolment";
 import { isVideoFile } from "@/lib/uploads";
+import { videoTitle } from "@/lib/video";
+import { getVideoStreams, prepareVideoStreams } from "@/lib/video-streams";
+import { VideoPlayer } from "@/components/video/VideoPlayer";
 import { StudentLiveCard } from "@/components/live/StudentLiveCard";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { BILLING_LABELS, formatKes } from "@/lib/constants";
@@ -61,6 +65,13 @@ export default async function ActivityDetailPage({
   // tolerant query: if it fails the activity simply shows as a regular activity.
   const { data: live } = await supabase.from("live_sessions").select("*").eq("activity_id", activityId).maybeSingle();
   const enrolled = subscription?.status === "active";
+
+  // Only files this student could open just now (enrolled, and a signed link was given) get the version with
+  // several qualities.
+  const videos = enrolled ? materialLinks.filter((m) => m.url && isVideoFile(m.file_type, m.file_name)) : [];
+  const videoPaths = videos.map((m) => m.storage_path);
+  const streams = await getVideoStreams("activity-materials", videoPaths);
+  if (videoPaths.length > 0) after(() => prepareVideoStreams("activity-materials", videoPaths));
 
   return (
     <div className="flex flex-col gap-5">
@@ -136,13 +147,13 @@ export default async function ActivityDetailPage({
             {materialLinks.map((m) =>
               // Enrolled students can watch an uploaded video right here;
               // everyone else (and every other file type) gets the usual row.
-              m.url && subscription?.status === "active" && isVideoFile(m.file_type, m.file_name) ? (
-                <div key={m.id} className="flex flex-col gap-1.5">
-                  <p className="text-sm font-semibold">{m.file_name}</p>
-                  <div className="overflow-hidden rounded-[var(--radius-brand)] border border-line bg-black">
-                    <video src={m.url} controls preload="metadata" className="aspect-video w-full" />
-                  </div>
-                </div>
+              m.url && videos.includes(m) ? (
+                <VideoPlayer
+                  key={m.id}
+                  src={m.url}
+                  stream={streams.get(m.storage_path)}
+                  title={videoTitle(m.file_name, activity.title, videos.indexOf(m), videos.length)}
+                />
               ) : (
                 <Card key={m.id} className="flex items-center justify-between">
                   <p className="text-sm font-semibold">{m.file_name}</p>

@@ -1,7 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isVideoFile } from "@/lib/uploads";
+import { prepareVideoStreams, removeVideoStreams } from "@/lib/video-streams";
 import { checkLessonEdit } from "@/lib/listing-edit";
 
 async function requireOwner(lessonId: string) {
@@ -33,6 +36,7 @@ export async function attachMaterial(params: {
     file_size: params.fileSize,
   });
   if (error) throw new Error(error.message);
+  if (isVideoFile(params.fileType, params.fileName)) after(() => prepareVideoStreams("lesson-materials", [params.storagePath]));
   revalidatePath(`/teacher/lessons/${params.lessonId}`);
 }
 
@@ -45,6 +49,7 @@ export async function removeMaterial(lessonId: string, materialId: string) {
     .single();
   if (material) {
     await supabase.storage.from("lesson-materials").remove([material.storage_path]);
+    await removeVideoStreams("lesson-materials", [material.storage_path]);
   }
   await supabase.from("lesson_materials").delete().eq("id", materialId);
   revalidatePath(`/teacher/lessons/${lessonId}`);

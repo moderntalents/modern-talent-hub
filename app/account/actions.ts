@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { removeVideoStreams } from "@/lib/video-streams";
 import { CONTACT_EMAIL } from "@/lib/legal";
 import { removeUserMessaging } from "@/lib/messages/service";
 import { removeUserAvatars } from "@/lib/avatars/service";
@@ -39,6 +40,7 @@ function must(result: { error: { message: string } | null }, step: string) {
 
 async function removeStoredFiles(admin: Admin, bucket: string, paths: string[]) {
   const clean = paths.filter(Boolean);
+  await removeVideoStreams(bucket, clean); // the copies at the video service, when there are any
   for (let i = 0; i < clean.length; i += 100) {
     const { error } = await admin.storage.from(bucket).remove(clean.slice(i, i + 100));
     // Files are best-effort: a leftover file is not worth abandoning the deletion.

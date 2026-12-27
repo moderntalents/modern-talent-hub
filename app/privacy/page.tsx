@@ -125,6 +125,7 @@ export default function PrivacyPolicyPage() {
         <li><strong>Supabase</strong> — accounts, our database and file storage.</li>
         <li><strong>Vercel</strong> — hosting of the website and app.</li>
         <li><strong>Daily</strong> — live video and audio for live classes.</li>
+        <li><strong>Bunny.net</strong> — copies of lesson and activity videos, so they play well at different qualities.</li>
         <li><strong>Google</strong> — “Sign in with Google”, and Gmail for the emails we send you. When a teacher adds a YouTube video to a lesson, YouTube (Google) may collect information when it is played, under Google’s own policy. We use YouTube’s privacy-enhanced player.</li>
         <li><strong>Safaricom (M-Pesa)</strong> — to process payments and payouts.</li>
       </UL>

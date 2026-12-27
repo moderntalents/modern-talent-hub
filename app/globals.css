@@ -176,3 +176,26 @@ h3,
   background: var(--line);
   border-radius: 8px;
 }
+
+/* The video player's position and volume sliders (components/video/VideoPlayer.tsx). */
+.video-range {
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: none;
+}
+.video-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+}
+.video-range::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
