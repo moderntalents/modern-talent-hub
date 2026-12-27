@@ -83,7 +83,7 @@ export default async function TeacherHome() {
       <ShareProfile coachId={session!.user.id} />
 
       <details>
-        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold text-brand-cyan-deep [&::-webkit-details-marker]:hidden">
+        <summary className="keep-words inline-flex min-h-11 cursor-pointer list-none items-center justify-center rounded-full bg-brand-cyan px-5 text-sm font-semibold text-ink transition-colors hover:bg-brand-cyan-deep hover:text-white [&::-webkit-details-marker]:hidden">
           + Add lesson
         </summary>
         <div className="mt-2 flex flex-wrap gap-3">
