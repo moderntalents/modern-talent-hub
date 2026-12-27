@@ -8,7 +8,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { as, createTestDb, rejects } from "./helpers/db";
 import { fakeAdmin } from "./helpers/fake-admin";
 import { ID, seedWorld } from "./helpers/seed";
-import { formatVideoTime, qualityOptions, videoTitle } from "../lib/video";
+import { formatVideoTime, previewTime, qualityOptions, videoProblem, videoTitle } from "../lib/video";
 
 const at = (path: string) => pathToFileURL(fileURLToPath(new URL(path, import.meta.url))).href;
 const GUID = "657bb740-a71b-4529-a012-528021c31a92";
@@ -31,6 +31,18 @@ describe("headings and times", () => {
 
   test("times read like a clock", () => {
     assert.deepEqual([31, 0, 308, 3725, NaN].map(formatVideoTime), ["0:31", "0:00", "5:08", "1:02:05", "0:00"]);
+  });
+});
+
+describe("the preview picture and problems", () => {
+  test("the picture is taken a little way in, and always inside the video", () => {
+    assert.deepEqual([31, 596, 4, NaN].map(previewTime), [3.1, 5, 0.4, 0]);
+  });
+
+  test("a damaged file, a lost connection and a video that won't open are told apart", () => {
+    assert.match(videoProblem(3), /damaged/);
+    assert.match(videoProblem(2), /internet/);
+    for (const code of [4, 1, undefined]) assert.match(videoProblem(code), /couldn't be opened/);
   });
 });
 

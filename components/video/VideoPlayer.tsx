@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type Hls from "hls.js";
-import { formatVideoTime, qualityOptions, type QualityOption } from "@/lib/video";
+import { formatVideoTime, previewTime, qualityOptions, videoProblem, type QualityOption } from "@/lib/video";
 import { isNativeApp } from "@/lib/native";
 import type { VideoStream } from "@/lib/video-streams";
 
@@ -56,7 +56,7 @@ export function VideoPlayer({ src, title, stream }: { src: string; title: string
   const [playing, setPlaying] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const [ended, setEnded] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(stream?.duration ?? 0);
   const [buffered, setBuffered] = useState(0);
@@ -189,7 +189,7 @@ export function VideoPlayer({ src, title, stream }: { src: string; title: string
     if (!startedRef.current) {
       startedRef.current = true;
       setStarted(true);
-      video.currentTime = 0; // the preview picture is taken from a moment into the video
+      video.currentTime = 0; // the preview picture is from a little way into the video
       hlsRef.current?.startLoad();
     }
     setWaiting(video.readyState < 3);
@@ -318,8 +318,7 @@ export function VideoPlayer({ src, title, stream }: { src: string; title: string
       video.currentTime = resume.time;
       if (resume.play) video.play().catch(() => {});
     } else if (!startedRef.current && !streamUrl) {
-      // Shows a real picture from the video: the very first one is often black.
-      video.currentTime = Math.min(1, video.duration / 10 || 0);
+      video.currentTime = previewTime(video.duration);
     }
   }
 
@@ -391,18 +390,22 @@ export function VideoPlayer({ src, title, stream }: { src: string; title: string
             setVolume(e.currentTarget.volume);
             setMuted(e.currentTarget.muted);
           }}
-          onError={() => (streamUrl ? !hlsRef.current && fallBack() : setFailed(true))}
+          onError={(e) =>
+            streamUrl ? !hlsRef.current && fallBack() : setProblem(videoProblem(e.currentTarget.error?.code))
+          }
         />
 
-        {failed ? (
+        {problem ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 p-4 text-center text-white">
-            <p className="text-sm">This video couldn&apos;t be played. Its link may have run out.</p>
+            <p role="alert" className="text-sm">
+              {problem}
+            </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
               className="rounded-full bg-white px-5 py-2 text-sm font-bold text-black"
             >
-              Reload the page
+              Try again
             </button>
           </div>
         ) : (

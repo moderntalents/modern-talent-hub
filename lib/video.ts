@@ -65,6 +65,19 @@ export function formatVideoTime(seconds: number): string {
   return s >= 3600 ? `${Math.floor(s / 3600)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`;
 }
 
+/** What to tell a student when a video stops, from the browser's MediaError code. */
+export function videoProblem(code: number | undefined): string {
+  if (code === 2) return "The video stopped loading. Check your internet connection and try again.";
+  if (code === 3) return "This video file seems to be damaged. Try again, and if it still stops, please tell your coach.";
+  // 4: an expired link and a kind of file this device can't play look the same to the browser.
+  return "This video couldn't be opened. Try again, and if it still doesn't work, please tell your coach.";
+}
+
+/** The moment shown as the preview picture. Videos often open on black or fade in, so not the very start. */
+export function previewTime(duration: number): number {
+  return Number.isFinite(duration) ? Math.min(5, duration / 10) : 0;
+}
+
 export type QualityLevel = { width: number; height: number; uri: string };
 export type QualityOption = { level: number; lines: number; label: string };
 
