@@ -100,12 +100,12 @@ test("the server, which the public sharing pages use, still reads published work
 });
 
 test("only the three read rules changed, and the rollback puts them back exactly", async () => {
-  const [was, now] = [await rules(old), await rules(db)];
+  const [was, now] = [await rules(old), await rules(await createTestDb({ upTo: "0035_z" }))];
   assert.deepEqual([...now.keys()].sort(), [...was.keys()].sort());
   assert.deepEqual([...now].filter(([k, v]) => was.get(k) !== v).map(([k]) => k).sort(), [
     "public.activities.activities_read_published_or_own", "public.assignments.assignments_read", "public.lessons.lessons_read_published_or_own",
   ]);
-  const d = await createTestDb();
+  const d = await createTestDb({ upTo: "0035_z" });
   await d.exec(readFileSync("supabase/rollback/0035_login_for_class_details_rollback.sql", "utf8"));
   assert.deepEqual(await rules(d), was);
 });
