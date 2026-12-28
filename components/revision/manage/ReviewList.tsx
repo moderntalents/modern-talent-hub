@@ -25,16 +25,18 @@ export function ReviewList({ items, base, userId, admin }: { items: ManagedQuest
   const canChange = (q: ManagedQuestion) => admin || q.origin === "teacher";
   const act = (qs: ManagedQuestion[], action: ReviewAction, why = "") =>
     run(() => reviewQuestions(qs.map((q) => ({ id: q.id, version: q.version })), action, why), (r) => `${r.done} question${r.done === 1 ? "" : "s"} ${DONE[action]}.`);
-  const choice = items.filter((q) => picked.has(q.id) && canApprove(q));
-  const pickable = items.filter(canApprove);
+  // Only teacher-written questions can be approved together; the rest are read and approved one by one.
+  const canPick = (q: ManagedQuestion) => canApprove(q) && q.origin === "teacher";
+  const choice = items.filter((q) => picked.has(q.id) && canPick(q));
+  const pickable = items.filter(canPick);
 
   return (
     <div className="flex flex-col gap-3">
-      {pickable.length > 0 && (
+      {pickable.length > 1 && (
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
             <input type="checkbox" className="h-5 w-5" checked={choice.length === pickable.length} onChange={(e) => setPicked(new Set(e.target.checked ? pickable.map((q) => q.id) : []))} />
-            Select this page
+            Select teacher-written questions
           </label>
           <Button type="button" compact disabled={choice.length === 0} loading={pending} onClick={() => act(choice, "approve")}>Approve {choice.length || ""} selected</Button>
           <p className="text-xs text-ink-faint">Please read each question and its answer first.</p>
@@ -47,7 +49,7 @@ export function ReviewList({ items, base, userId, admin }: { items: ManagedQuest
           <li key={q.id}>
             <Card className="flex min-w-0 flex-col gap-3">
               <div className="flex items-start gap-3">
-                {canApprove(q) && <input type="checkbox" aria-label={`Select: ${q.prompt.slice(0, 80)}`} className="mt-1 h-5 w-5 shrink-0" checked={picked.has(q.id)} onChange={(e) => setPicked((p) => { const n = new Set(p); if (e.target.checked) n.add(q.id); else n.delete(q.id); return n; })} />}
+                {pickable.length > 1 && canPick(q) && <input type="checkbox" aria-label={`Select: ${q.prompt.slice(0, 80)}`} className="mt-1 h-5 w-5 shrink-0" checked={picked.has(q.id)} onChange={(e) => setPicked((p) => { const n = new Set(p); if (e.target.checked) n.add(q.id); else n.delete(q.id); return n; })} />}
                 <div className="flex min-w-0 flex-col gap-1.5"><p className="text-xs text-ink-faint">{gradeLabel(q.grade_code)} · {q.subject} · {q.topic}</p><QuestionTags q={q} /></div>
               </div>
               <QuestionBody q={q} />

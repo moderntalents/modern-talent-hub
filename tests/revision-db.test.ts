@@ -93,6 +93,10 @@ describe("the question bank", () => {
     ok(await s.saveQuestion(admin, T1, { id, version: 1, topicId: topicA, data: mcq("ai edited") }));
     assert.equal((await s.getQuestion(admin, T1, id))!.origin, "ai");
     refused(await review(T1, id, "approve"), "admin_only");
+    const { id: other } = (await s.importQuestions(admin, ADMIN, [{ ...item, ...mcq("ai 2"), key: "t-ai-2" }]), (await db.query<{ id: string }>("select id from revision_questions where seed_key = 't-ai-2'")).rows[0]);
+    refused(await s.reviewQuestions(admin, ADMIN, [{ id, version: await version(id) }, { id: other, version: 1 }], "approve", ""), "one_at_a_time");
+    assert.equal((await s.getQuestion(admin, ADMIN, id))!.status, "in_review");
+    ok(await s.reviewQuestions(admin, ADMIN, [{ id: other, version: 1 }], "reject", "test"));
     ok(await review(ADMIN, id, "approve"));
     ok(await review(ADMIN, id, "retire"));
   });

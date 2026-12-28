@@ -259,6 +259,7 @@ const MESSAGES: Record<string, string> = {
   not_teacher: "Only an approved teacher can be given question access.",
   not_found: "We couldn't find that. It may have been removed.",
   admin_only: "Only an administrator can do that. AI-written and official questions need an administrator's approval.",
+  one_at_a_time: "Questions written by AI and official questions are approved one at a time, after reading each one.",
   own_question: "Someone else needs to approve a question you wrote.",
   changed: "Someone changed this question while you were looking at it. Reload the page and check it again.",
   duplicate: "That question is already in the bank for this topic.",

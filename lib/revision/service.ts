@@ -275,7 +275,7 @@ export const listEditors = (admin: Admin, actor: string) => call<EditorRow[]>(ad
 export const setEditor = (admin: Admin, actor: string, teacherId: string, on: boolean): Promise<Result> =>
   attempt("question access", async () => (await call(admin, "revision_set_editor", { p_admin: actor, p_teacher: teacherId, p_on: on }), {}));
 
-/** Puts questions in the review queue. None of them is approved: an administrator does that, one by one or in a batch they have read. */
+/** Puts questions in the review queue. None of them is approved: an administrator does that, one by one after reading it. */
 export const importQuestions = (admin: Admin, actor: string, items: object[]): Promise<Result<{ added: number; skipped: number }>> =>
   attempt("import questions", async () => {
     const total = { added: 0, skipped: 0 };

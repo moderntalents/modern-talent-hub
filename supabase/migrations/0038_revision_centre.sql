@@ -545,6 +545,8 @@ begin
     if not found then raise exception 'revision:not_found'; end if;
     if v_q.version is distinct from (v_item ->> 'version')::int then raise exception 'revision:changed'; end if;
     if not v_admin and v_q.origin <> 'teacher' then raise exception 'revision:admin_only'; end if;
+    -- AI-written and official questions are read and approved one by one, never as a batch.
+    if p_action = 'approve' and v_q.origin <> 'teacher' and jsonb_array_length(p_items) > 1 then raise exception 'revision:one_at_a_time'; end if;
     if not v_admin and p_action = 'approve' and v_q.created_by = p_actor then raise exception 'revision:own_question'; end if;
     update revision_questions set
       status = case p_action when 'approve' then 'approved' when 'reject' then 'rejected' when 'retire' then 'retired' else 'in_review' end,
