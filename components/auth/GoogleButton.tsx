@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { friendlyAuthError } from "@/lib/auth-errors";
 import { isNativeApp } from "@/lib/native";
 import { startNativeGoogleSignIn } from "@/lib/native-google";
+import { CHOOSE_GOOGLE_ACCOUNT } from "@/lib/google-account";
 
 function GoogleIcon() {
   return (
@@ -100,6 +101,7 @@ export function GoogleButton({
         provider: "google",
         options: {
           redirectTo: `${window.location.origin}/auth/callback`,
+          queryParams: CHOOSE_GOOGLE_ACCOUNT,
         },
       });
 

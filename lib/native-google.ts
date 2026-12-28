@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { APP_AUTH_CALLBACK } from "@/lib/native-auth";
+import { CHOOSE_GOOGLE_ACCOUNT } from "@/lib/google-account";
 
 /**
  * Google sign-in for the Android app. Asks Supabase for the Google login address
@@ -19,7 +20,7 @@ export async function startNativeGoogleSignIn(): Promise<{ error?: string }> {
   const supabase = createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: APP_AUTH_CALLBACK, skipBrowserRedirect: true },
+    options: { redirectTo: APP_AUTH_CALLBACK, skipBrowserRedirect: true, queryParams: CHOOSE_GOOGLE_ACCOUNT },
   });
 
   if (error || !data?.url) return { error: error?.message ?? "Could not start Google sign-in." };

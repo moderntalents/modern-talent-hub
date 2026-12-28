@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressNotice } from "@/components/progress/ProgressNotice";
 import { normalizeSearch } from "@/lib/directory/rules";
 import { CoachBrowser } from "@/components/directory/CoachBrowser";
+import { getActiveEnrolments } from "@/lib/active-enrolments";
 
 export const dynamic = "force-dynamic";
 
@@ -19,12 +20,7 @@ export default async function StudentHome({
   const session = await getSessionProfile();
   const supabase = await createClient();
 
-  const { data: activeSubs } = await supabase
-    .from("subscriptions")
-    .select("id, activities(title), lessons(title)")
-    .eq("student_id", session!.user.id)
-    .eq("status", "active")
-    .returns<{ id: string; activities: { title: string } | null; lessons: { title: string } | null }[]>();
+  const enrolments = await getActiveEnrolments(supabase, session!.user.id);
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
@@ -82,11 +78,30 @@ export default async function StudentHome({
         <h2 className="mb-2 font-head text-sm font-bold uppercase tracking-wide text-ink-faint">
           Active enrolments
         </h2>
-        {activeSubs && activeSubs.length > 0 ? (
+        {enrolments.length > 0 ? (
           <div className="flex flex-col gap-2">
-            {activeSubs.map((s) => (
-              <Card key={s.id}>{s.activities?.title ?? s.lessons?.title ?? "Lesson"}</Card>
-            ))}
+            {enrolments.map((e) => {
+              const card = (
+                <Card className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="break-words">{e.title}</p>
+                    {e.note && <p className="text-xs text-ink-faint">{e.note}</p>}
+                  </div>
+                  {e.href && (
+                    <span aria-hidden="true" className="shrink-0 text-ink-faint">
+                      →
+                    </span>
+                  )}
+                </Card>
+              );
+              return e.href ? (
+                <Link key={e.id} href={e.href}>
+                  {card}
+                </Link>
+              ) : (
+                <div key={e.id}>{card}</div>
+              );
+            })}
           </div>
         ) : (
           <EmptyState
