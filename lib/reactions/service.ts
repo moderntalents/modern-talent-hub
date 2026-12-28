@@ -28,6 +28,19 @@ export async function getCoachReactions(admin: Admin, studentId: string, coachId
   return data;
 }
 
+/** How many likes and followers a coach has, for coaches to see. Totals only, never who. null if they can't be read. */
+export async function getCoachTotals(admin: Admin, coachId: string): Promise<{ likes: number; followers: number } | null> {
+  const count = (kind: ReactionKind) =>
+    admin.from("coach_reactions").select("coach_id", { count: "exact", head: true }).eq("coach_id", coachId).eq("kind", kind);
+  const [likes, followers] = await Promise.all([count("love"), count("follow")]);
+  const error = likes.error ?? followers.error;
+  if (error) {
+    console.error("[reactions] could not count:", error.message);
+    return null;
+  }
+  return { likes: likes.count ?? 0, followers: followers.count ?? 0 };
+}
+
 /** Sets one answer to on or off. Asking twice for the same thing changes nothing. */
 export async function setCoachReaction(
   admin: Admin,

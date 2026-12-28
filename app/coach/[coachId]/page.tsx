@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import { NextStep, PublicShell } from "@/components/public/PublicShell";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card } from "@/components/ui/Card";
+import { Heart } from "@/components/ui/Heart";
 import { priceLabel } from "@/lib/constants";
 import { subtitleOf } from "@/lib/directory/rules";
-import { loadCoach, NOT_AVAILABLE, shareMetadata, viewerOrStudentPage } from "@/lib/share/page";
+import { loadCoach, NOT_AVAILABLE, shareMetadata, totalsFor, viewerOrStudentPage } from "@/lib/share/page";
 import { activityPath, coachPath, lessonPath, previewText } from "@/lib/share/rules";
 
 // A coach's shared profile: no login needed. What may be shown is decided in lib/share/service.ts.
@@ -26,6 +27,7 @@ export default async function PublicCoachPage({ params }: Props) {
   if (!coach) notFound();
   const path = coachPath(coach.id);
   const viewer = await viewerOrStudentPage(coach.id, `/student/teachers/${coach.id}`);
+  const totals = await totalsFor(viewer, coach.id);
   const first = coach.name.split(/\s+/)[0];
 
   return (
@@ -37,7 +39,17 @@ export default async function PublicCoachPage({ params }: Props) {
             <h1 className="font-head text-xl font-extrabold break-words">{coach.name}</h1>
             <p className="mt-1 text-sm font-medium text-ink-soft break-words">{subtitleOf(coach)}</p>
           </div>
-          <NextStep path={path} viewer={viewer} actions={[{ label: "Love" }, { label: "Follow" }]} centered />
+          {totals && (
+            <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm font-semibold sm:justify-start">
+              <span className="inline-flex items-center gap-1.5">
+                <Heart filled /> {totals.likes.toLocaleString("en")} {totals.likes === 1 ? "like" : "likes"}
+              </span>
+              <span>
+                {totals.followers.toLocaleString("en")} {totals.followers === 1 ? "follower" : "followers"}
+              </span>
+            </p>
+          )}
+          <NextStep path={path} viewer={viewer} actions={[{ label: "Like", icon: <Heart filled={false} /> }, { label: "Follow" }]} centered />
         </div>
       </Card>
 

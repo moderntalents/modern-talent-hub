@@ -18,7 +18,7 @@ export async function reactToCoach(input: { coachId: string; kind: ReactionKind;
     if (!user) return { ok: false, message: "Please sign in again." };
 
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (profile?.role !== "student") return { ok: false, message: "Only students can love or follow a coach." };
+    if (profile?.role !== "student") return { ok: false, message: "Only students can like or follow a coach." };
     if (!(await isAgeCleared(user.id, profile.role))) return { ok: false, message: AGE_GATE_MESSAGE };
 
     const result = await setCoachReaction(createAdminClient(), user.id, {

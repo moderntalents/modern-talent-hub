@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getAgeState } from "@/lib/account-setup";
 import { getSessionProfile } from "@/lib/auth";
+import { getCoachTotals } from "@/lib/reactions/service";
 import { getPublicActivity, getPublicCoach, getPublicLesson } from "@/lib/share/service";
 import { getSiteUrl } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -26,6 +27,11 @@ export async function viewerOrStudentPage(coachId: string, studentPage: string):
   const state = await getAgeState(await createClient(), session.user.id);
   if (state.kind === "ok") redirect(studentPage);
   return state.kind === "needs_age" ? "needs_age" : "waiting";
+}
+
+/** A coach's likes and followers, for signed-in coaches. Visitors see the buttons without numbers. */
+export async function totalsFor(viewer: Viewer, coachId: string) {
+  return viewer === "owner" || viewer === "staff" ? getCoachTotals(createAdminClient(), coachId) : null;
 }
 
 /** Title, description and address for WhatsApp, Facebook and others. The picture is opengraph-image.tsx beside each page. */

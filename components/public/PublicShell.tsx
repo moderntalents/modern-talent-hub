@@ -36,7 +36,7 @@ export function PublicShell({ path, viewer = "visitor", children }: { path?: str
 }
 
 /** The next step for whoever is looking. Nothing here acts on its own: every action needs a student login. */
-export function NextStep({ path, viewer, actions, centered }: { path: string; viewer: Viewer; actions: { label: string; primary?: boolean }[]; centered?: boolean }) {
+export function NextStep({ path, viewer, actions, centered }: { path: string; viewer: Viewer; actions: { label: string; icon?: React.ReactNode; primary?: boolean }[]; centered?: boolean }) {
   // Centred on a phone where the text around it is (the coach profile).
   const side = centered ? "items-center sm:items-start" : "items-start";
   if (viewer === "visitor") {
@@ -44,8 +44,8 @@ export function NextStep({ path, viewer, actions, centered }: { path: string; vi
       <div className={`flex flex-col gap-2 ${side}`}>
         <div className="flex flex-wrap gap-2">
           {actions.map((a) => (
-            <LinkButton key={a.label} href={withNext("/login", path)} variant={a.primary ? "primary" : "outline"}>
-              {a.label}
+            <LinkButton key={a.label} href={withNext("/login", path)} variant={a.primary ? "primary" : "outline"} ariaLabel={a.icon ? a.label : undefined}>
+              {a.icon ?? a.label}
             </LinkButton>
           ))}
         </div>
@@ -75,7 +75,7 @@ export function NextStep({ path, viewer, actions, centered }: { path: string; vi
   }
   return (
     <p className="text-sm text-ink-soft">
-      {viewer === "owner" ? "This is what visitors see when they open your link." : "Loving, following, enrolling and opening lessons are for student accounts."}
+      {viewer === "owner" ? "This is what visitors see when they open your link." : "Liking, following, enrolling and opening lessons are for student accounts."}
     </p>
   );
 }

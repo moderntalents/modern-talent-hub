@@ -250,6 +250,18 @@ describe("the pages", () => {
     }
   });
 
+  test("the like button is a heart without a word, on the profile and on a shared link", () => {
+    assert.match(read("app/coach/[coachId]/page.tsx"), /label: "Like", icon: <Heart/);
+    assert.match(read("components/public/PublicShell.tsx"), /\{a\.icon \?\? a\.label\}/);
+    const button = read("components/directory/CoachReactionButtons.tsx");
+    assert.match(button, /className=\{love \? "sr-only" : undefined\}/);
+    assert.doesNotMatch(button, /"Loved?"/);
+  });
+
+  test("likes and followers are counted for coaches only, never for visitors", () => {
+    assert.match(read("lib/share/page.ts"), /viewer === "owner" \|\| viewer === "staff" \? getCoachTotals/);
+  });
+
   test("a draft has no Share Activity or Share Lesson button", () => {
     assert.match(read("components/share/ShareLesson.tsx"), /if \(lesson\.status !== "published"\) return null;/);
     assert.match(read("components/share/ShareActivity.tsx"), /if \(activity\.status !== "published"\) return null;/);

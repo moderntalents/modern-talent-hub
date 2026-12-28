@@ -6,8 +6,8 @@ import { readFileSync } from "node:fs";
 import type { PGlite } from "@electric-sql/pglite";
 import { as, createTestDb, readMigration, rejects } from "./helpers/db";
 import { ID, seedWorld } from "./helpers/seed";
-import { makeFakeAdmin, fakeUserClient, type FakeAdmin } from "./helpers/fake-admin";
-import { COACH_NOT_FOUND, getCoachReactions, setCoachReaction } from "../lib/reactions/service";
+import { fakeAdmin, makeFakeAdmin, fakeUserClient, type FakeAdmin } from "./helpers/fake-admin";
+import { COACH_NOT_FOUND, getCoachReactions, getCoachTotals, setCoachReaction } from "../lib/reactions/service";
 
 let db: PGlite;
 let fake: FakeAdmin;
@@ -51,6 +51,15 @@ describe("loving and following", () => {
   test("one coach's totals never include another's", async () => {
     await set(ID.S1, ID.T2, "love", true);
     assert.deepEqual(await totals(ID.S1, ID.T4), { loves: 0, follows: 0, loved: false, following: false });
+  });
+
+  test("a coach's own totals match what students see, and count nobody else's", async () => {
+    assert.deepEqual(await getCoachTotals(fakeAdmin(db), ID.T2), { likes: 0, followers: 0 });
+    await set(ID.S1, ID.T2, "love", true);
+    await set(ID.S2, ID.T2, "love", true);
+    await set(ID.S7, ID.T2, "follow", true);
+    assert.deepEqual(await getCoachTotals(fakeAdmin(db), ID.T2), { likes: 2, followers: 1 });
+    assert.deepEqual(await getCoachTotals(fakeAdmin(db), ID.T4), { likes: 0, followers: 0 });
   });
 
   test("repeating a request changes nothing: one love, one follow, however often it is sent", async () => {

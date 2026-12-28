@@ -4,16 +4,19 @@ import { getSessionProfile } from "@/lib/auth";
 import { formatKes } from "@/lib/constants";
 import { Card } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
+import { Heart } from "@/components/ui/Heart";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ProgressNotice } from "@/components/progress/ProgressNotice";
 import { PAYMENT_VISIBLE_COLUMNS } from "@/lib/payment-columns";
 import { ShareProfile } from "@/components/share/ShareProfile";
+import { getCoachTotals } from "@/lib/reactions/service";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export default async function TeacherHome() {
   const session = await getSessionProfile();
   const supabase = await createClient();
 
-  const [{ data: teacherProfile }, { count: lessonCount }, { count: activeStudents }, { data: recentTx }] =
+  const [{ data: teacherProfile }, { count: lessonCount }, { count: activeStudents }, { data: recentTx }, totals] =
     await Promise.all([
       supabase.from("teacher_profiles").select("*").eq("profile_id", session!.user.id).single(),
       supabase.from("lessons").select("*", { count: "exact", head: true }).eq("teacher_id", session!.user.id),
@@ -28,6 +31,7 @@ export default async function TeacherHome() {
         .eq("teacher_id", session!.user.id)
         .order("created_at", { ascending: false })
         .limit(5),
+      getCoachTotals(createAdminClient(), session!.user.id),
     ]);
 
   if (!teacherProfile?.approved) {
@@ -78,6 +82,20 @@ export default async function TeacherHome() {
           <p className="text-2xl font-extrabold">{activeStudents ?? 0}</p>
           <p className="text-xs text-ink-faint">Active students</p>
         </Card>
+        {totals && (
+          <>
+            <Card>
+              <p className="text-2xl font-extrabold">{totals.followers.toLocaleString("en")}</p>
+              <p className="text-xs text-ink-faint">Followers</p>
+            </Card>
+            <Card>
+              <p className="flex items-center gap-2 text-2xl font-extrabold">
+                {totals.likes.toLocaleString("en")} <Heart filled />
+              </p>
+              <p className="text-xs text-ink-faint">Likes</p>
+            </Card>
+          </>
+        )}
       </div>
 
       <ShareProfile coachId={session!.user.id} />
