@@ -56,7 +56,7 @@ create table revision_outcomes (
 );
 
 create or replace function revision_strand_check() returns trigger
-language plpgsql set search_path = public as $$
+language plpgsql set search_path = public, pg_temp as $$
 begin
   if not exists (select 1 from subjects s where s.id = new.subject_id and s.level = education_level_for_grade(new.grade_code)) then
     raise exception 'revision:grade_mismatch';
@@ -68,7 +68,7 @@ create trigger trg_revision_strand_check before insert or update on revision_str
   for each row execute function revision_strand_check();
 
 create or replace function revision_topic_place() returns trigger
-language plpgsql set search_path = public as $$
+language plpgsql set search_path = public, pg_temp as $$
 begin
   select st.subject_id, st.grade_code into new.subject_id, new.grade_code
   from revision_sub_strands ss join revision_strands st on st.id = ss.strand_id
@@ -281,12 +281,12 @@ create index revision_ai_jobs_created_idx on revision_ai_jobs (created_at);
 -- Who is who
 -- ------------------------------------------------------------
 create or replace function revision_is_admin(p_user uuid) returns boolean
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, pg_temp as $$
   select exists (select 1 from profiles where id = p_user and role = 'admin');
 $$;
 
 create or replace function revision_is_teacher(p_user uuid) returns boolean
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, pg_temp as $$
   select exists (
     select 1 from profiles p join teacher_profiles t on t.profile_id = p.id
     where p.id = p_user and p.role = 'teacher' and t.approved
@@ -294,14 +294,14 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 create or replace function revision_can_manage(p_user uuid) returns boolean
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, pg_temp as $$
   select revision_is_admin(p_user)
       or (revision_is_teacher(p_user) and exists (select 1 from revision_editors where teacher_id = p_user));
 $$;
 
 -- Is this student actively enrolled in this teacher's own activity or lesson right now?
 create or replace function revision_teaches(p_teacher uuid, p_student uuid) returns boolean
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, pg_temp as $$
   select revision_is_teacher(p_teacher) and age_cleared(p_student) and exists (
     select 1 from subscriptions s
     left join activities a on a.id = s.activity_id
@@ -314,7 +314,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 create or replace function _revision_require_student(p_user uuid) returns void
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   if not exists (select 1 from profiles where id = p_user and role = 'student') or not age_cleared(p_user) then
     raise exception 'revision:not_allowed';
@@ -323,14 +323,14 @@ end;
 $$;
 
 create or replace function _revision_require_manager(p_user uuid) returns void
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   if not revision_can_manage(p_user) then raise exception 'revision:not_allowed'; end if;
 end;
 $$;
 
 create or replace function revision_set_editor(p_admin uuid, p_teacher uuid, p_on boolean) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if not revision_is_admin(p_admin) then raise exception 'revision:not_allowed'; end if;
   if p_on then
@@ -347,7 +347,7 @@ $$;
 -- ------------------------------------------------------------
 create or replace function _revision_topic(p_subject uuid, p_grade text, p_strand text, p_sub text, p_topic text, p_outcomes jsonb)
 returns uuid
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare
   v_strand uuid; v_sub uuid; v_topic uuid;
 begin
@@ -375,7 +375,7 @@ $$;
 
 create or replace function revision_save_topic(p_actor uuid, p_subject uuid, p_grade text, p_strand text, p_sub_strand text, p_topic text, p_outcomes jsonb)
 returns uuid
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   perform _revision_require_manager(p_actor);
   return _revision_topic(p_subject, p_grade, p_strand, p_sub_strand, p_topic, p_outcomes);
@@ -385,7 +385,7 @@ $$;
 -- Writes a question with its options and answer key, after checking it is complete. Always ends "in review".
 create or replace function _revision_write_question(p_id uuid, p_topic uuid, p_data jsonb, p_origin text, p_actor uuid, p_seed_key text)
 returns uuid
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare
   v_id uuid := p_id;
   v_version int;
@@ -477,7 +477,7 @@ $$;
 
 create or replace function revision_save_question(p_actor uuid, p_id uuid, p_version int, p_topic uuid, p_data jsonb)
 returns uuid
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare
   v_old revision_questions%rowtype;
   v_origin text := case when p_data ->> 'origin' = 'official' then 'official' else 'teacher' end;
@@ -500,7 +500,7 @@ $$;
 -- Adds many AI-written questions to the review queue (the starter set, or the AI question writer). Anything
 -- already in the bank is skipped, so running it again is safe. Nothing here is ever approved.
 create or replace function revision_import_questions(p_admin uuid, p_items jsonb) returns jsonb
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare
   v_item jsonb; v_subject uuid; v_topic uuid; v_added int := 0; v_skipped int := 0;
 begin
@@ -533,7 +533,7 @@ $$;
 -- p_items: [{"id","version"}]. The version is the one the reviewer was looking at: if the question has been
 -- edited since, nothing is approved.
 create or replace function revision_review_questions(p_actor uuid, p_items jsonb, p_action text, p_note text) returns int
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare
   v_item jsonb; v_q revision_questions%rowtype; v_done int := 0; v_admin boolean := revision_is_admin(p_actor);
 begin
@@ -562,7 +562,7 @@ $$;
 -- Papers and set assessments: writing
 -- ------------------------------------------------------------
 create or replace function revision_save_assessment(p_actor uuid, p_id uuid, p_data jsonb) returns uuid
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare
   v_id uuid := p_id; v_old revision_assessments%rowtype; v_admin boolean := revision_is_admin(p_actor);
   v_subject uuid := (p_data ->> 'subject_id')::uuid; v_grade text := p_data ->> 'grade_code';
@@ -600,7 +600,7 @@ end;
 $$;
 
 create or replace function revision_publish_assessment(p_actor uuid, p_id uuid, p_on boolean) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_old revision_assessments%rowtype;
 begin
   perform _revision_require_manager(p_actor);
@@ -620,7 +620,7 @@ create or replace function revision_start_attempt(
   p_student uuid, p_request uuid, p_mode text, p_grade text, p_subject uuid, p_topic uuid,
   p_difficulty text, p_count int, p_minutes int, p_assessment uuid
 ) returns uuid
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare
   v_id uuid; v_title text; v_count int := least(greatest(coalesce(p_count, 10), 1), 50); v_minutes int := p_minutes;
   v_grade text := p_grade; v_subject uuid := p_subject; v_topic revision_topics%rowtype; v_paper revision_assessments%rowtype;
@@ -726,7 +726,7 @@ $$;
 
 -- The test as its own student may see it: the answer key and marks only once it is submitted.
 create or replace function _revision_attempt_json(p_attempt uuid) returns jsonb
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, pg_temp as $$
   select to_jsonb(a) - 'student_id' - 'request_id' || jsonb_build_object(
     'now', now(),
     'items', (select jsonb_agg(
@@ -739,7 +739,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 create or replace function revision_get_attempt(p_student uuid, p_attempt uuid) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   perform _revision_require_student(p_student);
   if not exists (select 1 from revision_attempts where id = p_attempt and student_id = p_student) then return null; end if;
@@ -749,7 +749,7 @@ $$;
 
 -- p_response: {"option": id} or {"text": "..."}; null clears the answer.
 create or replace function revision_save_answer(p_student uuid, p_attempt uuid, p_position int, p_response jsonb) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_a revision_attempts%rowtype; v_q jsonb;
 begin
   perform _revision_require_student(p_student);
@@ -780,7 +780,7 @@ $$;
 
 -- Closes the test (no more answers) and hands the server what it needs to mark it. Null if already marked.
 create or replace function revision_close_attempt(p_student uuid, p_attempt uuid) returns jsonb
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_a revision_attempts%rowtype;
 begin
   perform _revision_require_student(p_student);
@@ -801,7 +801,7 @@ end;
 $$;
 
 create or replace function _revision_total_attempt(p_attempt uuid) returns void
-language sql security definer set search_path = public as $$
+language sql security definer set search_path = public, pg_temp as $$
   update revision_attempts a set
     marks_obtained = t.got, correct_count = t.correct, partial_count = t.partial, incorrect_count = t.incorrect,
     unanswered_count = t.unanswered, review_count = t.review
@@ -814,7 +814,7 @@ language sql security definer set search_path = public as $$
 $$;
 
 create or replace function _revision_refresh_topics(p_student uuid, p_topics uuid[]) returns void
-language sql security definer set search_path = public as $$
+language sql security definer set search_path = public, pg_temp as $$
   insert into revision_topic_progress (student_id, topic_id, answered, recent_percent, level, updated_at)
   select p_student, x.topic_id, x.answered, x.pct,
          case when x.answered >= 5 and x.pct >= 80 then 'mastered' when x.pct < 50 then 'revise' else 'learning' end, now()
@@ -835,7 +835,7 @@ $$;
 
 -- p_marks: [{"position","outcome","marks","feedback","review"}], one for every question.
 create or replace function revision_finish_attempt(p_student uuid, p_attempt uuid, p_marks jsonb) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_a revision_attempts%rowtype; v_n int;
 begin
   select * into v_a from revision_attempts where id = p_attempt and student_id = p_student for update;
@@ -861,7 +861,7 @@ $$;
 -- What a student sees
 -- ------------------------------------------------------------
 create or replace function revision_catalogue(p_grade text) returns jsonb
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, pg_temp as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name, 'color', s.color, 'pathway', s.pathway,
            'topics', coalesce(q.topics, 0), 'questions', coalesce(q.questions, 0)) order by s.order_index, s.name), '[]'::jsonb)
   from subjects s
@@ -871,7 +871,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 create or replace function revision_topic_list(p_grade text, p_subject uuid, p_student uuid) returns jsonb
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, pg_temp as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'name', t.name, 'subject_id', s.id, 'subject', s.name,
            'strand', st.name, 'sub_strand', ss.name, 'questions', q.n,
            'outcomes', (select coalesce(jsonb_agg(o.description order by o.order_index), '[]'::jsonb) from revision_outcomes o where o.topic_id = t.id),
@@ -887,7 +887,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 create or replace function revision_papers(p_grade text) returns jsonb
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, pg_temp as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'title', a.title, 'kind', a.kind, 'subject', s.name, 'minutes', a.duration_minutes,
            'instructions', a.instructions, 'permission', case when a.kind = 'past_paper' then a.permission_note end,
            'questions', q.n, 'marks', q.marks) order by s.order_index, a.created_at desc), '[]'::jsonb)
@@ -899,7 +899,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 create or replace function _revision_student_json(p_student uuid) returns jsonb
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, pg_temp as $$
   select jsonb_build_object(
     'tests', (select count(*) from revision_attempts where student_id = p_student and status = 'submitted'),
     'average', (select round(avg(100 * marks_obtained / nullif(total_marks, 0)))::int from revision_attempts where student_id = p_student and status = 'submitted'),
@@ -920,7 +920,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 create or replace function revision_my_progress(p_student uuid) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   perform _revision_require_student(p_student);
   return _revision_student_json(p_student) || jsonb_build_object('unfinished', (
@@ -933,7 +933,7 @@ end;
 $$;
 
 create or replace function revision_my_results(p_student uuid, p_limit int, p_offset int) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   perform _revision_require_student(p_student);
   return (select coalesce(jsonb_agg(to_jsonb(r) order by r.submitted_at desc, r.id), '[]'::jsonb) from (
@@ -947,7 +947,7 @@ $$;
 -- What teachers and administrators see
 -- ------------------------------------------------------------
 create or replace function revision_marking_queue(p_actor uuid, p_limit int) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare v_all boolean := revision_can_manage(p_actor); v_admin boolean := revision_is_admin(p_actor);
 begin
   if not v_all and not revision_is_teacher(p_actor) then raise exception 'revision:not_allowed'; end if;
@@ -964,7 +964,7 @@ end;
 $$;
 
 create or replace function revision_mark_answer(p_actor uuid, p_item uuid, p_marks numeric, p_feedback text) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_i revision_attempt_items%rowtype;
 begin
   select i.* into v_i from revision_attempt_items i join revision_attempts a on a.id = i.attempt_id and a.status = 'submitted' where i.id = p_item for update of i;
@@ -984,7 +984,7 @@ $$;
 -- Which topics are hard, and the wrong answers chosen most. Totals only, never names. A teacher sees a
 -- percentage only when at least 3 students are behind it, so it cannot point at one child.
 create or replace function revision_insights(p_actor uuid, p_grade text, p_subject uuid) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare v_min int := case when revision_is_admin(p_actor) then 1 else 3 end;
 begin
   if not revision_is_admin(p_actor) and not revision_is_teacher(p_actor) then raise exception 'revision:not_allowed'; end if;
@@ -1011,7 +1011,7 @@ end;
 $$;
 
 create or replace function revision_students(p_actor uuid, p_limit int, p_offset int) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare v_admin boolean := revision_is_admin(p_actor);
 begin
   if not v_admin and not revision_is_teacher(p_actor) then raise exception 'revision:not_allowed'; end if;
@@ -1026,7 +1026,7 @@ end;
 $$;
 
 create or replace function revision_student_report(p_actor uuid, p_student uuid) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   if not (revision_is_admin(p_actor) or revision_teaches(p_actor, p_student)) then return null; end if;
   return (select _revision_student_json(p_student) || jsonb_build_object('name', p.full_name) from profiles p where p.id = p_student and p.role = 'student');
@@ -1037,7 +1037,7 @@ $$;
 -- AI question writer: monthly limit
 -- ------------------------------------------------------------
 create or replace function revision_ai_start(p_admin uuid, p_topic uuid, p_count int, p_monthly_limit int) returns uuid
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_id uuid;
 begin
   if not revision_is_admin(p_admin) then raise exception 'revision:not_allowed'; end if;
@@ -1053,7 +1053,7 @@ end;
 $$;
 
 create or replace function revision_ai_finish(p_job uuid, p_status text, p_added int, p_model text, p_input int, p_output int, p_error text) returns void
-language sql security definer set search_path = public as $$
+language sql security definer set search_path = public, pg_temp as $$
   update revision_ai_jobs set status = p_status, added = p_added, model = p_model, input_tokens = p_input, output_tokens = p_output,
     error = left(p_error, 500), finished_at = now() where id = p_job;
 $$;
@@ -1062,7 +1062,7 @@ $$;
 -- Managing the question bank: reading
 -- ------------------------------------------------------------
 create or replace function _revision_question_json(p_question uuid) returns jsonb
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, pg_temp as $$
   select jsonb_build_object('id', q.id, 'version', q.version, 'topic_id', q.topic_id, 'topic', t.name, 'subject_id', q.subject_id,
     'subject', s.name, 'grade_code', q.grade_code, 'kind', q.kind, 'difficulty', q.difficulty, 'prompt', q.prompt, 'figure', q.figure,
     'explanation', q.explanation, 'common_mistake', q.common_mistake, 'marks', q.marks, 'exam_style', q.exam_style, 'origin', q.origin,
@@ -1076,7 +1076,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 create or replace function revision_manage_home(p_actor uuid) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare v_manage boolean := revision_can_manage(p_actor);
 begin
   if not revision_is_admin(p_actor) and not revision_is_teacher(p_actor) then raise exception 'revision:not_allowed'; end if;
@@ -1088,7 +1088,7 @@ $$;
 
 create or replace function revision_question_list(p_actor uuid, p_status text, p_grade text, p_subject uuid, p_topic uuid, p_origin text,
   p_search text, p_limit int, p_offset int) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 declare v_like text := '%' || replace(replace(replace(btrim(p_search), '\', '\\'), '%', '\%'), '_', '\_') || '%';
 begin
   perform _revision_require_manager(p_actor);
@@ -1105,7 +1105,7 @@ end;
 $$;
 
 create or replace function revision_question(p_actor uuid, p_id uuid) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   perform _revision_require_manager(p_actor);
   return _revision_question_json(p_id) || jsonb_build_object('history', (
@@ -1115,7 +1115,7 @@ end;
 $$;
 
 create or replace function revision_manage_topics(p_actor uuid, p_grade text, p_subject uuid) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   perform _revision_require_manager(p_actor);
   return (select coalesce(jsonb_agg(jsonb_build_object('id', t.id, 'name', t.name, 'subject_id', s.id, 'subject', s.name, 'grade_code', t.grade_code,
@@ -1131,7 +1131,7 @@ end;
 $$;
 
 create or replace function revision_manage_assessments(p_actor uuid) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   perform _revision_require_manager(p_actor);
   return (select coalesce(jsonb_agg(to_jsonb(r) order by r.created_at desc, r.id), '[]'::jsonb) from (
@@ -1145,7 +1145,7 @@ end;
 $$;
 
 create or replace function revision_assessment(p_actor uuid, p_id uuid) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   perform _revision_require_manager(p_actor);
   return (select to_jsonb(a) || jsonb_build_object('question_ids', (select coalesce(jsonb_agg(aq.question_id order by aq.position), '[]'::jsonb)
@@ -1155,7 +1155,7 @@ end;
 $$;
 
 create or replace function revision_editor_list(p_admin uuid) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   if not revision_is_admin(p_admin) then raise exception 'revision:not_allowed'; end if;
   return (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'name', p.full_name, 'specialty', t.specialty, 'on', e.teacher_id is not null) order by lower(p.full_name)), '[]'::jsonb)
@@ -1168,7 +1168,7 @@ $$;
 -- Account deletion (both paths; the "scrub" path keeps the profile row, so nothing would cascade)
 -- ------------------------------------------------------------
 create or replace function delete_user_revision(p_user uuid) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   delete from revision_attempts where student_id = p_user;
   delete from revision_topic_progress where student_id = p_user;
@@ -1198,13 +1198,13 @@ begin
   for r in select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
            where n.nspname = 'public' and c.relkind = 'r' and c.relname like 'revision\_%' loop
     execute format('alter table public.%I enable row level security', r.relname);
-    execute format('revoke all on public.%I from public, anon, authenticated', r.relname);
+    execute format('revoke all on public.%I from public, anon, authenticated, service_role', r.relname);
     execute format('grant select, insert, update, delete on public.%I to service_role', r.relname);
   end loop;
-  for r in select p.oid::regprocedure as sig, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  for r in select p.oid::regprocedure as sig, p.proname, p.prorettype = 'trigger'::regtype as is_trigger from pg_proc p join pg_namespace n on n.oid = p.pronamespace
            where n.nspname = 'public' and (p.proname like 'revision\_%' or p.proname like '\_revision\_%' or p.proname = 'delete_user_revision') loop
     execute format('revoke all on function %s from public, anon, authenticated', r.sig);
-    if r.proname like '\_revision\_%' then
+    if r.is_trigger or r.proname like '\_revision\_%' then
       execute format('revoke all on function %s from service_role', r.sig);
     else
       execute format('grant execute on function %s to service_role', r.sig);
