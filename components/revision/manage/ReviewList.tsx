@@ -13,7 +13,7 @@ import { Notice } from "./Notice";
 import { QuestionBody, QuestionTags } from "./QuestionView";
 import { useAction } from "./useAction";
 
-const DONE: Record<ReviewAction, string> = { approve: "approved. Students can now get it", reject: "rejected", retire: "retired. Students won't get it any more", reopen: "moved back to the review list" };
+const DONE: Record<ReviewAction, string> = { approve: "approved and ready for students", reject: "rejected", retire: "retired and no longer given to students", reopen: "moved back to the review list" };
 
 /** Questions with everything a reviewer needs, and the buttons to decide. */
 export function ReviewList({ items, base, userId, admin }: { items: ManagedQuestion[]; base: string; userId: string; admin: boolean }) {
