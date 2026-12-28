@@ -69,6 +69,16 @@ export default async function SubjectsPage({
         <p className="text-sm text-ink-soft">Choose a teacher and learn from their lessons.</p>
       </div>
 
+      <Link href="/student/subjects/revision">
+        <Card className="flex items-center gap-3 hover:border-brand-cyan-deep">
+          <span aria-hidden="true" className="text-2xl">🧠</span>
+          <div className="min-w-0">
+            <p className="font-semibold">Revision &amp; Practice</p>
+            <p className="text-xs text-ink-faint">Free quizzes, tests and practice exams, marked at once</p>
+          </div>
+        </Card>
+      </Link>
+
       {!myLevel && (
         <Card className="flex flex-col gap-2">
           <p className="text-sm font-semibold">Choose your grade to see your subjects</p>

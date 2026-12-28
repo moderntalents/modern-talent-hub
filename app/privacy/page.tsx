@@ -56,6 +56,7 @@ export default function PrivacyPolicyPage() {
         <li>The live classes you join and when you joined them.</li>
         <li>The marks and feedback your teachers give on your assignments.</li>
         <li>The progress notes, skill ratings and term reports your coaches write about you.</li>
+        <li>The practice tests you take in Revision &amp; Practice: your answers, marks, times and progress by topic.</li>
       </UL>
       <P><strong>Teachers and coaches</strong></P>
       <UL>
@@ -111,6 +112,7 @@ export default function PrivacyPolicyPage() {
         <li>To provide lessons, activities, assignments, live classes and teacher–student communication inside classes.</li>
         <li>To let students and their teachers exchange private messages and homework files.</li>
         <li>To let coaches record progress and write term reports for the students enrolled with them.</li>
+        <li>To mark practice tests, show you what to revise next and see which topics students find difficult.</li>
         <li>To let teachers see who is in their classes, and to let administrators approve teachers and look after the platform.</li>
         <li>To process payments and payouts and to keep the records the law requires.</li>
         <li>To keep the service safe, prevent misuse and fix problems.</li>
@@ -147,6 +149,12 @@ export default function PrivacyPolicyPage() {
         other coaches cannot read them. A coach can still read, but not change, what they wrote after a student’s
         enrolment with them ends. So that term reports can be filled in, coaches can see the school name of the students
         enrolled with them, and it appears on the report.
+      </P>
+      <P>
+        Your practice test results can be read by you, by teachers you are enrolled with now and by administrators.
+        Teachers who look after the practice questions may read written answers from other students so they can mark them,
+        but without the student’s name. Other teachers see only totals for the whole grade, without names. Other students
+        cannot see your results. Your answers are not sent to any artificial intelligence service.
       </P>
       <P>
         Some of our service providers may process information outside Kenya, including in the United States. We choose
@@ -202,6 +210,7 @@ export default function PrivacyPolicyPage() {
           coach deletes a note or a draft report sooner. If a coach deletes their account, their draft reports are deleted.
           Their notes and published reports stay with the student and are no longer linked to the coach.
         </li>
+        <li>Practice tests and results are kept while the student’s account exists and are deleted with it.</li>
         <li>
           Your date of birth, and a parent or guardian’s email address and their answer, are kept only while your account
           exists and are deleted with it.

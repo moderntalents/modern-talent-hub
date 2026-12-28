@@ -1,0 +1,76 @@
+// Marks a test. Pure functions: the same rules run on the server and in the tests, and never in the browser
+// (the browser doesn't have the answers).
+
+import type { AnswerKey, MarkingPoint, Outcome, QuestionKind, Response } from "@/lib/revision/rules";
+
+export interface Mark {
+  outcome: Outcome;
+  marks: number;
+  feedback: string | null;
+  /** A teacher should look at it: the marks are a first estimate. */
+  review: boolean;
+}
+
+/** Small differences that never make an answer wrong: capitals, spaces, full stops, 1,200 for 1200, 0.50 for 0.5. */
+export function normalise(text: string): string {
+  return text
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[‘’`´]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[−–—]/g, "-")
+    .replace(/×/g, "x")
+    .replace(/(\d),(?=\d{3}(?!\d))/g, "$1")
+    .replace(/\d+\.\d+/g, (n) => String(Number(n)))
+    .replace(/(\d)\s+(?=[a-z%°])/g, "$1")
+    .replace(/\s*([/:=+])\s*/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^["']+|["'.,;!?]+$/g, "")
+    .trim();
+}
+
+const words = (text: string) => ` ${normalise(text).replace(/[^\p{L}\p{N}%°/.'-]+/gu, " ").replace(/[.'-]+(?=\s|$)/g, "").replace(/(\d)(?=\p{L})/gu, "$1 ").trim()} `;
+
+/**
+ * Is this keyword in the answer? Whole words only. "evaporat*" also matches evaporates and evaporation;
+ * "heat+water" needs both, in any order. Numbers must match exactly, with or without a unit after them ("36" matches
+ * "36 cm" and "36cm", never "360").
+ */
+export function hasKeyword(answer: string, keyword: string): boolean {
+  const text = words(answer);
+  return keyword.split("+").every((part) => {
+    const open = /[^\d]\*$/.test(part.trim());
+    const word = words(part.trim().replace(/\*$/, "")).trim();
+    return word !== "" && text.includes(open ? ` ${word}` : ` ${word} `);
+  });
+}
+
+function markWritten(points: MarkingPoint[], answer: string, total: number, long: boolean): Mark {
+  const hit = points.filter((p) => p.keywords.some((k) => hasKeyword(answer, k)));
+  const missed = points.filter((p) => !hit.includes(p));
+  const marks = Math.min(total, hit.reduce((sum, p) => sum + p.marks, 0));
+  const list = (ps: MarkingPoint[]) => ps.map((p) => p.text.replace(/[.\s]+$/, "")).join("; ");
+  const feedback = [
+    hit.length ? `You covered: ${list(hit)}.` : "",
+    missed.length ? `To earn more marks, add: ${list(missed)}.` : "You covered every point in the marking guide.",
+  ].filter(Boolean).join(" ");
+  return { outcome: marks >= total ? "correct" : marks > 0 ? "partial" : "incorrect", marks, feedback, review: long };
+}
+
+export function markAnswer(kind: QuestionKind, key: AnswerKey, response: Response, total: number): Mark {
+  const none: Mark = { outcome: "unanswered", marks: 0, feedback: null, review: false };
+  if (!response) return none;
+  if (kind === "multiple_choice" || kind === "true_false") {
+    if (!("option" in response)) return none;
+    const right = response.option === key.option;
+    return { outcome: right ? "correct" : "incorrect", marks: right ? total : 0, feedback: null, review: false };
+  }
+  const text = "text" in response ? response.text : "";
+  if (!text.trim()) return none;
+  if (kind === "fill_blank") {
+    const right = key.accepted.some((a) => normalise(a) === normalise(text));
+    return { outcome: right ? "correct" : "incorrect", marks: right ? total : 0, feedback: null, review: false };
+  }
+  return markWritten(key.points, text, total, kind === "long_answer");
+}

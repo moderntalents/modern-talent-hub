@@ -1,0 +1,108 @@
+import Link from "next/link";
+import { GradePicker } from "../GradePicker";
+import { StartButton } from "@/components/revision/StartButton";
+import { GradeTabs, NotReady, PercentBar, RevisionHeader, subjectColour, subjectIcon } from "@/components/revision/shared";
+import { LinkButton } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { gradeLabel } from "@/lib/education";
+import { getCatalogue, getMyProgress } from "@/lib/revision/service";
+import { one, revisionContext, studentGrade, whenReady, type Search } from "@/lib/revision/pages";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Revision & Practice" };
+
+const BASE = "/student/subjects/revision";
+
+/** School Subjects -> Revision & Practice: where a student chooses what to practise. Free, with no limits. */
+export default async function RevisionHome({ searchParams }: { searchParams: Search }) {
+  const { userId, admin } = await revisionContext();
+  const { grade, mine } = await studentGrade(userId, one((await searchParams).grade));
+  const data = await whenReady(() => Promise.all([grade ? getCatalogue(admin, grade) : [], getMyProgress(admin, userId)]));
+  if (!data) return <NotReady />;
+  const [subjects, progress] = data;
+  const g = `grade=${grade}`;
+  const ready = subjects.filter((s) => s.questions > 0);
+  const weak = progress.topics.filter((t) => t.grade === grade && t.percent < 80);
+  const unfinished = progress.unfinished[0];
+
+  const tiles = [
+    { href: "#subjects", icon: "📚", title: "Browse Subjects", text: "Pick a subject", colour: "var(--cyan)" },
+    { href: `${BASE}/topics?${g}`, icon: "🧭", title: "Browse Topics", text: "Strands and topics", colour: "var(--orange)" },
+    { href: `${BASE}/start?mode=quick&${g}`, icon: "⚡", title: "Quick Practice", text: "A few questions, no clock", colour: "var(--red)" },
+    { href: `${BASE}/start?mode=random&${g}`, icon: "🎲", title: "Random Quiz", text: "A surprise mix", colour: "var(--blue)" },
+    { href: `${BASE}/start?mode=timed&${g}`, icon: "⏱️", title: "Timed Tests", text: "Beat the clock", colour: "var(--orange)" },
+    { href: `${BASE}/start?mode=exam&${g}`, icon: "📝", title: "Full Practice Examinations", text: "Like the real thing", colour: "var(--red)" },
+    { href: `${BASE}/papers?${g}`, icon: "📄", title: "Papers & Mock Exams", text: "Set by teachers", colour: "var(--blue)" },
+    { href: `${BASE}/results`, icon: "🏆", title: "My Results", text: `${progress.tests} test${progress.tests === 1 ? "" : "s"} done`, colour: "var(--cyan)" },
+    { href: `${BASE}/progress`, icon: "📈", title: "My Progress", text: progress.average === null ? "See how you improve" : `Average ${Math.round(progress.average)}%`, colour: "var(--success)" },
+  ];
+
+  return (
+    <div className="flex min-w-0 flex-col gap-5">
+      <RevisionHeader back={{ href: "/student/subjects", label: "Subjects" }} title="Revision & Practice" text="Practise what you learn at school, see your marks at once and get better. It's free." />
+
+      {unfinished && (
+        <Card className="flex flex-col gap-3 border-brand-cyan-deep sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="font-semibold"><span aria-hidden="true">▶️ </span>Continue Revision</p>
+            <p className="text-sm text-ink-soft">{unfinished.title} · {unfinished.answered} of {unfinished.question_count} answered</p>
+          </div>
+          <LinkButton href={`${BASE}/test/${unfinished.id}`}>Continue</LinkButton>
+        </Card>
+      )}
+
+      {!mine && <Card className="flex flex-col gap-2"><p className="text-sm font-semibold">Choose your grade to see your subjects</p><GradePicker /></Card>}
+      <GradeTabs grade={grade} mine={mine} href={(x) => `${BASE}?grade=${x}`} />
+
+      {!grade ? (
+        <EmptyState title="Which grade are you in?" description="Pick a grade above to start practising." />
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            {tiles.map((t) => (
+              <Link key={t.title} href={t.href} className="block">
+                <Card className="flex h-full flex-col gap-1 border-t-4 hover:border-brand-cyan-deep">
+                  <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-xl text-2xl" style={{ background: `color-mix(in srgb, ${t.colour} 18%, transparent)` }}>{t.icon}</span>
+                  <p className="font-semibold leading-tight">{t.title}</p>
+                  <p className="text-xs text-ink-faint">{t.text}</p>
+                </Card>
+              </Link>
+            ))}
+          </div>
+
+          {weak.length > 0 && (
+            <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0"><p className="font-semibold">Practise Again</p><p className="text-sm text-ink-soft">A test on the topics you find hardest: {weak.slice(0, 3).map((t) => t.name).join(", ")}.</p></div>
+              <StartButton choice={{ mode: "weak", grade, count: 10 }}>Practise again</StartButton>
+            </Card>
+          )}
+
+          <section id="subjects" aria-labelledby="subjects-title" className="flex scroll-mt-20 flex-col gap-3">
+            <h2 id="subjects-title" className="font-head text-lg font-extrabold">{gradeLabel(grade)} subjects</h2>
+            {ready.length === 0 && <EmptyState title={`${gradeLabel(grade)} questions are coming soon`} description="We are adding questions for more grades. Try another grade above for now." />}
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {subjects.map((s) => {
+                const p = progress.subjects.find((x) => x.id === s.id);
+                const card = (
+                  <Card className={`flex h-full flex-col gap-3 ${s.questions ? "hover:border-brand-cyan-deep" : "bg-surface-2"}`}>
+                    <div className="flex items-center gap-3">
+                      <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl" style={{ background: `color-mix(in srgb, ${subjectColour(s.color)} 20%, transparent)` }}>{subjectIcon(s.name)}</span>
+                      <div className="min-w-0">
+                        <p className="font-semibold leading-tight">{s.name}</p>
+                        <p className="text-xs text-ink-faint">{s.questions ? `${s.topics} topic${s.topics === 1 ? "" : "s"} · ${s.questions} question${s.questions === 1 ? "" : "s"}` : "Coming soon"}</p>
+                      </div>
+                    </div>
+                    {p && <div className="flex items-center gap-2"><PercentBar percent={p.percent} colour={subjectColour(s.color)} label={s.name} /><span className="keep-words text-xs font-semibold">{p.percent}%</span></div>}
+                  </Card>
+                );
+                return s.questions ? <Link key={s.id} href={`${BASE}/topics?${g}&subject=${s.id}`} className="block">{card}</Link> : <div key={s.id}>{card}</div>;
+              })}
+            </div>
+          </section>
+        </>
+      )}
+      <p className="text-xs text-ink-faint">These are original practice questions, not official KNEC examination questions. Any official paper is clearly marked.</p>
+    </div>
+  );
+}

@@ -67,6 +67,16 @@ export default async function TeacherHome() {
         </Link>
       </div>
 
+      <Link href="/teacher/revision">
+        <Card className="flex items-center gap-3 hover:border-brand-cyan-deep">
+          <span aria-hidden="true" className="text-2xl">🧠</span>
+          <div className="min-w-0">
+            <p className="font-semibold">Revision Centre</p>
+            <p className="text-xs text-ink-faint">Practice questions, written answers to check and results</p>
+          </div>
+        </Card>
+      </Link>
+
       <ProgressNotice role="teacher" userId={session!.user.id} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
