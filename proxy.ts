@@ -58,7 +58,8 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (user && (path === "/login" || path === "/signup")) {
+  // "/" is where the Android app starts, so someone signed in goes straight on to their dashboard.
+  if (user && (path === "/" || path === "/login" || path === "/signup")) {
     const { data: profile } = await supabase
       .from("profiles")
       .select("role")
@@ -67,7 +68,10 @@ export async function proxy(request: NextRequest) {
     if (profile) {
       // Already signed in: carry on to the shared page they came from, if there is one.
       const back = sharedPath(request.nextUrl.searchParams.get("next"));
-      return NextResponse.redirect(new URL(back ?? `/${profile.role}`, request.url));
+      const onward = NextResponse.redirect(new URL(back ?? `/${profile.role}`, request.url));
+      // If the login was renewed just now, the new one must reach the phone, or it could be signed out.
+      response.cookies.getAll().forEach((cookie) => onward.cookies.set(cookie));
+      return onward;
     }
   }
 

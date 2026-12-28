@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -17,7 +17,10 @@ function LoginForm() {
   const params = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
+  // Still true while the dashboard is on its way, so the button never looks as if nothing happened.
+  const [opening, startOpening] = useTransition();
+  const loading = signingIn || opening;
   const [error, setError] = useState<string | null>(null);
   const [needsVerification, setNeedsVerification] = useState(false);
 
@@ -39,7 +42,7 @@ function LoginForm() {
       return;
     }
 
-    setLoading(true);
+    setSigningIn(true);
     setError(null);
     setNeedsVerification(false);
 
@@ -54,19 +57,21 @@ function LoginForm() {
         return;
       }
 
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", data.user.id)
-        .single();
+      let target = safeNextPath(next);
+      if (!target) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
+        target = `/${profile?.role ?? "student"}`;
+      }
 
       rememberReturn(null);
-      router.push(safeNextPath(next) || `/${profile?.role ?? "student"}`);
-      router.refresh();
+      startOpening(() => {
+        router.push(target);
+        router.refresh();
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
-      setLoading(false);
+      setSigningIn(false);
     }
   }
 

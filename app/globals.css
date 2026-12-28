@@ -168,6 +168,12 @@ h3,
   font-family: var(--font-head), sans-serif;
 }
 
+/* A tap shows at once, before anything has loaded. */
+a:active,
+button:active {
+  opacity: 0.7;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
