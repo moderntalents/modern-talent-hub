@@ -10,6 +10,7 @@ import { TeacherLivePanel } from "@/components/live/TeacherLivePanel";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { getParticipantRows } from "@/lib/live/queries";
 import { ShareActivity } from "@/components/share/ShareActivity";
+import { DeleteDraftButton } from "@/components/drafts/DeleteDraftButton";
 import { ActivityMaterialsManager } from "./ActivityMaterialsManager";
 import { ActivityPublishToggle } from "./ActivityPublishToggle";
 
@@ -65,6 +66,7 @@ export default async function TeacherActivityPage({
       </div>
 
       <ShareActivity activity={activity} />
+      <DeleteDraftButton kind="activity" item={activity} />
 
       {live && (
         <TeacherLivePanel

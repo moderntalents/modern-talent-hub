@@ -9,6 +9,7 @@ import { TeacherLivePanel } from "@/components/live/TeacherLivePanel";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { getParticipantRows } from "@/lib/live/queries";
 import { ShareLesson } from "@/components/share/ShareLesson";
+import { DeleteDraftButton } from "@/components/drafts/DeleteDraftButton";
 import { MaterialsManager } from "./MaterialsManager";
 import { PublishToggle } from "./PublishToggle";
 import { CreateAssignmentForm, SubmissionsList, type SubmissionRow } from "./AssignmentPanel";
@@ -75,6 +76,7 @@ export default async function TeacherLessonPage({ params }: { params: Promise<{ 
       </div>
 
       <ShareLesson lesson={lesson} />
+      <DeleteDraftButton kind="lesson" item={lesson} />
 
       {live && (
         <TeacherLivePanel

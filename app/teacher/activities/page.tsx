@@ -7,6 +7,7 @@ import { Card, Badge } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ShareActivity } from "@/components/share/ShareActivity";
+import { DeleteDraftButton } from "@/components/drafts/DeleteDraftButton";
 import { LiveBadge } from "@/components/live/LiveBadge";
 import { getLiveSummaries } from "@/lib/live/queries";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
@@ -52,6 +53,7 @@ export default async function TeacherActivitiesPage() {
                   </Card>
                 </Link>
                 <ShareActivity activity={a} compact />
+                <DeleteDraftButton kind="activity" item={a} compact />
               </div>
             );
           })}

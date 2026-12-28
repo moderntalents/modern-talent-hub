@@ -159,6 +159,7 @@ class QueryBuilder implements PromiseLike<Result> {
     }
     let text = this.mode === "delete" ? `delete from ${this.table}` : `select ${this.cols} from ${this.table}`;
     text += this.whereClause(values) + this.tail;
+    if (this.mode === "delete" && this.selectCalled) text += ` returning ${this.cols}`;
     return { text, values };
   }
 
