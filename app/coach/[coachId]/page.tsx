@@ -49,6 +49,7 @@ export default async function PublicCoachPage({ params }: Props) {
               </span>
             </p>
           )}
+          {totals && viewer === "owner" && <p className="text-xs text-ink-faint">Only signed-in students and coaches see these numbers.</p>}
           <NextStep path={path} viewer={viewer} actions={[{ label: "Like", icon: <Heart filled={false} /> }, { label: "Follow" }]} centered />
         </div>
       </Card>

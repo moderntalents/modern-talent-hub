@@ -20,6 +20,10 @@ test("every section of the app that holds other pages has a loading screen", () 
   }
 });
 
+test("Settings has one too, in the page's own frame", () => {
+  assert.match(readFileSync("app/account/loading.tsx", "utf8"), /<PageLoading \/>/);
+});
+
 test("the login button stays busy until the dashboard opens", () => {
   const login = readFileSync("app/login/page.tsx", "utf8");
   assert.match(login, /const loading = signingIn \|\| opening;/);
