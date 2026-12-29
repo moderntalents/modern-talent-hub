@@ -6430,6 +6430,73 @@ end;
 $$;
 
 -- ------------------------------------------------------------
+-- Carrying decisions from the practice site to this one
+-- ------------------------------------------------------------
+-- An administrator reads the starter questions one by one on the practice site. Those decisions ship with the app
+-- (lib/revision/starter/decisions.json) and can be repeated here, so nobody has to read 468 questions twice.
+
+-- Everything a reviewer sees, as one short code. content_hash is not enough for this: it leaves out the explanation,
+-- the marks and the marking guide.
+create or replace function _revision_fingerprint(p_question uuid) returns text
+language sql stable security definer set search_path = public, pg_temp as $$
+  select encode(sha256(convert_to(jsonb_build_object(
+    'subject', s.name, 'grade', q.grade_code, 'strand', st.name, 'sub_strand', ss.name, 'topic', t.name,
+    'kind', q.kind, 'difficulty', q.difficulty, 'prompt', q.prompt, 'figure', q.figure, 'explanation', q.explanation,
+    'common_mistake', q.common_mistake, 'marks', q.marks, 'exam_style', q.exam_style,
+    'accepted', to_jsonb(k.accepted), 'points', k.marking_points, 'model_answer', k.model_answer,
+    'options', (select jsonb_agg(jsonb_build_array(o.body, o.is_correct) order by o.position) from revision_options o where o.question_id = q.id)
+  )::text, 'UTF8')), 'hex')
+  from revision_questions q join revision_topics t on t.id = q.topic_id join revision_sub_strands ss on ss.id = t.sub_strand_id
+  join revision_strands st on st.id = ss.strand_id join subjects s on s.id = q.subject_id join revision_answer_keys k on k.question_id = q.id
+  where q.id = p_question;
+$$;
+
+-- What goes into decisions.json. Run by hand on the practice database; the app never calls it.
+create or replace function _revision_decisions() returns jsonb
+language sql stable security definer set search_path = public, pg_temp as $$
+  select coalesce(jsonb_agg(jsonb_build_object('key', q.seed_key, 'decision', q.status, 'fingerprint', _revision_fingerprint(q.id),
+    'at', to_char(q.reviewed_at at time zone 'Africa/Nairobi', 'YYYY-MM-DD'), 'by', coalesce(p.full_name, 'an administrator'), 'note', q.review_note) order by q.seed_key), '[]'::jsonb)
+  from revision_questions q left join profiles p on p.id = q.reviewed_by
+  where q.seed_key is not null and q.origin = 'ai' and q.status in ('approved', 'rejected');
+$$;
+
+-- p_apply false only looks. A decision is repeated only for a question still waiting here whose every word is the same;
+-- a decision already made on this site is never changed.
+create or replace function revision_carry_decisions(p_admin uuid, p_items jsonb, p_apply boolean) returns jsonb
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  v_item jsonb; v_q revision_questions%rowtype; v_state text; v_done int := 0; v_out jsonb := '[]'::jsonb;
+begin
+  if not revision_is_admin(p_admin) then raise exception 'revision:not_allowed'; end if;
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) > 1000 then raise exception 'revision:bad_question'; end if;
+  for v_item in select value from jsonb_array_elements(p_items) loop
+    if coalesce(v_item ->> 'decision', '') not in ('approved', 'rejected') or coalesce(v_item ->> 'fingerprint', '') = '' then
+      raise exception 'revision:bad_question';
+    end if;
+    if p_apply then
+      select * into v_q from revision_questions where seed_key = v_item ->> 'key' and origin = 'ai' for update;
+    else
+      select * into v_q from revision_questions where seed_key = v_item ->> 'key' and origin = 'ai';
+    end if;
+    v_state := case when v_q.id is null then 'missing' when v_q.status <> 'in_review' then 'decided'
+                    when _revision_fingerprint(v_q.id) is distinct from v_item ->> 'fingerprint' then 'different' else 'ready' end;
+    if v_state = 'ready' and p_apply then
+      update revision_questions set status = v_item ->> 'decision', reviewed_by = p_admin, reviewed_at = now(), review_note = nullif(btrim(v_item ->> 'note'), '')
+      where id = v_q.id;
+      insert into revision_review_events (question_id, question_version, actor_id, action, note)
+      values (v_q.id, v_q.version, p_admin, case v_item ->> 'decision' when 'approved' then 'approve' else 'reject' end,
+              'Carried over from the practice site, where ' || coalesce(v_item ->> 'by', 'an administrator') || ' read it on ' || coalesce(v_item ->> 'at', 'an earlier day'));
+      v_done := v_done + 1;
+      v_state := 'decided';
+    end if;
+    v_out := v_out || jsonb_build_object('key', v_item ->> 'key', 'decision', v_item ->> 'decision', 'state', v_state, 'id', v_q.id, 'prompt', v_q.prompt, 'grade_code', v_q.grade_code,
+      'subject', (select name from subjects where id = v_q.subject_id), 'topic', (select name from revision_topics where id = v_q.topic_id));
+  end loop;
+  return jsonb_build_object('done', v_done, 'items', v_out);
+end;
+$$;
+
+-- ------------------------------------------------------------
 -- Papers and set assessments: writing
 -- ------------------------------------------------------------
 create or replace function revision_save_assessment(p_actor uuid, p_id uuid, p_data jsonb) returns uuid

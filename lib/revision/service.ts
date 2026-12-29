@@ -283,6 +283,14 @@ export const listEditors = (admin: Admin, actor: string) => call<EditorRow[]>(ad
 export const setEditor = (admin: Admin, actor: string, teacherId: string, on: boolean): Promise<Result> =>
   attempt("question access", async () => (await call(admin, "revision_set_editor", { p_admin: actor, p_teacher: teacherId, p_on: on }), {}));
 
+export interface Decision { key: string; decision: "approved" | "rejected"; fingerprint: string; at: string; by: string; note: string | null }
+export interface CarriedRow { key: string; decision: Decision["decision"]; state: "ready" | "decided" | "different" | "missing"; id: string | null; prompt: string | null; grade_code: string | null; subject: string | null; topic: string | null }
+/** Decisions made one by one on the practice site. Looking changes nothing. */
+export const lookAtDecisions = (admin: Admin, actor: string, decisions: Decision[]) =>
+  call<{ done: number; items: CarriedRow[] }>(admin, "revision_carry_decisions", { p_admin: actor, p_items: decisions, p_apply: false });
+export const carryDecisions = (admin: Admin, actor: string, decisions: Decision[]): Promise<Result<{ done: number }>> =>
+  attempt("carry decisions", async () => ({ done: (await call<{ done: number }>(admin, "revision_carry_decisions", { p_admin: actor, p_items: decisions, p_apply: true })).done }));
+
 /** Puts questions in the review queue. None of them is approved: an administrator does that, one by one after reading it. */
 export const importQuestions = (admin: Admin, actor: string, items: object[]): Promise<Result<{ added: number; skipped: number }>> =>
   attempt("import questions", async () => {

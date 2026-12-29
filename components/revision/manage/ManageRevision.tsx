@@ -8,11 +8,13 @@ import { isUuid } from "@/lib/messages/rules";
 import { createClient } from "@/lib/supabase/server";
 import { isAiOn } from "@/lib/revision/ai";
 import * as s from "@/lib/revision/service";
+import { DECISIONS } from "@/lib/revision/starter/decisions";
 import { one, revisionContext, whenReady } from "@/lib/revision/pages";
 import { ORIGIN_SHORT, STATUSES, assessmentLabel, type Origin } from "@/lib/revision/rules";
 import { GradeTabs, NotReady, Pager, PercentBar, ProgressView, RevisionHeader, dayText } from "../shared";
 import { RichText } from "../RichText";
 import { AiWriter, EditorAccess, StarterButton } from "./AdminTools";
+import { BringInButton } from "./BringIn";
 import { MarkingCard } from "./MarkingCard";
 import { NewPaperForm } from "./NewPaperForm";
 import { PaperBadge, PaperEditor, PublishButton } from "./PaperEditor";
@@ -48,6 +50,7 @@ export async function ManageRevision({ base, path, search }: { base: string; pat
   if (screen === "marking" && !id) return <Marking {...ctx} />;
   if (screen === "insights" && !id) return <InsightsScreen {...ctx} />;
   if (screen === "students") return id ? <Student {...ctx} id={id} /> : <Students {...ctx} />;
+  if (screen === "approvals" && !id && ctx.home.admin) return <Approvals {...ctx} />;
   if (ctx.home.manage) {
     if (screen === "questions") return id ? <Editor {...ctx} id={id} /> : <Questions {...ctx} />;
     if (screen === "topics" && !id) return <Topics {...ctx} />;
@@ -69,6 +72,7 @@ async function Home({ base, userId, admin, home }: Ctx) {
       { href: `${base}/topics`, icon: "🧭", title: "Topics", text: "Strands, sub-strands and outcomes" },
       { href: `${base}/papers`, icon: "📄", title: "Papers & mock exams", text: "Make a test from the bank" },
     ] : []),
+    ...(home.admin && DECISIONS.length > 0 ? [{ href: `${base}/approvals`, icon: "📥", title: "Bring in my approvals", text: "Decisions made on the practice site" }] : []),
     { href: `${base}/marking`, icon: "🖊️", title: "Written answers", text: `${home.to_mark} to check` },
     { href: `${base}/students`, icon: "🎓", title: "Student results", text: home.admin ? "Every student who has practised" : "Students enrolled with you" },
     { href: `${base}/insights`, icon: "💡", title: "Difficult topics", text: "What students find hard, without names" },
@@ -116,6 +120,43 @@ async function Questions({ base, userId, admin, home, sp }: Ctx) {
       <LinkButton href={query(`${base}/questions/new`, { topic: topicId })} variant="outline" className="self-start">+ Write a question</LinkButton>
       <ReviewList key={href(page)} items={list.items} base={base} userId={userId} admin={home.admin} />
       <Pager page={page} more={list.total > page * SIZE} href={href} />
+    </div>
+  );
+}
+
+const CARRIED = [
+  { state: "ready", title: "Ready to bring in", text: "Every word is the same as when it was read." },
+  { state: "different", title: "Not the same any more", text: "Something changed since it was read, so it stays hidden. Please review it here." },
+  { state: "missing", title: "Not on this site yet", text: "Press Add starter questions on the Revision Centre page first." },
+  { state: "decided", title: "Already decided on this site", text: "Nothing will change for these." },
+] as const;
+
+async function Approvals({ base, userId, admin }: Ctx) {
+  const { items } = await s.lookAtDecisions(admin, userId, DECISIONS);
+  const ready = items.filter((i) => i.state === "ready");
+  const approved = ready.filter((i) => i.decision === "approved").length;
+  return (
+    <div className="flex min-w-0 flex-col gap-4">
+      <RevisionHeader back={back(base)} title="Bring in my approvals" text="Starter questions an administrator already read, one by one, on the practice site." />
+      <BringInButton approved={approved} rejected={ready.length - approved} />
+      {CARRIED.map(({ state, title, text }) => {
+        const rows = items.filter((i) => i.state === state);
+        return rows.length > 0 && (
+          <Card key={state} className="flex flex-col gap-2">
+            <div><h2 className="font-head text-base font-bold">{title}: {rows.length}</h2><p className="text-sm text-ink-soft">{text}</p></div>
+            <details>
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-brand-cyan-deep">Show the questions</summary>
+              <ul className="flex flex-col divide-y divide-line text-sm">
+                {rows.map((i) => (
+                  <li key={i.key} className="py-2">
+                    {i.prompt ? <><p className="text-xs text-ink-faint">{gradeLabel(i.grade_code)} · {i.subject} · {i.topic}{i.decision === "rejected" ? " · rejected" : ""}</p><p><RichText text={i.prompt} /></p></> : <p className="text-ink-faint">{i.key}</p>}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </Card>
+        );
+      })}
     </div>
   );
 }

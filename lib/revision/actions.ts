@@ -86,6 +86,13 @@ export async function addStarterQuestions() {
     return service.importQuestions(admin, id, starterQuestions());
   });
 }
+/** Repeats the decisions that came with the app. The browser sends nothing, so it can't add a question to them. */
+export async function bringInDecisions() {
+  return asStaff("bring in decisions", async (admin, id) => {
+    const { DECISIONS } = await import("@/lib/revision/starter/decisions");
+    return service.carryDecisions(admin, id, DECISIONS);
+  });
+}
 export async function writeAiQuestions(input: { topicId: string; kind: QuestionKind; difficulty: Difficulty; count: number }) {
   return asStaff("AI questions", async (admin, id) => {
     const { writeQuestions } = await import("@/lib/revision/ai");
