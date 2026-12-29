@@ -45,7 +45,7 @@ export const assessmentLabel = (id: string) => labelIn(ASSESSMENT_KINDS, id);
 
 /** Said beside every question, so practice questions are never mistaken for official ones. */
 export const ORIGIN_LABEL: Record<Origin, string> = {
-  ai: "Original practice question (AI-written, checked by a person)",
+  ai: "Original practice question (AI-written, approved by MTH)",
   teacher: "Original practice question (written by a teacher)",
   official: "Official examination question",
 };
