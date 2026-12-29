@@ -23,7 +23,7 @@ const PARTS: Record<Drawing, { name: string; from: [number, number]; to: [number
   plant: [
     { name: "Flower", from: [120, 38], to: [190, 38] },
     { name: "Leaf", from: [150, 98], to: [190, 90] },
-    { name: "Stem", from: [122, 130], to: [190, 130] },
+    { name: "Stem", from: [103, 130], to: [190, 130] },
     { name: "Roots", from: [128, 185], to: [190, 185] },
   ],
   circuit: [
