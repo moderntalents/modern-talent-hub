@@ -70,6 +70,46 @@ describe("starter questions", () => {
   });
 });
 
+describe("written answers", () => {
+  const written = starterQuestions().filter((q) => q.points);
+  const mark = (q: (typeof written)[number], text: string) => markAnswer(q.kind, key({ points: q.points, model_answer: q.model_answer }), { text }, q.marks, q.prompt);
+  const at = (k: string, text: string) => mark(written.find((q) => q.key === k)!, text);
+
+  test("copying the question earns nothing, however it is copied", () => {
+    for (const q of written) {
+      const sentences = q.prompt.split(/(?<=[.?!:])\s+/).filter((s) => s.split(" ").length >= 4);
+      for (const copy of [q.prompt, q.prompt.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ""), `${q.prompt} I think so yes`, ...sentences]) assert.equal(mark(q, copy).marks, 0, `${q.key}: ${copy}`);
+    }
+  });
+  test("a right answer keeps full marks, also when the question is written out first", () => {
+    for (const q of written) for (const a of [q.model_answer!, `${q.prompt} ${q.model_answer}`]) assert.equal(mark(q, a).marks, q.marks, `${q.key}: ${a}`);
+    assert.equal(at("g4-kiswahili-nomino-na-vitenzi-4", "Paka, amelala").marks, 2);
+    assert.equal(at("g5-english-conjunctions-and-punctuation-4", "Although the road was muddy we arrived on time").marks, 2);
+    assert.equal(at("g4-english-the-lost-goat-4", "She is caring because every evening Kendi counted her goats.").marks, 2);
+  });
+  test("a right short answer doesn't wait for a teacher, unless the question asks for a difference", () => {
+    const waiting = written.filter((q) => q.kind === "short_answer" && mark(q, q.model_answer!).review);
+    assert.ok(waiting.every((q) => /difference|tofauti/i.test(q.prompt)), waiting.map((q) => q.key).join());
+    assert.equal(at("g4-science-technology-parts-of-a-plant-4", "They hold the plant so it does not fall and take in water").review, false);
+  });
+  test("a doubtful short answer goes to a teacher, with the reason", () => {
+    const doubtful: [string, string, RegExp][] = [
+      ["g4-mathematics-area-and-time-in-daily-life-4", "Area is 36 and distance around is 81", /swapped/],
+      ["g4-mathematics-place-value-4", "smallest is 8,520 and largest is 2,058", /swapped/],
+      ["g8-kiswahili-ushairi-4", "Vina ni idadi ya silabi, mizani ni sauti zinazofanana", /difference/],
+      ["g5-science-technology-heat-and-light-4", "Light does not travel in straight lines and my body blocks it", /opposite/],
+      ["g4-science-technology-parts-of-a-plant-4", "roots suck drinks from the ground for the plant", /other words/],
+      ["g4-english-the-lost-goat-4", "She took her torch at once and followed small hoof prints to the river", /quotation/],
+    ];
+    for (const [k, text, why] of doubtful) {
+      const m = at(k, text);
+      assert.equal(m.review, true, text);
+      assert.match(m.why ?? "", why);
+    }
+    for (const q of written) if (q.kind === "short_answer") assert.equal(mark(q, "I do not remember this one xyz").review, false, q.key);
+  });
+});
+
 describe("marking", () => {
   test("small differences in writing never make an answer wrong", () => {
     const yes = (a: string, b: string) => assert.equal(normalise(a), normalise(b), `${a} = ${b}`);

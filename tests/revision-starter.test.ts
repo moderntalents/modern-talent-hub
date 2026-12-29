@@ -45,4 +45,20 @@ describe("starter questions", () => {
       "select (select count(*)::int from revision_attempt_items where attempt_id = a.id) n, round(extract(epoch from deadline_at - started_at) / 60)::int minutes from revision_attempts a where id = $1", [r.id]);
     assert.deepEqual(rows, [{ n: 5, minutes: 8 }]); // a quarter of the 30 minutes for 20 questions, rounded up
   });
+
+  test("a doubtful short answer waits for a teacher with the reason, and the teacher's mark counts", async () => {
+    const q = (await db.query<{ id: string; version: number; topic_id: string }>("select id, version, topic_id from revision_questions where seed_key = 'g8-kiswahili-ushairi-4'")).rows[0];
+    assert.ok((await s.reviewQuestions(admin, ID.ADMIN, [{ id: q.id, version: q.version }], "approve", "")).ok);
+    const r = await s.startAttempt(admin, ID.S1, { requestId: randomUUID(), mode: "topic", topicId: q.topic_id });
+    assert.ok(r.ok);
+    assert.ok((await s.saveAnswer(admin, ID.S1, r.id, 1, { text: "Vina ni idadi ya silabi, mizani ni sauti zinazofanana" })).ok);
+    assert.ok((await s.submitAttempt(admin, ID.S1, r.id)).ok);
+    const queue = await s.getMarkingQueue(admin, ID.ADMIN);
+    assert.equal(queue.length, 1);
+    assert.match(queue[0].why ?? "", /swapped/);
+    assert.ok((await s.markWrittenAnswer(admin, ID.ADMIN, queue[0].id, 0, "Umebadilisha mizani na vina.")).ok);
+    assert.equal((await s.getMarkingQueue(admin, ID.ADMIN)).length, 0);
+    const { rows } = await db.query<{ marks: number; waiting: number }>("select marks_obtained::int marks, review_count waiting from revision_attempts where id = $1", [r.id]);
+    assert.deepEqual(rows, [{ marks: 0, waiting: 0 }]);
+  });
 });
