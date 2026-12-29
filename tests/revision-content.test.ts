@@ -96,6 +96,14 @@ describe("marking", () => {
     assert.equal(markAnswer("multiple_choice", o, null, 1).outcome, "unanswered");
     assert.equal(markAnswer("fill_blank", key({ accepted: ["Tana"] }), { text: "  " }, 1).outcome, "unanswered");
     assert.equal(markAnswer("fill_blank", key({ accepted: ["Tana"] }), { text: "river" }, 1).outcome, "incorrect");
+    const fill = (prompt: string, accepted: string, text: string) => markAnswer("fill_blank", key({ accepted: [accepted] }), { text }, 1, prompt).marks;
+    const area = "The area is ____ square centimetres. Use $\\pi = 3.14$.";
+    for (const text of ["314", "314 square centimetres", "314 sq cm", "314cm²"]) assert.equal(fill(area, "314", text), 1, text);
+    for (const text of ["314 cm", "314 m²", "31.4", "square centimetres"]) assert.equal(fill(area, "314", text), 0, text);
+    for (const text of ["KSh 680", "680/=", "sh 680"]) assert.equal(fill("The new price is KSh ____.", "680", text), 1, text);
+    assert.equal(fill("The carrying away of top soil is called soil ____.", "erosion", "soil erosion"), 1);
+    assert.equal(fill("The carrying away of top soil is called soil ____.", "erosion", "soil"), 0);
+    assert.equal(fill("They said that they ____ won.", "had", "have won"), 0);
     const p = key({ points: [{ text: "One", keywords: ["one"], marks: 1 }, { text: "Two", keywords: ["two"], marks: 2 }] });
     assert.deepEqual(markAnswer("short_answer", p, { text: "two" }, 3), { outcome: "partial", marks: 2, feedback: "You covered: Two. To earn more marks, add: One.", review: false });
     assert.equal(markAnswer("long_answer", p, { text: "one two" }, 3).review, true);

@@ -10,11 +10,14 @@ import { isAiOn } from "@/lib/revision/ai";
 import * as s from "@/lib/revision/service";
 import { DECISIONS } from "@/lib/revision/starter/decisions";
 import { one, revisionContext, whenReady } from "@/lib/revision/pages";
-import { ORIGIN_SHORT, STATUSES, assessmentLabel, type Origin } from "@/lib/revision/rules";
+import { ORIGIN_SHORT, STATUSES, assessmentLabel, durationText, markText, percentOf, type Origin } from "@/lib/revision/rules";
 import { GradeTabs, NotReady, Pager, PercentBar, ProgressView, RevisionHeader, dayText } from "../shared";
 import { RichText } from "../RichText";
+import { AnswerReview } from "../AnswerReview";
 import { AiWriter, EditorAccess, StarterButton } from "./AdminTools";
+import { AssignForm } from "./AssignForm";
 import { BringInButton } from "./BringIn";
+import { ChangeMarks } from "./ChangeMarks";
 import { MarkingCard } from "./MarkingCard";
 import { NewPaperForm } from "./NewPaperForm";
 import { PaperBadge, PaperEditor, PublishButton } from "./PaperEditor";
@@ -44,8 +47,13 @@ export async function ManageRevision({ base, path, search }: { base: string; pat
   const ready = await whenReady(() => s.getManageHome(admin, userId));
   if (!ready) return <NotReady title="Revision Centre" />;
   const ctx: Ctx = { base, userId, admin, home: ready, sp: search };
-  const [screen, id, ...rest] = path;
+  const [screen, id, sub, ...rest] = path;
   if (rest.length) notFound();
+  if (sub) {
+    if (screen === "students") return <StudentTest {...ctx} id={id} attemptId={sub} />;
+    if (screen === "papers" && sub === "students" && ctx.home.manage) return <Assign {...ctx} id={id} />;
+    notFound();
+  }
   if (!screen) return <Home {...ctx} />;
   if (screen === "marking" && !id) return <Marking {...ctx} />;
   if (screen === "insights" && !id) return <InsightsScreen {...ctx} />;
@@ -103,6 +111,7 @@ async function Questions({ base, userId, admin, home, sp }: Ctx) {
   const origin = pick(one(sp.origin), (x) => Object.hasOwn(ORIGIN_SHORT, x));
   const search = one(sp.q)?.trim() || null;
   const [list, subjects] = await Promise.all([s.listQuestions(admin, userId, { status, grade, subjectId, topicId, origin, search }, SIZE, (page - 1) * SIZE), getSubjects()]);
+  const similar = await s.getSimilar(admin, userId, list.items.filter((q) => q.status === "in_review").map((q) => q.id));
   const href = (n: number) => query(`${base}/questions`, { status, grade, subject: subjectId, topic: topicId, origin, q: search, page: n });
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -118,7 +127,7 @@ async function Questions({ base, userId, admin, home, sp }: Ctx) {
         </form>
       </Card>
       <LinkButton href={query(`${base}/questions/new`, { topic: topicId })} variant="outline" className="self-start">+ Write a question</LinkButton>
-      <ReviewList key={href(page)} items={list.items} base={base} userId={userId} admin={home.admin} />
+      <ReviewList key={href(page)} items={list.items} base={base} userId={userId} admin={home.admin} similar={similar} />
       <Pager page={page} more={list.total > page * SIZE} href={href} />
     </div>
   );
@@ -209,15 +218,15 @@ async function Papers({ base, userId, admin }: Ctx) {
   const [papers, subjects] = await Promise.all([s.listAssessments(admin, userId), getSubjects()]);
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <RevisionHeader back={back(base)} title="Papers & mock exams" text="Tests made from approved questions. Students see a paper once it is published." />
+      <RevisionHeader back={back(base)} title="Papers & mock exams" text="Tests made from approved questions. Publish one for the whole grade, or set it for students you choose." />
       <NewPaperForm subjects={subjects} base={base} />
       {papers.length === 0 && <EmptyState title="No papers yet" description="Choose a grade and subject above to make the first one." />}
       <ul className="flex flex-col gap-2">
         {papers.map((p) => (
           <li key={p.id}>
             <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0"><p className="font-semibold">{p.title}</p><p className="text-xs text-ink-faint">{assessmentLabel(p.kind)} · {gradeLabel(p.grade_code)} · {p.subject} · {p.questions} questions · taken {p.taken} time{p.taken === 1 ? "" : "s"}</p></div>
-              <div className="flex flex-wrap items-center gap-2">{p.can_edit ? <><LinkButton compact variant="outline" href={`${base}/papers/${p.id}`} ariaLabel={`Edit ${p.title}`}>Edit</LinkButton><PublishButton id={p.id} published={p.status === "published"} badge /></> : <PaperBadge published={p.status === "published"} />}</div>
+              <div className="min-w-0"><p className="font-semibold">{p.title}</p><p className="text-xs text-ink-faint">{assessmentLabel(p.kind)} · {gradeLabel(p.grade_code)} · {p.subject} · {p.questions} questions · taken {p.taken} time{p.taken === 1 ? "" : "s"}{p.assigned > 0 ? ` · set for ${p.assigned}` : ""}</p></div>
+              <div className="flex flex-wrap items-center gap-2">{p.can_assign && <LinkButton compact variant="outline" href={`${base}/papers/${p.id}/students`} ariaLabel={`Choose students for ${p.title}`}>Set for students</LinkButton>}{p.can_edit ? <><LinkButton compact variant="outline" href={`${base}/papers/${p.id}`} ariaLabel={`Edit ${p.title}`}>Edit</LinkButton><PublishButton id={p.id} published={p.status === "published"} badge /></> : <PaperBadge published={p.status === "published"} />}</div>
             </Card>
           </li>
         ))}
@@ -240,6 +249,20 @@ async function PaperScreen({ base, userId, admin, home, sp, id }: Ctx & { id: st
     <div className="flex min-w-0 flex-col gap-4">
       <RevisionHeader back={{ href: `${base}/papers`, label: "Papers & mock exams" }} title={paper ? paper.title : "New paper"} text={`${gradeLabel(grade)} · ${subject?.name ?? "Subject"}`} />
       {match ? <PaperEditor paper={paper} subjectId={subjectId} grade={grade} bank={bank} base={base} admin={home.admin} /> : <EmptyState title={`That subject isn't taught in ${gradeLabel(grade)}`} description="Go back and choose a subject for the same level of school." />}
+    </div>
+  );
+}
+
+async function Assign({ base, userId, admin, home, id }: Ctx & { id: string }) {
+  const list = isUuid(id) ? await s.getAssignments(admin, userId, id) : null;
+  if (!list) notFound();
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" });
+  return (
+    <div className="flex min-w-0 flex-col gap-4">
+      <RevisionHeader back={{ href: `${base}/papers`, label: "Papers & mock exams" }} title={list.title} text={`${gradeLabel(list.grade_code)} · ${list.published ? "Every student in the grade can take it. The ones you choose here also see it at the top of their page." : "Only the students you choose here can take it, until you publish it."}`} />
+      {list.students.length === 0 && <EmptyState title="No students to choose" description={home.admin ? "Students of this grade appear here." : "Students appear here when they are enrolled with you."} />}
+      <AssignForm paperId={id} grade={list.grade_code} students={list.students} base={base} today={today} />
+      {list.students.length === 300 && <p className="text-xs text-ink-faint">Showing the first 300 students. To reach everyone, publish the paper to the whole grade.</p>}
     </div>
   );
 }
@@ -278,7 +301,27 @@ async function Students({ base, userId, admin, home, sp }: Ctx) {
 async function Student({ base, userId, admin, id }: Ctx & { id: string }) {
   const p = isUuid(id) ? await s.getStudentReport(admin, userId, id) : null;
   if (!p) notFound();
-  return <div className="flex min-w-0 flex-col gap-5"><RevisionHeader back={{ href: `${base}/students`, label: "Student results" }} title={p.name} text="Practice results. Please keep them private." /><ProgressView p={p} staff /></div>;
+  return <div className="flex min-w-0 flex-col gap-5"><RevisionHeader back={{ href: `${base}/students`, label: "Student results" }} title={p.name} text="Practice results. Please keep them private." /><ProgressView p={p} staff resultHref={(a) => `${base}/students/${id}/${a}`} /></div>;
+}
+
+async function StudentTest({ base, userId, admin, home, id, attemptId }: Ctx & { id: string; attemptId: string }) {
+  const a = await s.getStaffAttempt(admin, userId, attemptId);
+  if (!a || a.student_id !== id) notFound();
+  return (
+    <div className="flex min-w-0 flex-col gap-4">
+      <RevisionHeader back={{ href: `${base}/students/${id}`, label: a.student_name }} title={a.title} text={`${a.student_name} · ${dayText(a.submitted_at!)} · ${markText(a.marks_obtained)} of ${a.total_marks} marks (${percentOf(a.marks_obtained, a.total_marks)}%) · ${durationText(a.seconds_taken)}`} />
+      {a.items.map((i) => {
+        const change = a.changes.find((c) => c.position === i.position);
+        const choice = i.question.kind === "multiple_choice" || i.question.kind === "true_false";
+        return (
+          <AnswerReview key={i.position} item={i} staff>
+            {change && <p className="text-xs text-ink-faint">Marked by {change.by ?? "a teacher"} on {dayText(change.at)}{change.first_marks !== null ? `. The computer first gave ${markText(change.first_marks)}` : ""}.</p>}
+            {i.outcome !== "unanswered" && (home.admin || !choice) && <ChangeMarks key={`${i.id}-${i.marks_awarded}`} id={i.id!} marks={i.marks} given={Number(i.marks_awarded)} feedback={i.feedback ?? null} />}
+          </AnswerReview>
+        );
+      })}
+    </div>
+  );
 }
 
 async function InsightsScreen({ base, userId, admin, sp }: Ctx) {

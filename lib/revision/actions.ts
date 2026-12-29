@@ -74,6 +74,12 @@ export async function saveAssessment(input: service.AssessmentInput) {
 export async function publishAssessment(assessmentId: string, on: boolean) {
   return asStaff("publish assessment", (admin, id) => service.publishAssessment(admin, id, assessmentId, on === true));
 }
+export async function assignPaper(assessmentId: string, studentIds: string[], due: string | null) {
+  return asStaff("assign paper", (admin, id) => service.assignPaper(admin, id, assessmentId, studentIds, due));
+}
+export async function unassignPaper(assessmentId: string, studentId: string) {
+  return asStaff("unassign paper", (admin, id) => service.unassignPaper(admin, id, assessmentId, studentId));
+}
 export async function markWrittenAnswer(itemId: string, marks: number, feedback: string) {
   return asStaff("mark answer", (admin, id) => service.markWrittenAnswer(admin, id, itemId, marks, feedback));
 }

@@ -116,6 +116,7 @@ create table revision_questions (
 create index revision_questions_live_idx on revision_questions (grade_code, subject_id, topic_id) where status = 'approved';
 create index revision_questions_list_idx on revision_questions (status, grade_code, subject_id, created_at desc, id);
 create index revision_questions_topic_idx on revision_questions (topic_id, status);
+create index revision_questions_hash_idx on revision_questions (content_hash);
 create trigger trg_revision_questions_updated_at before update on revision_questions
   for each row execute function set_updated_at();
 
@@ -187,6 +188,19 @@ create table revision_assessment_questions (
 );
 create index revision_assessment_questions_q_idx on revision_assessment_questions (question_id);
 
+-- A paper set for one student, by their own teacher or an administrator. It works whether or not the paper is
+-- published to the whole grade, so a teacher can give an exam to their own students only.
+create table revision_assignments (
+  assessment_id uuid not null references revision_assessments(id) on delete cascade,
+  student_id uuid not null references profiles(id) on delete cascade,
+  assigned_by uuid references profiles(id) on delete set null,
+  due_at timestamptz,
+  created_at timestamptz not null default now(),
+  primary key (assessment_id, student_id)
+);
+create index revision_assignments_student_idx on revision_assignments (student_id);
+create index revision_assignments_by_idx on revision_assignments (assigned_by);
+
 -- ------------------------------------------------------------
 -- Tests taken by students, their answers and results
 -- ------------------------------------------------------------
@@ -236,6 +250,7 @@ create table revision_attempt_items (
   answered_at timestamptz,
   outcome text check (outcome in ('correct', 'partial', 'incorrect', 'unanswered')),
   marks_awarded numeric(6,2) check (marks_awarded >= 0 and marks_awarded <= marks),
+  first_marks numeric(6,2),   -- what the computer gave, kept when a person changes the marks
   feedback text check (char_length(feedback) <= 2000),
   needs_review boolean not null default false,
   marked_by uuid references profiles(id) on delete set null,
@@ -383,6 +398,21 @@ begin
 end;
 $$;
 
+-- The same question typed again gives the same code: capitals, extra spaces, the last full stop or question mark, and
+-- the order of the answers make no difference. Signs inside the question do (7 + 5 is not 7 - 5).
+create or replace function _revision_plain(p_text text) returns text
+language sql immutable set search_path = public, pg_temp as $$
+  select lower(regexp_replace(regexp_replace(btrim(coalesce(p_text, '')), '\s+', ' ', 'g'), '[\s.?!:]+$', ''));
+$$;
+create or replace function _revision_hash(p_prompt text, p_options jsonb, p_figure text, p_accepted text[]) returns text
+language sql immutable set search_path = public, pg_temp as $$
+  select md5(jsonb_build_array(_revision_plain(p_prompt),
+    (select jsonb_agg(x order by x) from (select _revision_plain(o.value ->> 'text') || case when (o.value ->> 'correct')::boolean then ' *' else '' end as x
+       from jsonb_array_elements(p_options) o) y),
+    coalesce(p_figure, ''),
+    (select jsonb_agg(x order by x) from (select distinct _revision_plain(a) as x from unnest(p_accepted) a) z))::text);
+$$;
+
 -- Writes a question with its options and answer key, after checking it is complete. Always ends "in review".
 create or replace function _revision_write_question(p_id uuid, p_topic uuid, p_data jsonb, p_origin text, p_actor uuid, p_seed_key text)
 returns uuid
@@ -433,8 +463,10 @@ begin
     raise exception 'revision:bad_question';
   end if;
 
-  v_hash := md5(lower(btrim(p_data ->> 'prompt')) || v_options::text || coalesce(p_data ->> 'figure', '') || array_to_string(v_accepted, '|'));
-  if exists (select 1 from revision_questions where topic_id = p_topic and content_hash = v_hash and id is distinct from p_id) then
+  v_hash := _revision_hash(p_data ->> 'prompt', v_options, p_data ->> 'figure', v_accepted);
+  -- Looked for in the whole subject and grade, not only this topic.
+  if exists (select 1 from revision_questions where content_hash = v_hash and subject_id = v_topic.subject_id and grade_code = v_topic.grade_code
+             and id is distinct from p_id) then
     raise exception 'revision:duplicate';
   end if;
 
@@ -473,6 +505,37 @@ begin
   insert into revision_review_events (question_id, question_version, actor_id, action)
   values (v_id, v_version, p_actor, case when p_id is null then 'created' else 'edited' end);
   return v_id;
+end;
+$$;
+
+-- The words that make two questions alike: the question and its right answer, without a long quoted reading passage
+-- (many questions can share one).
+create or replace function _revision_words(p_text text) returns text[]
+language sql immutable set search_path = public, pg_temp as $$
+  select coalesce(array_agg(distinct w), '{}') from regexp_split_to_table(lower(regexp_replace(p_text, '"[^"]{60,}"', ' ', 'g')), '[^[:alnum:]]+') w where w <> '';
+$$;
+
+-- For the reviewer: other questions of the same subject and grade that share at least 7 in 10 of their words.
+-- Only a warning. Exact copies never get this far.
+create or replace function revision_similar(p_actor uuid, p_ids jsonb) returns jsonb
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+begin
+  perform _revision_require_manager(p_actor);
+  if jsonb_typeof(p_ids) <> 'array' or jsonb_array_length(p_ids) > 100 then raise exception 'revision:bad_question'; end if;
+  return (
+    with asked as materialized (select id, subject_id, grade_code from revision_questions where id in (select value::uuid from jsonb_array_elements_text(p_ids))),
+    bank as materialized (
+      select q.id, q.subject_id, q.grade_code, q.prompt, q.status, t.name as topic,
+             _revision_words(q.prompt || ' ' || coalesce((select o.body from revision_options o where o.question_id = q.id and o.is_correct), k.accepted[1], '')) as words
+      from revision_questions q join revision_topics t on t.id = q.topic_id join revision_answer_keys k on k.question_id = q.id
+      where q.status <> 'rejected' and (q.subject_id, q.grade_code) in (select subject_id, grade_code from asked)
+         or q.id in (select id from asked)
+    )
+    select coalesce(jsonb_agg(jsonb_build_object('for', m.id, 'id', b.id, 'prompt', b.prompt, 'topic', b.topic, 'status', b.status) order by m.id, b.id), '[]'::jsonb)
+    from asked a join bank m on m.id = a.id
+    join bank b on b.id <> m.id and b.subject_id = m.subject_id and b.grade_code = m.grade_code and b.status <> 'rejected'
+    cross join lateral (select count(*) as same from (select unnest(m.words) intersect select unnest(b.words)) x) c
+    where c.same >= 0.7 * (cardinality(m.words) + cardinality(b.words) - c.same) and c.same > 0);
 end;
 $$;
 
@@ -683,6 +746,95 @@ begin
 end;
 $$;
 
+-- Sets a paper for chosen students, or changes the date for ones who already have it. A teacher may choose only students
+-- enrolled with them now, and only their own papers or published ones. Returns how many students have it from this call.
+create or replace function revision_assign(p_actor uuid, p_assessment uuid, p_students jsonb, p_due timestamptz) returns int
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_paper revision_assessments%rowtype; v_admin boolean := revision_is_admin(p_actor); v_n int; v_ids uuid[];
+begin
+  perform _revision_require_manager(p_actor);
+  select * into v_paper from revision_assessments where id = p_assessment;
+  if not found then raise exception 'revision:not_found'; end if;
+  if not v_admin and v_paper.status <> 'published' and v_paper.created_by is distinct from p_actor then raise exception 'revision:not_allowed'; end if;
+  select array_agg(distinct value::uuid) into v_ids from jsonb_array_elements_text(p_students);
+  if coalesce(cardinality(v_ids), 0) not between 1 and 300 then raise exception 'revision:no_students'; end if;
+  if p_due is not null and p_due <= now() then raise exception 'revision:bad_date'; end if;
+  if not exists (select 1 from revision_assessment_questions aq join revision_questions q on q.id = aq.question_id and q.status = 'approved'
+                 where aq.assessment_id = p_assessment) then raise exception 'revision:no_questions'; end if;
+  if exists (select 1 from unnest(v_ids) x(id) where not (revision_teaches(p_actor, x.id) or (v_admin and age_cleared(x.id)
+             and exists (select 1 from profiles p where p.id = x.id and p.role = 'student')))) then
+    raise exception 'revision:not_your_student';
+  end if;
+  insert into revision_assignments (assessment_id, student_id, assigned_by, due_at)
+  select p_assessment, x.id, p_actor, p_due from unnest(v_ids) x(id)
+  -- Someone else's choice of date for the same student stands, unless an administrator changes it.
+  on conflict (assessment_id, student_id) do update set due_at = excluded.due_at, assigned_by = excluded.assigned_by
+    where revision_assignments.assigned_by is not distinct from p_actor or revision_assignments.assigned_by is null or v_admin;
+  get diagnostics v_n = row_count;
+  return v_n;
+end;
+$$;
+
+create or replace function revision_unassign(p_actor uuid, p_assessment uuid, p_student uuid) returns void
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  perform _revision_require_manager(p_actor);
+  delete from revision_assignments where assessment_id = p_assessment and student_id = p_student
+    and (assigned_by = p_actor or revision_is_admin(p_actor));
+  if not found then raise exception 'revision:not_found'; end if;
+end;
+$$;
+
+-- The students this person may set the paper for, and how those who have it are doing. The result is the first test
+-- handed in after it was set: the answers are shown after that, so a later try says less.
+create or replace function revision_assignment_list(p_actor uuid, p_assessment uuid) returns jsonb
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare v_paper revision_assessments%rowtype; v_admin boolean := revision_is_admin(p_actor);
+begin
+  perform _revision_require_manager(p_actor);
+  select * into v_paper from revision_assessments where id = p_assessment;
+  if not found or (not v_admin and v_paper.status <> 'published' and v_paper.created_by is distinct from p_actor) then return null; end if;
+  return jsonb_build_object('title', v_paper.title, 'grade_code', v_paper.grade_code, 'published', v_paper.status = 'published', 'students', (
+    select coalesce(jsonb_agg(to_jsonb(r) order by (r.assigned_at is null), (r.grade_code is distinct from v_paper.grade_code), lower(r.name), r.id), '[]'::jsonb) from (
+      select p.id, p.full_name as name, sp.grade_code, g.created_at as assigned_at, g.due_at,
+             (v_admin or g.assigned_by is not distinct from p_actor or g.assigned_by is null) as can_change,
+             f.id as attempt_id, f.submitted_at as done_at, coalesce(g.due_at < coalesce(f.submitted_at, now()), false) as late, round(100 * f.marks_obtained / nullif(f.total_marks, 0))::int as percent
+      from profiles p
+      left join student_profiles sp on sp.profile_id = p.id
+      left join revision_assignments g on g.assessment_id = p_assessment and g.student_id = p.id
+      left join lateral (select a.id, a.submitted_at, a.marks_obtained, a.total_marks from revision_attempts a
+        where a.student_id = p.id and a.assessment_id = p_assessment and a.status = 'submitted' and a.started_at >= g.created_at
+        order by a.submitted_at limit 1) f on true
+      where p.role = 'student' and case when v_admin then age_cleared(p.id) and (g.student_id is not null or sp.grade_code = v_paper.grade_code)
+        else p.id in (select student_id from subscriptions where teacher_id = p_actor) and revision_teaches(p_actor, p.id) end
+      order by (g.created_at is null), (sp.grade_code is distinct from v_paper.grade_code), lower(p.full_name), p.id limit 300) r));
+end;
+$$;
+
+-- What a student has been set. Finished ones drop off after two weeks.
+create or replace function revision_my_assignments(p_student uuid) returns jsonb
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+begin
+  perform _revision_require_student(p_student);
+  return (select coalesce(jsonb_agg(to_jsonb(r) order by (r.done_at is not null), r.due_at nulls last, r.title, r.id), '[]'::jsonb) from (
+    select a.id, a.title, s.name as subject, a.duration_minutes as minutes, q.n as questions, q.marks, g.due_at, b.full_name as set_by,
+           f.id as attempt_id, f.submitted_at as done_at, coalesce(g.due_at < coalesce(f.submitted_at, now()), false) as late,
+           (select t.id from revision_attempts t where t.student_id = p_student and t.assessment_id = a.id and t.status <> 'submitted'
+              and (t.deadline_at is null or t.deadline_at > now()) order by t.started_at desc limit 1) as open_id
+    from revision_assignments g
+    join revision_assessments a on a.id = g.assessment_id
+    join subjects s on s.id = a.subject_id
+    left join profiles b on b.id = g.assigned_by
+    join lateral (select count(*) n, sum(q.marks) marks from revision_assessment_questions aq join revision_questions q on q.id = aq.question_id
+                  where aq.assessment_id = a.id and q.status = 'approved') q on q.n > 0
+    left join lateral (select t.id, t.submitted_at from revision_attempts t
+      where t.student_id = p_student and t.assessment_id = a.id and t.status = 'submitted' and t.started_at >= g.created_at
+      order by t.submitted_at limit 1) f on true
+    where g.student_id = p_student and (f.submitted_at is null or f.submitted_at > now() - interval '14 days')
+    order by (f.submitted_at is not null), g.due_at nulls last limit 50) r);
+end;
+$$;
+
 -- ------------------------------------------------------------
 -- Taking a test
 -- ------------------------------------------------------------
@@ -701,7 +853,8 @@ begin
   if found then return v_id; end if;
 
   if p_mode = 'assessment' then
-    select * into v_paper from revision_assessments where id = p_assessment and status = 'published';
+    select * into v_paper from revision_assessments a where a.id = p_assessment
+      and (a.status = 'published' or exists (select 1 from revision_assignments g where g.assessment_id = a.id and g.student_id = p_student));
     if not found then raise exception 'revision:not_found'; end if;
     v_grade := v_paper.grade_code; v_subject := v_paper.subject_id; v_minutes := v_paper.duration_minutes; v_title := v_paper.title;
   elsif p_mode = 'topic' then
@@ -865,7 +1018,7 @@ begin
     where id = p_attempt;
   end if;
   return (select jsonb_agg(jsonb_build_object('position', position, 'marks', marks, 'kind', question ->> 'kind',
-            'response', response, 'answer_key', answer_key) order by position)
+            'prompt', question ->> 'prompt', 'response', response, 'answer_key', answer_key) order by position)
           from revision_attempt_items where attempt_id = p_attempt);
 end;
 $$;
@@ -913,7 +1066,7 @@ begin
   if v_a.status = 'submitted' then return; end if; -- sent twice: the first result stands
   if v_a.status <> 'marking' then raise exception 'revision:not_closed'; end if;
   update revision_attempt_items i set
-    outcome = m.value ->> 'outcome', marks_awarded = (m.value ->> 'marks')::numeric,
+    outcome = m.value ->> 'outcome', marks_awarded = (m.value ->> 'marks')::numeric, first_marks = (m.value ->> 'marks')::numeric,
     feedback = m.value ->> 'feedback', needs_review = coalesce((m.value ->> 'review')::boolean, false), marked_at = now()
   from jsonb_array_elements(p_marks) m
   where i.attempt_id = p_attempt and i.position = (m.value ->> 'position')::int;
@@ -1033,13 +1186,19 @@ begin
 end;
 $$;
 
+-- Changes the marks of one answer, from the marking list or from the student's test. Written answers and filled blanks:
+-- the student's own teacher, or an administrator. A chosen option: only an administrator, for a question that was wrong.
+-- Teachers with question access may also do the first check of any written answer in the marking list.
 create or replace function revision_mark_answer(p_actor uuid, p_item uuid, p_marks numeric, p_feedback text) returns void
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_i revision_attempt_items%rowtype;
 begin
   select i.* into v_i from revision_attempt_items i join revision_attempts a on a.id = i.attempt_id and a.status = 'submitted' where i.id = p_item for update of i;
-  if not found or not (revision_can_manage(p_actor) or revision_teaches(p_actor, v_i.student_id)) then raise exception 'revision:not_found'; end if;
-  if v_i.question ->> 'kind' not in ('short_answer', 'long_answer') or v_i.outcome = 'unanswered' then raise exception 'revision:not_found'; end if;
+  if not found or not (revision_is_admin(p_actor) or revision_teaches(p_actor, v_i.student_id) or (v_i.needs_review and revision_can_manage(p_actor))) then
+    raise exception 'revision:not_found';
+  end if;
+  if v_i.outcome = 'unanswered' then raise exception 'revision:not_found'; end if;
+  if v_i.question ->> 'kind' in ('multiple_choice', 'true_false') and not revision_is_admin(p_actor) then raise exception 'revision:admin_marks'; end if;
   if p_marks is null or p_marks < 0 or p_marks > v_i.marks then raise exception 'revision:bad_marks'; end if;
   if char_length(p_feedback) > 2000 then raise exception 'revision:bad_answer'; end if;
   update revision_attempt_items set marks_awarded = p_marks, feedback = coalesce(nullif(btrim(p_feedback), ''), feedback), needs_review = false,
@@ -1100,6 +1259,20 @@ language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
   if not (revision_is_admin(p_actor) or revision_teaches(p_actor, p_student)) then return null; end if;
   return (select _revision_student_json(p_student) || jsonb_build_object('name', p.full_name) from profiles p where p.id = p_student and p.role = 'student');
+end;
+$$;
+
+-- One finished test with every answer, for the student's own teacher or an administrator. Null for anyone else.
+create or replace function revision_staff_attempt(p_actor uuid, p_attempt uuid) returns jsonb
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+declare v_student uuid;
+begin
+  select student_id into v_student from revision_attempts where id = p_attempt and status = 'submitted';
+  if v_student is null or not (revision_is_admin(p_actor) or revision_teaches(p_actor, v_student)) then return null; end if;
+  return _revision_attempt_json(p_attempt) || jsonb_build_object('student_id', v_student, 'student_name', (select full_name from profiles where id = v_student),
+    -- Only answers whose marks a person has changed: what the computer gave, and who changed it.
+    'changes', (select coalesce(jsonb_agg(jsonb_build_object('position', i.position, 'first_marks', i.first_marks, 'by', p.full_name, 'at', i.marked_at) order by i.position), '[]'::jsonb)
+                from revision_attempt_items i join profiles p on p.id = i.marked_by where i.attempt_id = p_attempt));
 end;
 $$;
 
@@ -1207,6 +1380,8 @@ begin
   return (select coalesce(jsonb_agg(to_jsonb(r) order by r.created_at desc, r.id), '[]'::jsonb) from (
     select a.id, a.title, a.kind, a.status, a.grade_code, s.name as subject, a.duration_minutes, a.created_at,
            (revision_is_admin(p_actor) or (a.created_by = p_actor and a.kind <> 'past_paper')) as can_edit,
+           (revision_is_admin(p_actor) or a.created_by = p_actor or a.status = 'published') as can_assign,
+           (select count(*) from revision_assignments g where g.assessment_id = a.id and (g.assigned_by = p_actor or revision_is_admin(p_actor))) as assigned,
            (select count(*) from revision_assessment_questions aq join revision_questions q on q.id = aq.question_id and q.status = 'approved'
             where aq.assessment_id = a.id) as questions,
            (select count(*) from revision_attempts t where t.assessment_id = a.id and t.status = 'submitted') as taken
@@ -1243,6 +1418,8 @@ begin
   delete from revision_attempts where student_id = p_user;
   delete from revision_topic_progress where student_id = p_user;
   delete from revision_editors where teacher_id = p_user;
+  delete from revision_assignments where student_id = p_user;
+  update revision_assignments set assigned_by = null where assigned_by = p_user;
   update revision_questions set created_by = null where created_by = p_user;
   update revision_questions set reviewed_by = null where reviewed_by = p_user;
   update revision_review_events set actor_id = null where actor_id = p_user;

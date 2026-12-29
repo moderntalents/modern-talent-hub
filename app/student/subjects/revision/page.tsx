@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { GradePicker } from "../GradePicker";
 import { StartButton } from "@/components/revision/StartButton";
-import { GradeTabs, NotReady, PercentBar, RevisionHeader, subjectColour, subjectIcon } from "@/components/revision/shared";
+import { GradeTabs, NotReady, PercentBar, RevisionHeader, dayText, subjectColour, subjectIcon } from "@/components/revision/shared";
 import { LinkButton } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { Badge, Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { gradeLabel } from "@/lib/education";
-import { getCatalogue, getMyProgress } from "@/lib/revision/service";
+import { getCatalogue, getMyAssignments, getMyProgress } from "@/lib/revision/service";
 import { one, revisionContext, studentGrade, whenReady, type Search } from "@/lib/revision/pages";
 
 export const dynamic = "force-dynamic";
@@ -18,9 +18,9 @@ const BASE = "/student/subjects/revision";
 export default async function RevisionHome({ searchParams }: { searchParams: Search }) {
   const { userId, admin } = await revisionContext();
   const { grade, mine } = await studentGrade(userId, one((await searchParams).grade));
-  const data = await whenReady(() => Promise.all([grade ? getCatalogue(admin, grade) : [], getMyProgress(admin, userId)]));
+  const data = await whenReady(() => Promise.all([grade ? getCatalogue(admin, grade) : [], getMyProgress(admin, userId), getMyAssignments(admin, userId)]));
   if (!data) return <NotReady />;
-  const [subjects, progress] = data;
+  const [subjects, progress, set] = data;
   const g = `grade=${grade}`;
   const ready = subjects.filter((s) => s.questions > 0);
   const weak = progress.topics.filter((t) => t.grade === grade && t.percent < 80);
@@ -50,6 +50,28 @@ export default async function RevisionHome({ searchParams }: { searchParams: Sea
           </div>
           <LinkButton href={`${BASE}/test/${unfinished.id}`}>Continue</LinkButton>
         </Card>
+      )}
+
+      {set.length > 0 && (
+        <section aria-labelledby="set-title" className="flex flex-col gap-2">
+          <h2 id="set-title" className="font-head text-lg font-extrabold">Set for you</h2>
+          <ul className="grid gap-3 md:grid-cols-2">
+            {set.map((p) => (
+              <li key={p.id}>
+                <Card className="flex h-full flex-col gap-2 border-brand-cyan-deep">
+                  <div className="flex items-start justify-between gap-2"><p className="font-semibold">{p.title}</p>{p.done_at ? <Badge tone="success">Done</Badge> : p.late && <Badge tone="warning">Late</Badge>}</div>
+                  <p className="text-xs text-ink-faint">{p.subject} · {p.questions} question{p.questions === 1 ? "" : "s"} · {p.marks} marks · {p.minutes ? `${p.minutes} minute${p.minutes === 1 ? "" : "s"}` : "no clock"}</p>
+                  <p className="text-sm text-ink-soft">{p.set_by ? `From ${p.set_by}. ` : ""}{p.due_at ? `Finish by ${dayText(p.due_at)}.` : ""}</p>
+                  <div className="mt-auto pt-1">
+                    {p.open_id ? <LinkButton href={`${BASE}/test/${p.open_id}`}>Continue</LinkButton>
+                      : p.attempt_id ? <LinkButton variant="outline" href={`${BASE}/results/${p.attempt_id}`}>See my result</LinkButton>
+                      : <StartButton choice={{ mode: "assessment", assessmentId: p.id }}>{p.minutes ? "Start the clock" : "Start"}</StartButton>}
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {!mine && <Card className="flex flex-col gap-2"><p className="text-sm font-semibold">Choose your grade to see your subjects</p><GradePicker /></Card>}

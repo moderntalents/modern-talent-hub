@@ -215,6 +215,21 @@ export interface Paper {
   questions: number;
   marks: number;
 }
+/** A paper a teacher or administrator has set for this student. */
+export interface SetPaper {
+  id: string;
+  title: string;
+  subject: string;
+  minutes: number | null;
+  questions: number;
+  marks: number;
+  due_at: string | null;
+  set_by: string | null;
+  done_at: string | null;
+  late: boolean;
+  attempt_id: string | null;
+  open_id: string | null;
+}
 export interface ResultRow {
   id: string;
   title: string;
@@ -234,6 +249,13 @@ export interface StudentProgress {
 }
 export interface MyProgress extends StudentProgress {
   unfinished: { id: string; title: string; started_at: string; question_count: number; answered: number; expired: boolean | null }[];
+}
+
+/** The end of a chosen day in Kenya, as a time. Null for no date; undefined if it isn't a date. */
+export function endOfDay(date: string | null | undefined): string | null | undefined {
+  if (!date) return null;
+  const time = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T23:59:59+03:00`) : null;
+  return time && !Number.isNaN(time.getTime()) ? time.toISOString() : undefined;
 }
 
 export const percentOf = (got: number | null, total: number): number => (total > 0 ? Math.round((100 * Number(got ?? 0)) / total) : 0);
@@ -262,7 +284,7 @@ const MESSAGES: Record<string, string> = {
   one_at_a_time: "Questions written by AI and official questions are approved one at a time, after reading each one.",
   own_question: "Someone else needs to approve a question you wrote.",
   changed: "Someone changed this question while you were looking at it. Reload the page and check it again.",
-  duplicate: "That question is already in the bank for this topic.",
+  duplicate: "That question is already in the bank for this subject and grade.",
   topic_names: "Please fill in the strand, sub-strand and topic.",
   topic_missing: "Please choose a topic.",
   grade_mismatch: "That subject isn't taught in that grade.",
@@ -279,6 +301,10 @@ const MESSAGES: Record<string, string> = {
   bad_mode: "That test can't be started. Please choose again.",
   bad_answer: "That answer couldn't be saved. Please try again.",
   bad_marks: "The marks must be between 0 and the marks for the question.",
+  admin_marks: "Only an administrator can change the marks of a multiple-choice or true/false answer.",
+  not_your_student: "You can only choose students who are enrolled with you now.",
+  no_students: "Please choose at least one student.",
+  bad_date: "Please choose a date that has not passed.",
   already_submitted: "This test has already been submitted.",
   time_up: "Time is up. Your saved answers are being submitted.",
   not_closed: "We couldn't finish marking. Please try again.",

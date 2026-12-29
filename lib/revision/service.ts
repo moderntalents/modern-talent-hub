@@ -11,9 +11,9 @@ import { isUuid } from "@/lib/messages/rules";
 import { IMAGE_BUCKET, isFigure, isImagePath } from "@/lib/revision/figures";
 import { markAnswer } from "@/lib/revision/marking";
 import {
-  ASSESSMENT_KINDS, DIFFICULTIES, EXAM, KINDS, MINUTES_PER_QUESTION, friendlyRevisionError, isRevisionMissing, reasonOf,
+  ASSESSMENT_KINDS, DIFFICULTIES, EXAM, KINDS, MINUTES_PER_QUESTION, endOfDay, friendlyRevisionError, isRevisionMissing, reasonOf,
   type AnswerKey, type Attempt, type CatalogueSubject, type Difficulty, type ManagedQuestion, type ManagedTopic, type Mode, type MyProgress,
-  type Paper, type QuestionData, type QuestionKind, type Response, type ResultRow, type StudentProgress, type TopicRow,
+  type Paper, type QuestionData, type QuestionKind, type Response, type ResultRow, type SetPaper, type StudentProgress, type TopicRow,
 } from "@/lib/revision/rules";
 
 export type Admin = ReturnType<typeof createAdminClient>;
@@ -56,6 +56,8 @@ export const getTopics = (admin: Admin, studentId: string, grade: string, subjec
 export const getPapers = (admin: Admin, grade: string) => call<Paper[]>(admin, "revision_papers", { p_grade: grade });
 export const getMyResults = (admin: Admin, studentId: string, limit: number, offset: number) =>
   call<ResultRow[]>(admin, "revision_my_results", { p_student: studentId, p_limit: limit, p_offset: offset });
+
+export const getMyAssignments = (admin: Admin, studentId: string) => call<SetPaper[]>(admin, "revision_my_assignments", { p_student: studentId });
 
 /** Also finishes any timed test whose time ran out while the student was away. */
 export async function getMyProgress(admin: Admin, studentId: string): Promise<MyProgress> {
@@ -120,7 +122,7 @@ export async function saveAnswer(admin: Admin, studentId: string, attemptId: str
   });
 }
 
-type ToMark = { position: number; marks: number; kind: QuestionKind; response: Response; answer_key: AnswerKey };
+type ToMark = { position: number; marks: number; kind: QuestionKind; response: Response; answer_key: AnswerKey; prompt?: string };
 
 /** Closes, marks and records the test. Safe to repeat: a second tap, or a retry after a lost connection, changes nothing. */
 export async function submitAttempt(admin: Admin, studentId: string, attemptId: string): Promise<Result> {
@@ -128,7 +130,7 @@ export async function submitAttempt(admin: Admin, studentId: string, attemptId: 
   return attempt("submit test", async () => {
     const items = await call<ToMark[] | null>(admin, "revision_close_attempt", { p_student: studentId, p_attempt: attemptId });
     if (items) {
-      const marks = items.map((i) => ({ position: i.position, ...markAnswer(i.kind, i.answer_key, i.response, i.marks) }));
+      const marks = items.map((i) => ({ position: i.position, ...markAnswer(i.kind, i.answer_key, i.response, i.marks, i.prompt) }));
       await call(admin, "revision_finish_attempt", { p_student: studentId, p_attempt: attemptId, p_marks: marks });
     }
     return {};
@@ -167,6 +169,9 @@ export const listQuestions = (admin: Admin, actor: string, f: QuestionFilter, li
     p_actor: actor, p_status: f.status ?? null, p_grade: f.grade ?? null, p_subject: f.subjectId ?? null, p_topic: f.topicId ?? null,
     p_origin: f.origin ?? null, p_search: f.search?.slice(0, 100) ?? null, p_limit: limit, p_offset: offset,
   });
+export interface SimilarRow { for: string; id: string; prompt: string; topic: string; status: ManagedQuestion["status"] }
+/** Questions of the same subject and grade that look much like these: a warning for the reviewer. */
+export const getSimilar = async (admin: Admin, actor: string, ids: string[]) => (ids.length ? call<SimilarRow[]>(admin, "revision_similar", { p_actor: actor, p_ids: ids }) : []);
 export const getQuestion = (admin: Admin, actor: string, id: string) => call<ManagedQuestion | null>(admin, "revision_question", { p_actor: actor, p_id: id });
 export const listManagedTopics = (admin: Admin, actor: string, grade: string | null, subjectId: string | null) =>
   call<ManagedTopic[]>(admin, "revision_manage_topics", { p_actor: actor, p_grade: grade, p_subject: subjectId });
@@ -224,7 +229,7 @@ export async function saveTopic(admin: Admin, actor: string, t: TopicInput): Pro
   }));
 }
 
-export interface AssessmentRow { id: string; title: string; kind: string; status: "draft" | "published"; grade_code: string; subject: string; duration_minutes: number | null; can_edit: boolean; questions: number; taken: number }
+export interface AssessmentRow { id: string; title: string; kind: string; status: "draft" | "published"; grade_code: string; subject: string; duration_minutes: number | null; can_edit: boolean; can_assign: boolean; assigned: number; questions: number; taken: number }
 export interface AssessmentFull { id: string; title: string; kind: string; status: string; subject_id: string; grade_code: string; duration_minutes: number | null; instructions: string | null; permission_note: string | null; question_ids: string[] }
 export interface AssessmentInput { id: string | null; title: string; kind: string; subjectId: string; grade: string; minutes: number | null; instructions: string; permission: string; questionIds: string[] }
 export const listAssessments = (admin: Admin, actor: string) => call<AssessmentRow[]>(admin, "revision_manage_assessments", { p_actor: actor });
@@ -247,6 +252,30 @@ export async function saveAssessment(admin: Admin, actor: string, a: AssessmentI
 }
 export const publishAssessment = (admin: Admin, actor: string, id: string, on: boolean): Promise<Result> =>
   attempt("publish assessment", async () => (await call(admin, "revision_publish_assessment", { p_actor: actor, p_id: id, p_on: on }), {}));
+
+export interface AssignStudent {
+  id: string; name: string; grade_code: string | null; assigned_at: string | null; due_at: string | null; can_change: boolean;
+  attempt_id: string | null; done_at: string | null; late: boolean; percent: number | null;
+}
+export interface AssignmentList { title: string; grade_code: string; published: boolean; students: AssignStudent[] }
+export const getAssignments = (admin: Admin, actor: string, id: string) => call<AssignmentList | null>(admin, "revision_assignment_list", { p_actor: actor, p_assessment: id });
+/** `due` is a day such as 2027-01-31, or nothing. The paper is due at the end of that day in Kenya. */
+export async function assignPaper(admin: Admin, actor: string, id: string, studentIds: string[], due: string | null): Promise<Result<{ done: number }>> {
+  if (!isUuid(id)) return fail("not_found");
+  if (!Array.isArray(studentIds) || !studentIds.length || studentIds.length > 300 || !studentIds.every((x) => isUuid(x))) return fail("no_students");
+  const until = endOfDay(due);
+  if (until === undefined) return fail("bad_date");
+  return attempt("assign paper", async () => ({ done: await call<number>(admin, "revision_assign", { p_actor: actor, p_assessment: id, p_students: studentIds, p_due: until }) }));
+}
+export async function unassignPaper(admin: Admin, actor: string, id: string, studentId: string): Promise<Result> {
+  if (!isUuid(id) || !isUuid(studentId)) return fail("not_found");
+  return attempt("unassign paper", async () => (await call(admin, "revision_unassign", { p_actor: actor, p_assessment: id, p_student: studentId }), {}));
+}
+
+export interface StaffAttempt extends Attempt { student_id: string; student_name: string; changes: { position: number; first_marks: number | null; by: string | null; at: string }[] }
+/** One finished test with every answer, for the student's own teacher or an administrator. */
+export const getStaffAttempt = async (admin: Admin, actor: string, attemptId: string) =>
+  isUuid(attemptId) ? call<StaffAttempt | null>(admin, "revision_staff_attempt", { p_actor: actor, p_attempt: attemptId }) : null;
 
 export interface MarkingRow {
   id: string; marks: number; marks_awarded: number; feedback: string | null; grade_code: string; student_name: string | null;

@@ -52,7 +52,7 @@ before(async () => {
 describe("access", () => {
   test("a browser can't read or change any table, or run any function, whoever is signed in", async () => {
     const tables = (await db.query<{ t: string }>("select relname t from pg_class where relkind='r' and relnamespace='public'::regnamespace and relname like 'revision\\_%'")).rows;
-    assert.equal(tables.length, 15);
+    assert.equal(tables.length, 16);
     for (const actor of ["anon" as const, { id: S1 }, { id: T1 }, { id: ADMIN }]) {
       for (const { t } of tables) {
         assert.ok(await rejects(db, actor, `select * from ${t}`), `${t} read`);

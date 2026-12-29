@@ -7,8 +7,9 @@ import { Card, Textarea } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { gradeLabel } from "@/lib/education";
 import { reviewQuestions } from "@/lib/revision/actions";
-import type { ReviewAction } from "@/lib/revision/service";
-import type { ManagedQuestion } from "@/lib/revision/rules";
+import type { ReviewAction, SimilarRow } from "@/lib/revision/service";
+import { STATUSES, type ManagedQuestion } from "@/lib/revision/rules";
+import { RichText } from "../RichText";
 import { Notice } from "./Notice";
 import { QuestionBody, QuestionTags } from "./QuestionView";
 import { useAction } from "./useAction";
@@ -16,7 +17,7 @@ import { useAction } from "./useAction";
 const DONE: Record<ReviewAction, string> = { approve: "approved and ready for students", reject: "rejected", retire: "retired and no longer given to students", reopen: "moved back to the review list" };
 
 /** Questions with everything a reviewer needs, and the buttons to decide. */
-export function ReviewList({ items, base, userId, admin }: { items: ManagedQuestion[]; base: string; userId: string; admin: boolean }) {
+export function ReviewList({ items, base, userId, admin, similar }: { items: ManagedQuestion[]; base: string; userId: string; admin: boolean; similar: SimilarRow[] }) {
   const { run, pending, message } = useAction();
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [rejecting, setRejecting] = useState<string | null>(null);
@@ -54,6 +55,12 @@ export function ReviewList({ items, base, userId, admin }: { items: ManagedQuest
               </div>
               <QuestionBody q={q} />
               {q.ai_check && <p className={`rounded-xl px-3 py-2 text-xs ${q.ai_check.ok ? "bg-surface-2" : "bg-warning-tint text-[var(--warning-text)]"}`}><span className="font-semibold">Automatic check: {q.ai_check.ok ? "no problem found" : "please look closely"}. </span>{q.ai_check.note}</p>}
+              {similar.some((x) => x.for === q.id) && (
+                <div className="rounded-xl bg-warning-tint px-3 py-2 text-xs text-[var(--warning-text)]">
+                  <p className="font-semibold">This looks much like another question. Please check it is not a repeat.</p>
+                  <ul className="list-disc pl-5">{similar.filter((x) => x.for === q.id).slice(0, 3).map((x) => <li key={x.id}><Link href={`${base}/questions/${x.id}`} className="underline"><RichText text={x.prompt} /></Link> ({x.topic}, {STATUSES.find((t) => t.id === x.status)?.label.toLowerCase()})</li>)}</ul>
+                </div>
+              )}
               {q.source_note && <p className="text-xs"><span className="font-semibold">Source and permission: </span>{q.source_note}</p>}
               {q.review_note && <p className="text-xs"><span className="font-semibold">Reviewer&apos;s note: </span>{q.review_note}</p>}
               {rejecting === q.id ? (

@@ -79,7 +79,7 @@ T i | Methali huwa na maana ya nje na maana ya ndani. | true | Maana ya nje ni y
 M e | Soma: "Wanafunzi wa Shule ya Tumaini walipanda mboga nyuma ya madarasa. Kila asubuhi walizimwagilia maji. Baada ya miezi miwili waliuza sukuma wiki na kununua vitabu vya maktaba." Mboga zilipandwa wapi? | Nyuma ya madarasa | Sokoni | Kando ya mto | Ndani ya maktaba | Kifungu kinasema "walipanda mboga nyuma ya madarasa".
 M i | Soma: "Wanafunzi wa Shule ya Tumaini walipanda mboga nyuma ya madarasa. Kila asubuhi walizimwagilia maji. Baada ya miezi miwili waliuza sukuma wiki na kununua vitabu vya maktaba." Pesa zilitumika kufanya nini? | Kununua vitabu | Kujenga madarasa | Kununua mbegu | Kulipa walimu | Kifungu kinasema waliuza mboga na "kununua vitabu vya maktaba".
 F i | Soma: "Kila asubuhi walizimwagilia mboga maji. Baada ya miezi miwili waliuza sukuma wiki." Mboga zilikuwa tayari baada ya miezi ____. | miwili ; 2 ; mbili | Kifungu kinasema "baada ya miezi miwili".
-S a | Soma: "Wanafunzi walipanda mboga. Kila asubuhi walizimwagilia maji. Baada ya miezi miwili waliuza sukuma wiki na kununua vitabu vya maktaba." Taja sifa moja ya wanafunzi hawa na utoe ushahidi. | Sifa kama bidii au ushirikiano :: bidii, ushirikiano, *shirikiana, wachapakazi, wachapa kazi, uwajibikaji, wawajibikaji, *wajibika, *penda, uvumilivu, wavumilivu, hodari, werevu, nidhamu, umoja ;; Ushahidi kutoka kifunguni :: *mwagilia, *uza, *panda, *nunua, kila asubuhi, kila siku | Wanafunzi wana bidii, kwa sababu walizimwagilia mboga maji kila asubuhi. | Taja sifa, kisha uonyeshe walichofanya kinachothibitisha sifa hiyo.
+S a | Soma: "Wanafunzi walipanda mboga. Kila asubuhi walizimwagilia maji. Baada ya miezi miwili waliuza sukuma wiki na kununua vitabu vya maktaba." Taja sifa moja ya wanafunzi hawa na utoe ushahidi. | Sifa kama bidii au ushirikiano :: bidii, ushirikiano, *shirikiana, *kakamavu, wachapakazi, wachapa kazi, uwajibikaji, wawajibikaji, *wajibika, *penda, uvumilivu, wavumilivu, hodari, werevu, nidhamu, umoja ;; Ushahidi kutoka kifunguni :: *mwagilia, *uza, *panda, *nunua, *fanya kazi, kila asubuhi, kila siku | Wanafunzi wana bidii, kwa sababu walizimwagilia mboga maji kila asubuhi. | Taja sifa, kisha uonyeshe walichofanya kinachothibitisha sifa hiyo.
 
 @ Kiswahili | G8
 # Sarufi > Sentensi > Aina za sentensi
@@ -87,7 +87,7 @@ S a | Soma: "Wanafunzi walipanda mboga. Kila asubuhi walizimwagilia maji. Baada 
 M e | Sentensi ipi ni sahili? | Mtoto analia. | Mtoto analia na mama anapika. | Mtoto aliyeanguka analia. | Mtoto analia lakini mama hayupo. | Sentensi sahili huwa na kitenzi kikuu kimoja na wazo moja.
 M i | "Baba analima na mama anapanda." Hii ni sentensi ya aina gani? | Ambatano | Sahili | Changamano | Ya amri | Sentensi mbili sahili zimeunganishwa kwa kiunganishi "na".
 F i | "Mwanafunzi aliyefaulu amefurahi" ni sentensi ____, kwa sababu ina kishazi tegemezi. | changamano | "Aliyefaulu" ni kishazi tegemezi kinachotegemea kishazi huru.
-S a | Unganisha sentensi hizi kuwa changamano: "Mgeni alifika jana. Mgeni ni daktari." | Hutumia kirejeshi, mgeni aliyefika au ambaye :: aliyefika, ambaye ;; Huhifadhi wazo la daktari :: daktari | Mgeni aliyefika jana ni daktari. | Kirejeshi -ye- huunganisha mawazo mawili kuhusu nomino moja.
+S a | Unganisha sentensi hizi kuwa changamano: "Mgeni alifika jana. Mgeni ni daktari." | Hutumia kirejeshi, mgeni aliyefika au ambaye :: aliyefika, aliyewasili, aliyekuja, ambaye ;; Huhifadhi wazo la daktari :: daktari | Mgeni aliyefika jana ni daktari. | Kirejeshi -ye- huunganisha mawazo mawili kuhusu nomino moja.
 # Sarufi > Usemi > Usemi halisi na usemi wa taarifa
 - Kubadilisha usemi halisi kuwa usemi wa taarifa
 M e | Alama zipi hutumika katika usemi halisi? | Alama za kunukuu | Mabano | Nukta mkato pekee | Kistari kifupi | Maneno halisi ya msemaji huwekwa ndani ya alama za kunukuu.
@@ -97,9 +97,9 @@ T i | Usemi wa taarifa huhitaji alama za kunukuu. | false | Usemi wa taarifa hur
 # Fasihi > Ushairi > Ushairi
 - Kutambua sehemu za shairi
 M e | Mstari mmoja wa shairi huitwaje? | Mshororo | Ubeti | Vina | Kibwagizo | Mishororo kadhaa hufanya ubeti mmoja.
-F e | Shairi lenye mishororo minne katika kila ubeti huitwa ____. | tarbia | Tathlitha huwa na mishororo mitatu, tarbia minne, na takhmisa mitano.
+F e | Shairi lenye mishororo minne katika kila ubeti huitwa ____. | tarbia ; tarbiya | Tathlitha huwa na mishororo mitatu, tarbia minne, na takhmisa mitano.
 M i | Silabi zinazofanana mwishoni mwa vipande vya mishororo huitwaje? | Vina | Mizani | Beti | Utao | Vina ni silabi za mwisho zinazofanana. Mizani ni idadi ya silabi katika mshororo. | Kuchanganya vina na mizani.
-S a | Eleza tofauti kati ya mizani na vina. | Mizani ni idadi ya silabi :: idadi, hesabu, jumla, *hesabiwa ;; Vina ni silabi zinazofanana mwishoni :: *fanana, mfanano, *lingana, *landana, sawa | Mizani ni idadi ya silabi katika mshororo, na vina ni silabi zinazofanana mwishoni mwa vipande. | Mizani huhesabiwa, lakini vina husikika kwa kufanana kwa sauti.
+S a | Eleza tofauti kati ya mizani na vina. | Mizani ni idadi ya silabi :: idadi, hesabu, jumla, ngapi, *hesabiwa ;; Vina ni silabi zinazofanana mwishoni :: *fanana, mfanano, *lingana, *landana, sawa, sauti moja | Mizani ni idadi ya silabi katika mshororo, na vina ni silabi zinazofanana mwishoni mwa vipande. | Mizani huhesabiwa, lakini vina husikika kwa kufanana kwa sauti.
 
 @ Kiswahili | G9
 # Sarufi > Vitenzi > Ukanushaji

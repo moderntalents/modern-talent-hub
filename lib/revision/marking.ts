@@ -72,7 +72,46 @@ function markWritten(points: MarkingPoint[], answer: string, total: number, long
   return { outcome: marks >= total ? "correct" : marks > 0 ? "partial" : "incorrect", marks, feedback, review: long };
 }
 
-export function markAnswer(kind: QuestionKind, key: AnswerKey, response: Response, total: number): Mark {
+const UNITS: [RegExp, string][] = [
+  [/^(?:square|sq\.?)(?:centimet(?:re|er)s?|cms?)$|^(?:centimet(?:re|er)s|cm)(?:squared|\^2)$/, "cm2"],
+  [/^(?:square|sq\.?)(?:met(?:re|er)s?|m)$|^(?:met(?:re|er)s|m)(?:squared|\^2)$/, "m2"],
+  [/^(?:kilomet(?:re|er)s?perhour|kmperhour|km\/hr|kmph|kph)$/, "km/h"],
+  [/^(?:met(?:re|er)spersecond|mpersecond|m\/sec)$/, "m/s"],
+  [/^(?:centimet(?:re|er)s?|cms)$/, "cm"],
+  [/^met(?:re|er)s?$/, "m"],
+  [/^(?:kilomet(?:re|er)s?|kms)$/, "km"],
+  [/^degrees?$/, "°"],
+  [/^pascals?$/, "pa"],
+];
+/** One spelling for a short answer: no spaces (except between two numbers), and one name for each unit. */
+function plain(text: string): string {
+  const joined = normalise(text).replace(/(\D) +| +(?=\D)/g, "$1");
+  return joined.replace(/^([-+]?[\d./]+)(\D.*)$/, (all, n: string, unit: string) => {
+    const same = UNITS.find(([like]) => like.test(unit));
+    return same ? n + same[1] : all;
+  });
+}
+
+/**
+ * Does this fill a gap correctly? Copying the words next to the gap is not a mistake: for "Soil ____ is ..." both
+ * "erosion" and "soil erosion" are right, and so is "KSh 680" or "24 sq cm" when the unit is printed beside the gap.
+ */
+function fills(prompt: string, accepted: string[], answer: string): boolean {
+  if (accepted.some((a) => normalise(a) === normalise(answer))) return true;
+  const [left = "", right = ""] = prompt.replace(/\$/g, "").split(/_{2,}/);
+  const before = left.split(/[.:;?!](?=\s|$)/).pop()!.trim().split(/\s+/).filter(Boolean);
+  const after = right.split(/[.,:;?!(]/)[0].trim().split(/\s+/).filter(Boolean);
+  const money = /^ksh$/i.test(before.at(-1) ?? "");
+  const tidy = (text: string) => plain(money ? text.replace(/^\s*(?:ksh|kes|shs?)\b\.?|(?:\/[=-]|\s*(?:shillings|shs?|ksh))\s*$/gi, "") : text.replace(/^\s*(?:the|an?)\s+(?=\S)/i, ""));
+  const given = tidy(answer);
+  const joinLeft = /\s$/.test(left) ? " " : "";
+  const joinRight = /^\s/.test(right) ? " " : "";
+  return accepted.some((a) =>
+    [0, 1, 2, 3, 4].some((i) => i <= before.length && [0, 1, 2, 3, 4].some((j) => j <= after.length &&
+      tidy(`${i ? before.slice(-i).join(" ") + joinLeft : ""}${a}${j ? joinRight + after.slice(0, j).join(" ") : ""}`) === given)));
+}
+
+export function markAnswer(kind: QuestionKind, key: AnswerKey, response: Response, total: number, prompt = ""): Mark {
   const none: Mark = { outcome: "unanswered", marks: 0, feedback: null, review: false };
   if (!response) return none;
   if (kind === "multiple_choice" || kind === "true_false") {
@@ -83,7 +122,7 @@ export function markAnswer(kind: QuestionKind, key: AnswerKey, response: Respons
   const text = "text" in response ? response.text : "";
   if (!text.trim()) return none;
   if (kind === "fill_blank") {
-    const right = key.accepted.some((a) => normalise(a) === normalise(text));
+    const right = fills(prompt, key.accepted, text);
     return { outcome: right ? "correct" : "incorrect", marks: right ? total : 0, feedback: null, review: false };
   }
   return markWritten(key.points, text, total, kind === "long_answer");

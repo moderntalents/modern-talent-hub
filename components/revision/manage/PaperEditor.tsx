@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/Button";
+import { Button, LinkButton } from "@/components/ui/Button";
 import { Badge, Card, Field, Input, Select, Textarea } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { publishAssessment, saveAssessment } from "@/lib/revision/actions";
@@ -52,6 +52,7 @@ export function PaperEditor({ paper, subjectId, grade, bank, base, admin }: { pa
       <Notice message={message} />
       <div className="flex flex-wrap gap-3">
         <Button type="submit" loading={pending} disabled={ids.length === 0}>Save paper</Button>
+        {paper && <LinkButton variant="outline" href={`${base}/papers/${paper.id}/students`}>Set for students</LinkButton>}
         {paper && <PublishButton id={paper.id} published={paper.status === "published"} />}
       </div>
     </form>
@@ -76,7 +77,7 @@ export function PublishButton({ id, published, badge = false }: { id: string; pu
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         {badge && <PaperBadge published={on} />}
-        <Button type="button" variant="outline" loading={pending} onClick={() => run(() => publishAssessment(id, !on), on ? "Hidden from students." : "Published. Students can see it now.", () => { setOn(!on); router.refresh(); })}>{on ? "Hide from students" : "Publish"}</Button>
+        <Button type="button" variant="outline" loading={pending} onClick={() => run(() => publishAssessment(id, !on), on ? "Hidden. Only students it was set for can take it." : "Published. Every student in the grade can see it now.", () => { setOn(!on); router.refresh(); })}>{on ? "Hide from the grade" : "Publish to the grade"}</Button>
       </div>
       <Notice message={message} />
     </div>

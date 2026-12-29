@@ -10,7 +10,7 @@ begin
 end;
 $$;
 drop table revision_ai_jobs, revision_topic_progress, revision_attempt_items, revision_attempts,
-  revision_assessment_questions, revision_assessments, revision_editors, revision_review_events,
+  revision_assignments, revision_assessment_questions, revision_assessments, revision_editors, revision_review_events,
   revision_answer_keys, revision_options, revision_questions, revision_outcomes, revision_topics,
   revision_sub_strands, revision_strands;
 do $$
