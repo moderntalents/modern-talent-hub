@@ -20,7 +20,7 @@ M i | In which part of the body does digestion begin? | Mouth | Stomach | Small 
 # Matter > Properties of matter > Solids, liquids and gases
 - Classify matter as solid, liquid or gas
 M e | Which of these is a liquid? | Cooking oil | Stone | Oxygen | Wood | Cooking oil flows and takes the shape of its container, but it cannot fill the whole container like a gas.
-T e | A solid has its own fixed shape. | true | A stone keeps its shape wherever you place it, unlike water.
+T e | A solid changes its shape to fit its container, as water does. | false | A solid has its own fixed shape. A stone keeps its shape wherever you place it.
 F i | When water is heated until it boils, it changes into a gas called ____. | steam ; water vapour ; water vapor ; vapour | Heating gives water energy to change from liquid to gas.
 M i | Why does air fill a balloon in every direction? | A gas spreads to fill its container | A gas has a fixed shape | Air is a liquid | The balloon is a solid | Gases have no fixed shape or volume, so they spread to fill all the space they have.
 
@@ -35,7 +35,7 @@ S i | Give two features that all birds have. | Two features, such as feathers, w
 - Name the main parts of the circulatory system and their functions
 M e | Which organ pumps blood around the body? | Heart | Lungs | Brain | Stomach | The heart is a muscle that pushes blood through the blood vessels all the time.
 M i | Which blood vessels carry blood away from the heart? | Arteries | Veins | Capillaries | Nerves | Arteries carry blood away from the heart and veins bring it back. | Mixing up arteries and veins. Remember: a for artery, a for away.
-T e | Your heart beats faster when you run. | true | Your muscles need more oxygen and food, so the heart pumps blood faster.
+T e | Your heart beats more slowly when you run. | false | Your muscles need more oxygen and food, so the heart pumps blood faster.
 F i | The smallest blood vessels, with very thin walls, are called ____. | capillaries ; capillary | Their thin walls let oxygen and food pass from the blood to the body cells.
 # Force and energy > Energy > Heat and light
 - Explain how heat and light travel
@@ -51,7 +51,7 @@ S a | Explain why you see a shadow when you stand in sunlight. | Light travels i
 - Practise healthy habits
 M e | Which organs do we use for breathing? | Lungs | Kidneys | Liver | Intestines | Air goes in through the nose and down the windpipe into the lungs.
 F i | The gas our bodies take from the air when we breathe in is ____. | oxygen | Oxygen passes from the lungs into the blood. We breathe out more carbon dioxide.
-T e | Breathing through the nose is healthier than breathing through the mouth. | true | Hairs and mucus in the nose trap dust and germs, and the nose warms the air.
+T e | Breathing through the mouth is healthier than breathing through the nose. | false | Hairs and mucus in the nose trap dust and germs, and the nose warms the air.
 S i | Give two ways of keeping the breathing system healthy. | Two healthy habits, such as avoiding smoke, avoiding dust, exercise, fresh air, covering coughs or eating well :: smok*|cigarette*|tobacco, dust*|mask*|pollut*, exercis*|sport*|jog*|running, fresh air|clean air|ventilat*|window*, cover*|cough*|sneez*, wash*|hygiene, diet|healthy food*|balanced|fruit*|vegetable*|eat well|eating well, vaccin*|immuni*|doctor|hospital|clinic, warm :: 2 | Avoid smoke and dusty places, and exercise regularly. | Smoke and dust harm the lungs, while exercise and fresh air keep them strong.
 # Environment > Conservation > Food chains and conservation
 - Describe feeding relationships
@@ -60,7 +60,7 @@ M e | In this food chain, which one is the producer? | Grass | Grasshopper | Chi
 fig {"type":"flow","steps":["Grass","Grasshopper","Chicken","Hawk"]}
 M i | What is most likely to happen first if all the grasshoppers in this food chain die? | Chickens will have less of this food | Hawks will increase | Grass will disappear | Chickens will become producers | Chickens feed on the grasshoppers, so they are affected first. Grass would increase because fewer animals eat it.
 fig {"type":"flow","steps":["Grass","Grasshopper","Chicken","Hawk"]}
-F i | Animals that eat both plants and other animals are called ____. | omnivores ; omnivore | Human beings, pigs and chickens are omnivores.
+F i | Animals that eat both plants and other animals are called ____. | omnivores ; omnivore ; omnivorous | Human beings, pigs and chickens are omnivores.
 S a | Explain two ways in which planting trees helps the environment. | Two benefits, such as holding the soil, clean air, rain, shade, shelter from wind or homes for animals :: erosion|soil, air|oxygen|carbon, rain*, shade|cool*, home*|habitat*|bird*|animal*|shelter, wind*, climate|global warming, beaut* :: 2 | Tree roots hold the soil and prevent erosion. Trees also clean the air and give homes to birds. | Roots bind the soil together, and leaves take in carbon dioxide and give out oxygen.
 # Force and energy > Machines > Levers and simple machines
 - Identify the parts of a lever and classify levers

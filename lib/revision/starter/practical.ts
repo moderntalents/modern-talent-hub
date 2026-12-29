@@ -71,7 +71,7 @@ S i | Suggest two ways in which a farmer can get a better price for tomatoes. | 
 M e | Which of these pollutes the soil? | Used batteries | Compost manure | Mulch | Earthworms | Batteries contain harmful metals that poison the soil.
 F i | Growing crops along the slope's level lines, instead of up and down, is called ____ farming. | contour | Each row acts as a small barrier that slows down running water.
 M i | How can a farmer reduce soil pollution from chemicals? | Use the right amount and follow the label | Pour the rest in a river | Double the amount | Bury the containers near a well | Using only what is needed and disposing of containers safely protects soil, water and people.
-T i | Too much chemical fertiliser can harm the soil. | true | Too much can make the soil acidic and be washed into rivers.
+T i | Chemical fertiliser can never harm the soil, however much is used. | false | Too much can make the soil acidic and be washed into rivers.
 # Crop production > Crop establishment > Preparing land and planting
 - Prepare land suitably for different crops
 M e | Which planting material is used to grow Irish potatoes? | Tubers | Leaves | Flowers | Suckers | Potato tubers have buds, called eyes, which grow into new plants.
@@ -119,7 +119,7 @@ S a | Explain two advantages of integrated farming to a small-scale farmer. | Tw
 M e | In grafting, the part that provides the roots is called the | rootstock | scion | bud only | fruit | The rootstock has the roots. The scion is the upper part joined to it.
 M i | Which is an advantage of a grafted mango tree? | It bears fruit earlier | It never needs water | It has no leaves | It cannot get diseases | The scion comes from a mature tree, so the grafted tree fruits earlier.
 F i | The upper part of the plant that is joined to the rootstock is called the ____. | scion | The scion is chosen for good fruit.
-T i | Both parts used in grafting should be from closely related plants. | true | Closely related plants join well. A mango cannot be grafted onto a maize plant.
+T i | A mango branch can be grafted onto a maize plant. | false | Both parts used in grafting should be from closely related plants. A mango and a maize plant are not closely related, so they cannot join.
 # Food and nutrition > Meal planning > Planning meals for different people
 - Plan meals for people with different needs
 M e | Who needs extra calcium for growing bones? | A growing child | A stone | A person who never moves | Nobody | Calcium builds strong bones and teeth. Milk and small fish such as omena are good sources.

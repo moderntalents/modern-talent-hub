@@ -116,7 +116,7 @@ F i | A car travels 240 km in 3 hours. Its average speed is ____ km/h. | 80 ; 80
 S a | Six workers dig a trench in 10 days. How many days would 4 workers take at the same rate? Explain why the answer is bigger or smaller. | Answer is 15 days :: 15 ;; Fewer workers take longer :: fewer, few, longer, long, more days, many days, more time, less workers, less people, reduc*, slow* | 6 × 10 = 60 worker-days, and 60 ÷ 4 = 15 days. It is bigger because fewer workers take longer. | This is indirect proportion: when the number of workers goes down, the days go up. | Working it as direct proportion and getting fewer days.
 # Measurement > Circles > Circles
 - Work out the circumference and area of circles
-T e | The diameter of a circle is twice its radius. | true | The diameter goes right across through the centre, so it is made of two radii.
+T e | The radius of a circle is twice its diameter. | false | It is the other way round. The diameter goes right across through the centre, so it is twice the radius.
 M i | Find the circumference of the circle. Use $\pi = \frac{22}{7}$. | 44 cm | 22 cm | 154 cm | 88 cm | Circumference = $2 \pi r = 2 \times \frac{22}{7} \times 7 = 44$ cm. | Using the area formula $\pi r^{2}$, which gives 154.
 fig {"type":"circle","radius":"7 cm"}
 F i | The area of a circle with radius 10 cm is ____ square centimetres. Use $\pi = 3.14$. | 314 ; 314 cm2 | Area = $\pi r^{2} = 3.14 \times 10 \times 10 = 314$ square centimetres.
@@ -126,7 +126,7 @@ S a | A bicycle wheel has a diameter of 70 cm. How far does it travel in 10 full
 # Numbers > Indices > Indices
 - Apply the laws of indices
 M e | Simplify $2^{3} \times 2^{4}$. | $2^{7}$ | $2^{12}$ | $4^{7}$ | $4^{12}$ | When multiplying powers of the same base, add the indices: 3 + 4 = 7. | Multiplying the indices or multiplying the bases.
-F e | The value of $5^{0}$ is ____. | 1 | Any number except 0, raised to the power 0, is 1. | Writing 0 or 5.
+F e | The value of $5^{0}$ is ____. | 1 ; one | Any number except 0, raised to the power 0, is 1. | Writing 0 or 5.
 M i | Simplify $\frac{x^{9}}{x^{3}}$. | $x^{6}$ | $x^{3}$ | $x^{12}$ | $1$ | When dividing powers of the same base, subtract the indices: 9 − 3 = 6.
 F a | If $3^{x} = 81$, then $x$ = ____. | 4 ; x=4 | 3 × 3 × 3 × 3 = 81, so $81 = 3^{4}$ and $x = 4$.
 # Algebra > Matrices and equations > Simultaneous equations

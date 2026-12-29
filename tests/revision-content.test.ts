@@ -51,6 +51,23 @@ describe("starter questions", () => {
     }
     assert.deepEqual(short, []);
   });
+  test("always choosing true, or always choosing false, earns about half", () => {
+    const right = all.filter((q) => q.kind === "true_false").map((q) => q.options![0].correct);
+    const share = right.filter(Boolean).length / right.length;
+    assert.ok(share >= 0.4 && share <= 0.6, `${Math.round(share * 100)}% are true`);
+  });
+  test("other right answers a teacher would accept", () => {
+    const yes = (start: string, answer: string) => {
+      const found = all.filter((q) => q.prompt.startsWith(start));
+      assert.equal(found.length, 1, start);
+      assert.equal(markAnswer("fill_blank", key({ accepted: found[0].accepted }), { text: answer }, 1, found[0].prompt).marks, 1, answer);
+    };
+    yes("4,506 + 2,738", "7 244");
+    yes("The value of $5^{0}$", "One");
+    yes("Fill in one word: If I were you", "might");
+    yes("Kamilisha kwa kiunganishi: Hakuja", "maana");
+    yes("Animals that eat both", "omnivorous");
+  });
 });
 
 describe("marking", () => {
@@ -64,6 +81,10 @@ describe("marking", () => {
     yes("x = 4", "x=4");
     yes("−3", "-3");
     yes("‘Tis", "'tis".replace(/^'/, ""));
+    const gap = (accepted: string, answer: string) => markAnswer("fill_blank", key({ accepted: [accepted] }), { text: answer }, 1, "____").marks;
+    assert.equal(gap("7244", "7 244"), 1);
+    assert.equal(gap("12", "1 2"), 0);
+    assert.equal(gap("7244", "72 44"), 0);
     assert.notEqual(normalise("1/2"), normalise("12"));
     assert.notEqual(normalise("1.5"), normalise("15"));
   });

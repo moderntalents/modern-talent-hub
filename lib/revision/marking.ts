@@ -83,9 +83,9 @@ const UNITS: [RegExp, string][] = [
   [/^degrees?$/, "°"],
   [/^pascals?$/, "pa"],
 ];
-/** One spelling for a short answer: no spaces (except between two numbers), and one name for each unit. */
+/** One spelling for a short answer: no spaces (except between two numbers), 7 244 the same as 7244, and one name for each unit. */
 function plain(text: string): string {
-  const joined = normalise(text).replace(/(\D) +| +(?=\D)/g, "$1");
+  const joined = normalise(text).replace(/^\d{1,3}(?: \d{3})+$/, (n) => n.replace(/ /g, "")).replace(/(\D) +| +(?=\D)/g, "$1");
   return joined.replace(/^([-+]?[\d./]+)(\D.*)$/, (all, n: string, unit: string) => {
     const same = UNITS.find(([like]) => like.test(unit));
     return same ? n + same[1] : all;

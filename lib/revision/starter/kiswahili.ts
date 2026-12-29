@@ -6,7 +6,7 @@ export const KISWAHILI = String.raw`
 - Kutambua nomino na vitenzi katika sentensi
 M e | Neno lipi ni nomino? "Mtoto anacheza vizuri." | Mtoto | anacheza | vizuri | Hakuna | Nomino ni jina la mtu, mnyama, mahali au kitu. "Mtoto" ni jina la mtu.
 M e | Neno lipi ni kitenzi? "Baba analima shamba kubwa." | analima | Baba | shamba | kubwa | Kitenzi huonyesha tendo linalofanyika. Hapa tendo ni kulima.
-T e | "Nairobi" ni nomino ya pekee. | true | Nomino ya pekee hutaja jina maalumu la mtu au mahali, na huanza kwa herufi kubwa.
+T e | "Nairobi" ni nomino ya kawaida. | false | "Nairobi" ni nomino ya pekee. Nomino ya pekee hutaja jina maalumu la mtu au mahali, na huanza kwa herufi kubwa.
 S i | Andika nomino na kitenzi katika sentensi hii: "Paka amelala." | Nomino ni paka :: paka ;; Kitenzi ni amelala :: amelala, lala, kulala | Nomino ni "paka" na kitenzi ni "amelala". | Paka ni jina la mnyama. Amelala huonyesha tendo.
 # Sarufi > Umoja na wingi > Umoja na wingi
 - Kubadilisha maneno na sentensi kutoka umoja hadi wingi
@@ -16,8 +16,8 @@ F i | Andika wingi wa neno "jicho": ____. | macho | "Jicho" huwa "macho" katika 
 M i | Wingi wa sentensi "Mti huu ni mrefu" ni upi? | Miti hii ni mirefu. | Miti huu ni mrefu. | Mti hii ni mirefu. | Miti hizi ni warefu. | Mti huwa miti, huu huwa hii, na mrefu huwa mirefu. | Kubadilisha nomino pekee na kuacha maneno mengine.
 # Msamiati > Msamiati wa mazingira > Familia na nyumbani
 - Kutumia msamiati wa familia na vifaa vya nyumbani
-M e | Dada ya mama yako unamwitaje? | Mama mdogo au mama mkubwa | Shangazi | Bibi | Binamu | Dada ya mama ni mama mdogo au mama mkubwa. Shangazi ni dada ya baba.
-F e | Kaka ya mama yako ni ____ wako. | mjomba ; mjomba wangu | Mjomba ni kaka ya mama.
+M e | Dada wa mama yako unamwitaje? | Mama mdogo au mama mkubwa | Shangazi | Bibi | Binamu | Dada wa mama ni mama mdogo au mama mkubwa. Shangazi ni dada wa baba.
+F e | Kaka wa mama yako ni ____ wako. | mjomba ; mjomba wangu | Mjomba ni kaka wa mama.
 M i | Kifaa kipi hutumika kusongea ugali? | Mwiko | Kisu | Ungo | Kinu | Mwiko hutumika kusonga ugali. Ungo hutumika kupepeta, na kinu hutumika kutwangia.
 T i | Mtoto wa shangazi yako ni binamu yako. | true | Binamu ni mtoto wa shangazi au wa mjomba.
 
@@ -46,7 +46,7 @@ S a | Eleza maana ya methali "Akiba haiozi". | Kuweka au kuhifadhi kitu :: weka*
 - Kutambua na kutumia vielezi na viunganishi
 M e | Neno lipi ni kielezi? "Juma anakimbia haraka." | haraka | Juma | anakimbia | Hakuna | Kielezi hueleza jinsi tendo linavyofanyika. "Haraka" hueleza jinsi Juma anavyokimbia.
 M e | Chagua kiunganishi sahihi: Nilitaka kucheza ____ mvua ilinyesha. | lakini | kwa sababu | au | ili | "Lakini" huunganisha mawazo mawili yanayopingana.
-F i | Kamilisha kwa kiunganishi: Hakuja shuleni kwa ____ alikuwa mgonjwa. | sababu | "Kwa sababu" hutoa chanzo cha jambo.
+F i | Kamilisha kwa kiunganishi: Hakuja shuleni kwa ____ alikuwa mgonjwa. | sababu ; maana | "Kwa sababu" hutoa chanzo cha jambo.
 T i | Katika "Alifika jana jioni", maneno "jana jioni" ni kielezi cha wakati. | true | Hueleza ni lini tendo lilifanyika.
 # Sarufi > Ngeli > Ngeli za nomino
 - Kutumia upatanisho wa kisarufi katika ngeli
@@ -97,7 +97,7 @@ T i | Usemi wa taarifa huhitaji alama za kunukuu. | false | Usemi wa taarifa hur
 # Fasihi > Ushairi > Ushairi
 - Kutambua sehemu za shairi
 M e | Mstari mmoja wa shairi huitwaje? | Mshororo | Ubeti | Vina | Kibwagizo | Mishororo kadhaa hufanya ubeti mmoja.
-F e | Shairi lenye mishororo minne katika kila ubeti huitwa ____. | tarbia ; tarbiya | Tathlitha huwa na mishororo mitatu, tarbia minne, na takhmisa mitano.
+F e | Shairi lenye mishororo minne katika kila ubeti huitwa ____. | tarbia ; tarbiya ; unne | Tathlitha huwa na mishororo mitatu, tarbia minne, na takhmisa mitano.
 M i | Silabi zinazofanana mwishoni mwa vipande vya mishororo huitwaje? | Vina | Mizani | Beti | Utao | Vina ni silabi za mwisho zinazofanana. Mizani ni idadi ya silabi katika mshororo. | Kuchanganya vina na mizani.
 S a | Eleza tofauti kati ya mizani na vina. | Mizani ni idadi ya silabi :: idadi, hesabu, jumla, ngapi, *hesabiwa ;; Vina ni silabi zinazofanana mwishoni :: *fanana, mfanano, *lingana, *landana, sawa, sauti moja | Mizani ni idadi ya silabi katika mshororo, na vina ni silabi zinazofanana mwishoni mwa vipande. | Mizani huhesabiwa, lakini vina husikika kwa kufanana kwa sauti.
 

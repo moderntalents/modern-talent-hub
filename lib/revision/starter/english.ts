@@ -34,7 +34,7 @@ M i | Which sentence is correct? | This book is more interesting than that one. 
 - Use punctuation marks correctly
 M e | Choose the best word: I wanted to play ____ it was raining. | but | because | so | or | The two ideas go against each other, so "but" is the right joining word.
 M i | Which sentence is punctuated correctly? | "Where are you going?" asked Auma. | "Where are you going" asked Auma? | Where are you going? "asked Auma." | "Where are you going?" Asked auma. | The question mark goes inside the speech marks because it belongs to the words spoken.
-F i | Fill in one joining word: Musa stayed at home ____ he was ill. | because ; as ; since | Being ill is the reason for staying at home, so we use a word that gives a reason.
+F i | Fill in one joining word: Musa stayed at home ____ he was ill. | because ; as ; since ; for | Being ill is the reason for staying at home, so we use a word that gives a reason.
 S a | Join these sentences using "although": "The road was muddy. We arrived on time." | Uses although :: although ;; Keeps both ideas in one sentence with although :: although+muddy+arriv*, although+muddy+on time | Although the road was muddy, we arrived on time. | "Although" shows a surprise between two ideas. Do not add "but" as well. | Writing "Although the road was muddy, but we arrived on time."
 # Reading > Vocabulary > Synonyms, antonyms and similes
 - Use synonyms, antonyms and similes
@@ -95,7 +95,7 @@ T a | "I have seen him yesterday" is correct. | false | The present perfect is n
 # Grammar in use > Sentences > Conditional sentences
 - Use the three main types of conditional sentences
 M e | Complete the sentence: If you heat ice, it ____. | melts | melted | would melt | had melted | This is always true, so both parts are in the present tense.
-F i | Fill in one word: If I were you, I ____ apologise. | would ; should | This is an imagined situation, so the main part uses "would".
+F i | Fill in one word: If I were you, I ____ apologise. | would ; should ; might | This is an imagined situation, so the main part uses "would".
 M i | Complete the sentence: If it rains tomorrow, we ____ the match. | will postpone | would have postponed | postponed | had postponed | This is a real possibility in the future: "if" with the present, then "will". | Writing "if it will rain".
 S a | Complete the sentence in your own words, using the correct verb form: "If they had left early, ..." Then say whether they left early. | Uses would have, could have or might have :: would have, could have, might have, would've, could've, might've, would not have, wouldn't have ;; Says that they did not leave early :: did not, didn't, no, never, left late, not leave | If they had left early, they would have caught the train. They did not leave early. | "If" with the past perfect speaks about something that did not happen. The main part uses "would have" and a past participle.
 # Writing > Functional writing > Formal letters
