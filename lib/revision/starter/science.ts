@@ -9,7 +9,7 @@ M e | Which letter shows the part that takes in water from the soil? | D | A | B
 fig {"type":"drawing","name":"plant","letters":true}
 M e | Which part of a plant makes most of its food? | Leaves | Roots | Flowers | Seeds | Leaves use sunlight, air and water to make food for the plant.
 F e | The part of a plant that carries water from the roots to the leaves is the ____. | stem ; the stem ; shoot | The stem holds up the plant and carries water and food between the roots and the leaves.
-S i | Give two uses of roots to a plant. | They take in water or minerals from the soil :: water, mineral*, nutrient*, absorb* ;; They hold the plant firmly in the soil :: hold*, anchor*, firm*, support*, fix* | Roots take in water and minerals, and hold the plant firmly in the soil. | Without roots a plant would dry up and fall over. | Saying that roots make food. Food is made in the leaves.
+S i | Give two uses of roots to a plant. | They take in water or minerals from the soil :: water, mineral*, nutrient*, absorb* ;; They hold the plant firmly in the soil, or store food :: hold*, anchor*, firm*, support*, fix*, fall*, upright, stand, standing, strong, steady, stor* | Roots take in water and minerals, and hold the plant firmly in the soil. | Without roots a plant would dry up and fall over. | Saying that roots make food. Food is made in the leaves.
 # Living things > Human body > Teeth and digestion
 - Name the types of teeth and their functions
 - Describe the parts of the digestive system

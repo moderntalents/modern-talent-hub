@@ -137,7 +137,7 @@ async function Approvals({ base, userId, admin }: Ctx) {
   const approved = ready.filter((i) => i.decision === "approved").length;
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <RevisionHeader back={back(base)} title="Bring in my approvals" text="Starter questions an administrator already read, one by one, on the practice site." />
+      <RevisionHeader back={back(base)} title="Bring in my approvals" text="Starter questions an administrator already approved on the practice site." />
       <BringInButton approved={approved} rejected={ready.length - approved} />
       {CARRIED.map(({ state, title, text }) => {
         const rows = items.filter((i) => i.state === state);

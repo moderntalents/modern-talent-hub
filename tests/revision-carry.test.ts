@@ -65,7 +65,7 @@ describe("carrying decisions to another site", () => {
       "select e.action, e.note, e.actor_id from revision_review_events e join revision_questions q on q.id = e.question_id where q.seed_key = $1 order by e.id desc limit 1", [key(0)]);
     assert.equal(rows[0].action, "approve");
     assert.equal(rows[0].actor_id, ID.ADMIN);
-    assert.match(rows[0].note, /^Carried over from the practice site, where .+ read it on \d{4}-\d\d-\d\d$/);
+    assert.match(rows[0].note, /^Carried over from the practice site, where .+ approved it on \d{4}-\d\d-\d\d$/);
     assert.deepEqual(await s.carryDecisions(admin, ID.ADMIN, decisions), { ok: true, done: 0 });
   });
 

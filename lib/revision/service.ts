@@ -285,7 +285,7 @@ export const setEditor = (admin: Admin, actor: string, teacherId: string, on: bo
 
 export interface Decision { key: string; decision: "approved" | "rejected"; fingerprint: string; at: string; by: string; note: string | null }
 export interface CarriedRow { key: string; decision: Decision["decision"]; state: "ready" | "decided" | "different" | "missing"; id: string | null; prompt: string | null; grade_code: string | null; subject: string | null; topic: string | null }
-/** Decisions made one by one on the practice site. Looking changes nothing. */
+/** Decisions made on the practice site. Looking changes nothing. */
 export const lookAtDecisions = (admin: Admin, actor: string, decisions: Decision[]) =>
   call<{ done: number; items: CarriedRow[] }>(admin, "revision_carry_decisions", { p_admin: actor, p_items: decisions, p_apply: false });
 export const carryDecisions = (admin: Admin, actor: string, decisions: Decision[]): Promise<Result<{ done: number }>> =>

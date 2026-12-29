@@ -6432,7 +6432,7 @@ $$;
 -- ------------------------------------------------------------
 -- Carrying decisions from the practice site to this one
 -- ------------------------------------------------------------
--- An administrator reads the starter questions one by one on the practice site. Those decisions ship with the app
+-- An administrator approves the starter questions on the practice site. Those decisions ship with the app
 -- (lib/revision/starter/decisions.json) and can be repeated here, so nobody has to read 468 questions twice.
 
 -- Everything a reviewer sees, as one short code. content_hash is not enough for this: it leaves out the explanation,
@@ -6485,7 +6485,7 @@ begin
       where id = v_q.id;
       insert into revision_review_events (question_id, question_version, actor_id, action, note)
       values (v_q.id, v_q.version, p_admin, case v_item ->> 'decision' when 'approved' then 'approve' else 'reject' end,
-              'Carried over from the practice site, where ' || coalesce(v_item ->> 'by', 'an administrator') || ' read it on ' || coalesce(v_item ->> 'at', 'an earlier day'));
+              'Carried over from the practice site, where ' || coalesce(v_item ->> 'by', 'an administrator') || ' approved it on ' || coalesce(v_item ->> 'at', 'an earlier day'));
       v_done := v_done + 1;
       v_state := 'decided';
     end if;
