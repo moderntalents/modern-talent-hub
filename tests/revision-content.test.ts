@@ -1,0 +1,129 @@
+// The starter questions, marking and maths layout of the Revision & Practice Centre. No database.
+
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { starterQuestions } from "@/lib/revision/starter";
+import { hasKeyword, markAnswer, normalise } from "@/lib/revision/marking";
+import { parseMath, parseRich, speakMath } from "@/lib/revision/math";
+import { isFigure } from "@/lib/revision/figures";
+import { cleanQuestion } from "@/lib/revision/service";
+import { durationText, percentOf, type AnswerKey } from "@/lib/revision/rules";
+
+const key = (k: Partial<AnswerKey>): AnswerKey => ({ option: null, accepted: [], points: [], model_answer: null, explanation: "", common_mistake: null, ...k });
+
+describe("starter questions", () => {
+  const all = starterQuestions();
+  test("cover every main subject of Grades 4 to 9, with three topics each", () => {
+    const groups = new Map<string, Set<string>>();
+    for (const q of all) {
+      const g = `${q.grade} ${q.subject}`;
+      groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
+    }
+    assert.equal(groups.size, 3 * 6 + 3 * 7);
+    for (const [g, topics] of groups) assert.equal(topics.size, 3, g);
+    for (const g of groups.keys()) assert.equal(all.filter((q) => `${q.grade} ${q.subject}` === g).length, 12, g);
+    assert.equal(new Set(all.map((q) => q.key)).size, all.length, "keys are unique");
+    assert.equal(new Set(all.map((q) => `${q.grade}${q.topic}${q.prompt}${JSON.stringify(q.figure ?? null)}`)).size, all.length, "no question twice");
+  });
+  test("every question is complete, and nothing in its wording breaks the layout", () => {
+    for (const q of all) {
+      const c = cleanQuestion(q);
+      assert.ok(c, q.key);
+      assert.ok(q.outcomes.length > 0, q.key);
+      if (q.figure) assert.ok(isFigure(q.figure), q.key);
+      if (q.options) {
+        const texts = q.options.map((o) => normalise(o.text) + o.text);
+        assert.equal(q.options.length, q.kind === "multiple_choice" ? 4 : 2, q.key);
+        assert.equal(q.options.filter((o) => o.correct).length, 1, q.key);
+        assert.equal(new Set(texts).size, texts.length, q.key);
+      }
+      if (q.kind === "fill_blank") assert.ok(q.prompt.includes("____"), q.key);
+      for (const text of [q.prompt, q.explanation, ...(q.options ?? []).map((o) => o.text)]) assert.equal((text.match(/\$/g) ?? []).length % 2, 0, `${q.key}: ${text}`);
+    }
+  });
+  test("every accepted answer and every model answer earns full marks", () => {
+    const short: string[] = [];
+    for (const q of all) {
+      for (const a of q.accepted ?? []) assert.equal(markAnswer(q.kind, key({ accepted: q.accepted }), { text: a }, 1).marks, 1, q.key);
+      if (!q.points) continue;
+      const m = markAnswer(q.kind, key({ points: q.points }), { text: q.model_answer! }, q.marks);
+      if (m.marks !== q.marks) short.push(`${q.key}: ${m.marks}/${q.marks} ${m.feedback}`);
+    }
+    assert.deepEqual(short, []);
+  });
+});
+
+describe("marking", () => {
+  test("small differences in writing never make an answer wrong", () => {
+    const yes = (a: string, b: string) => assert.equal(normalise(a), normalise(b), `${a} = ${b}`);
+    yes(" Oxygen. ", "oxygen");
+    yes("7,000", "7000");
+    yes("0.50", "0.5");
+    yes("24 cm", "24cm");
+    yes("1 / 2", "1/2");
+    yes("x = 4", "x=4");
+    yes("−3", "-3");
+    yes("‘Tis", "'tis".replace(/^'/, ""));
+    assert.notEqual(normalise("1/2"), normalise("12"));
+    assert.notEqual(normalise("1.5"), normalise("15"));
+  });
+  test("keywords: whole words, endings with *, and pairs with +", () => {
+    assert.ok(hasKeyword("The water evaporates quickly.", "evaporat*"));
+    assert.ok(!hasKeyword("The category is wrong", "cat"));
+    assert.ok(hasKeyword("more pressure, smaller area", "area+pressure"));
+    assert.ok(!hasKeyword("more pressure", "area+pressure"));
+    assert.ok(hasKeyword("It is 36 minutes, at 8:36am", "8:36*"));
+    assert.ok(!hasKeyword("the answer is 118", "18"));
+    for (const a of ["It is 36 cm", "36cm", "36"]) assert.ok(hasKeyword(a, "36*"), a);
+    assert.ok(!hasKeyword("360 cm", "36*"));
+    assert.ok(hasKeyword("Kitabu kinasomwa leo.", "*somwa"));
+    assert.ok(!hasKeyword("Kitabu kinasomwa leo.", "somwa"));
+    assert.ok(hasKeyword("Ngeli ni U - ZI", "u zi"));
+  });
+  test("any two: each idea earns one mark, once", () => {
+    const p = key({ points: [{ text: "Two uses, such as fish or boats", keywords: ["fish*|catching", "boat*|transport", "sand"], marks: 2 }] });
+    const mark = (text: string) => markAnswer("short_answer", p, { text }, 2);
+    assert.equal(mark("Fishing and boats").marks, 2);
+    assert.equal(mark("Transport, sand and fish").marks, 2);
+    assert.equal(mark("Fishing and catching fish").marks, 1);
+    assert.equal(mark("Fishing").feedback, "You have 1 of 2 for: Two uses, such as fish or boats.");
+    assert.equal(mark("Nothing").marks, 0);
+  });
+  test("each kind of question", () => {
+    const o = key({ option: "a" });
+    assert.deepEqual(markAnswer("multiple_choice", o, { option: "a" }, 2), { outcome: "correct", marks: 2, feedback: null, review: false });
+    assert.equal(markAnswer("true_false", o, { option: "b" }, 1).outcome, "incorrect");
+    assert.equal(markAnswer("multiple_choice", o, null, 1).outcome, "unanswered");
+    assert.equal(markAnswer("fill_blank", key({ accepted: ["Tana"] }), { text: "  " }, 1).outcome, "unanswered");
+    assert.equal(markAnswer("fill_blank", key({ accepted: ["Tana"] }), { text: "river" }, 1).outcome, "incorrect");
+    const fill = (prompt: string, accepted: string, text: string) => markAnswer("fill_blank", key({ accepted: [accepted] }), { text }, 1, prompt).marks;
+    const area = "The area is ____ square centimetres. Use $\\pi = 3.14$.";
+    for (const text of ["314", "314 square centimetres", "314 sq cm", "314cm²"]) assert.equal(fill(area, "314", text), 1, text);
+    for (const text of ["314 cm", "314 m²", "31.4", "square centimetres"]) assert.equal(fill(area, "314", text), 0, text);
+    for (const text of ["KSh 680", "680/=", "sh 680"]) assert.equal(fill("The new price is KSh ____.", "680", text), 1, text);
+    assert.equal(fill("The carrying away of top soil is called soil ____.", "erosion", "soil erosion"), 1);
+    assert.equal(fill("The carrying away of top soil is called soil ____.", "erosion", "soil"), 0);
+    assert.equal(fill("They said that they ____ won.", "had", "have won"), 0);
+    const p = key({ points: [{ text: "One", keywords: ["one"], marks: 1 }, { text: "Two", keywords: ["two"], marks: 2 }] });
+    assert.deepEqual(markAnswer("short_answer", p, { text: "two" }, 3), { outcome: "partial", marks: 2, feedback: "You covered: Two. To earn more marks, add: One.", review: false });
+    assert.equal(markAnswer("long_answer", p, { text: "one two" }, 3).review, true);
+  });
+});
+
+describe("maths and figures", () => {
+  test("fractions, powers and roots are laid out, and broken input never fails", () => {
+    assert.deepEqual(parseMath("\\frac{3}{4}"), [{ t: "frac", a: [{ t: "text", s: "3" }], b: [{ t: "text", s: "4" }] }]);
+    assert.equal(speakMath(parseMath("x^{2} + \\sqrt{9}")).replace(/\s+/g, " ").trim(), "x squared + square root of 9");
+    for (const s of ["\\frac{3", "{", "}", "^", "\\", "\\frac", "_{a", "\\evil{x}"]) assert.ok(Array.isArray(parseMath(s)), s);
+    assert.deepEqual(parseRich("Is $x$ **big**?").map((x) => x.t), ["text", "math", "text", "bold", "text"]);
+    assert.deepEqual(parseRich("<script>alert(1)</script>"), [{ t: "text", s: "<script>alert(1)</script>" }]);
+  });
+  test("only figures we can draw are accepted", () => {
+    assert.ok(isFigure({ type: "fraction", parts: 4, shaded: 1 }));
+    for (const f of [null, "x", { type: "fraction", parts: 4, shaded: 5 }, { type: "html", html: "<b>" }, { type: "image", path: "../../secret.png", alt: "x" }, { type: "image", path: "https://evil.example/a.png", alt: "x" }, { type: "number_line", from: 0, to: 1e9, step: 1 }]) assert.ok(!isFigure(f), JSON.stringify(f));
+  });
+  test("numbers in words", () => {
+    assert.deepEqual([durationText(0), durationText(65), durationText(3600), durationText(3725)], ["0 s", "1 min 5 s", "1 h", "1 h 2 min"]);
+    assert.deepEqual([percentOf(1, 3), percentOf(0, 0), percentOf(null, 5)], [33, 0, 0]);
+  });
+});

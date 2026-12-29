@@ -8,6 +8,7 @@ import { CONTACT_EMAIL } from "@/lib/legal";
 import { removeUserMessaging } from "@/lib/messages/service";
 import { removeUserAvatars } from "@/lib/avatars/service";
 import { removeUserProgress } from "@/lib/progress/service";
+import { removeUserRevision } from "@/lib/revision/service";
 
 // "Delete my account" — the in-app deletion path Google Play requires.
 //
@@ -234,6 +235,7 @@ export async function deleteMyAccount(confirmation: string): Promise<DeleteAccou
     // Progress notes and term reports. A student's are all deleted; a coach's drafts are deleted, and what
     // they gave students stays with the students, unlinked. Needed on BOTH paths for the same reason.
     await removeUserProgress(admin, user.id);
+    await removeUserRevision(admin, user.id);
 
     if (keepRecords) {
       await scrubAccount(admin, user.id);

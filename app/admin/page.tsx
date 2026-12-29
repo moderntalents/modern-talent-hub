@@ -70,6 +70,15 @@ export default async function AdminHome() {
           </div>
         </Card>
       </Link>
+      <Link href="/admin/revision">
+        <Card className="flex items-center gap-3 hover:border-brand-cyan-deep">
+          <span aria-hidden="true" className="text-2xl">🧠</span>
+          <div className="min-w-0">
+            <p className="font-semibold">Revision Centre</p>
+            <p className="text-xs text-ink-faint">Approve practice questions, make papers and see results</p>
+          </div>
+        </Card>
+      </Link>
     </div>
   );
 }
