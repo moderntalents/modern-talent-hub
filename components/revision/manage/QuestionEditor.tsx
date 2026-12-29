@@ -130,7 +130,7 @@ export function QuestionEditor({ question, topics, base, admin, topicId }: { que
         {written && (
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-1 text-sm font-semibold">Marking guide</legend>
-            <p className="text-xs text-ink-faint">For each point, list words that show the learner has it, with commas between them. A * at the end matches any ending: evaporat* also finds evaporation.</p>
+            <p className="text-xs text-ink-faint">For each point, list words that show the learner has it, with commas between them. A * at the end matches any ending: evaporat* also finds evaporation. For &quot;give any two&quot;, put | between words for the same idea and commas between ideas: each idea earns 1 mark, as in fish*|fishing, boat*|transport.</p>
             {points.map((p, i) => {
               const set = (change: Partial<Point>) => setPoints(points.map((x, j) => (j === i ? { ...x, ...change } : x)));
               return (

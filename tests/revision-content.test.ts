@@ -76,6 +76,18 @@ describe("marking", () => {
     assert.ok(!hasKeyword("the answer is 118", "18"));
     for (const a of ["It is 36 cm", "36cm", "36"]) assert.ok(hasKeyword(a, "36*"), a);
     assert.ok(!hasKeyword("360 cm", "36*"));
+    assert.ok(hasKeyword("Kitabu kinasomwa leo.", "*somwa"));
+    assert.ok(!hasKeyword("Kitabu kinasomwa leo.", "somwa"));
+    assert.ok(hasKeyword("Ngeli ni U - ZI", "u zi"));
+  });
+  test("any two: each idea earns one mark, once", () => {
+    const p = key({ points: [{ text: "Two uses, such as fish or boats", keywords: ["fish*|catching", "boat*|transport", "sand"], marks: 2 }] });
+    const mark = (text: string) => markAnswer("short_answer", p, { text }, 2);
+    assert.equal(mark("Fishing and boats").marks, 2);
+    assert.equal(mark("Transport, sand and fish").marks, 2);
+    assert.equal(mark("Fishing and catching fish").marks, 1);
+    assert.equal(mark("Fishing").feedback, "You have 1 of 2 for: Two uses, such as fish or boats.");
+    assert.equal(mark("Nothing").marks, 0);
   });
   test("each kind of question", () => {
     const o = key({ option: "a" });

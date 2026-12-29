@@ -25,7 +25,7 @@ export function QuestionBody({ q }: { q: QuestionData }) {
       {(q.points?.length ?? 0) > 0 && (
         <div>
           <p className="font-semibold">Marking guide</p>
-          <ul className="list-disc pl-5">{q.points!.map((p, i) => <li key={i}>{p.text} ({p.marks}) <span className="text-xs text-ink-faint">looks for: {p.keywords.join(", ")}</span></li>)}</ul>
+          <ul className="list-disc pl-5">{q.points!.map((p, i) => <li key={i}>{p.text} ({p.marks}) <span className="text-xs text-ink-faint">{p.keywords.some((k) => k.includes("|")) ? `1 mark for each idea: ${p.keywords.map((k) => k.replaceAll("|", " or ")).join("; ")}` : `looks for: ${p.keywords.join(", ")}`}</span></li>)}</ul>
         </div>
       )}
       {q.model_answer && <p><span className="font-semibold">Good answer: </span><RichText text={q.model_answer} /></p>}

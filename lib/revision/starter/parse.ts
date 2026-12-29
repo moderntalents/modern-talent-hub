@@ -13,7 +13,8 @@
 //   fig {"type":"fraction","parts":8,"shaded":3}   a diagram for the question above it
 //
 // e, i, a = easy, intermediate, advanced. A marking point is worth 1 mark, or 2 with ":: 2" at its end.
-// A keyword ending in * matches any ending; + means both words are needed.
+// A keyword ending in * matches any ending, and one starting with * any beginning; + means both words are needed.
+// For "any two", give one point ":: 2" and write each idea as same|same, with commas between ideas: 1 mark for each.
 
 import type { Figure } from "@/lib/revision/figures";
 import type { Difficulty, MarkingPoint, QuestionData, QuestionKind } from "@/lib/revision/rules";

@@ -90,7 +90,7 @@ S a | Two bells ring together at 8:00 a.m. One rings every 12 minutes and the ot
 M e | Simplify $5x + 3x - 2x$. | $6x$ | $10x$ | $6$ | $8x - 2$ | These are like terms, so work with the numbers in front: 5 + 3 − 2 = 6. The answer is $6x$.
 F e | If $x + 9 = 21$, then $x$ = ____. | 12 ; x=12 | Subtract 9 from both sides: $x = 21 - 9 = 12$.
 F i | If $3y - 4 = 17$, then $y$ = ____. | 7 ; y=7 | Add 4 to both sides: $3y = 21$. Divide by 3: $y = 7$. | Subtracting 4 instead of adding it.
-S a | Chebet is 5 years older than Kiprop. The sum of their ages is 27. Form an equation and find Kiprop's age. | Forms a correct equation such as x + x + 5 = 27 :: x+x+5=27, 2x+5=27, x+5+x=27, x+(x+5)=27, 2x=22 ;; Kiprop is 11 years old :: 11 | Let Kiprop's age be x. Then x + (x + 5) = 27, so 2x = 22 and x = 11. Kiprop is 11 years old. | Use a letter for the unknown age, write the other age using the same letter, then solve. | Giving 16, which is Chebet's age.
+S a | Chebet is 5 years older than Kiprop. The sum of their ages is 27. Form an equation and find Kiprop's age. | Forms a correct equation such as x + x + 5 = 27 :: 5=27, x+5+x=27, x+(x+5)=27, 2x=22 ;; Kiprop is 11 years old :: 11 | Let Kiprop's age be x. Then x + (x + 5) = 27, so 2x = 22 and x = 11. Kiprop is 11 years old. | Use a letter for the unknown age, write the other age using the same letter, then solve. | Giving 16, which is Chebet's age.
 # Measurement > Pythagorean relationship and length > Pythagorean relationship
 - Identify the hypotenuse
 - Use the Pythagorean relationship to find missing sides
@@ -98,7 +98,7 @@ T e | The hypotenuse is the longest side of a right-angled triangle. | true | Th
 F i | A right-angled triangle has shorter sides of 6 cm and 8 cm. Its hypotenuse is ____ cm. | 10 ; 10cm | $6^{2} + 8^{2} = 36 + 64 = 100$ and $\sqrt{100} = 10$. | Adding 6 and 8 to get 14.
 M i | Find the height of the triangle. | 12 cm | 8 cm | 18 cm | 14 cm | $13^{2} - 5^{2} = 169 - 25 = 144$ and $\sqrt{144} = 12$. | Adding the squares when the longest side is already known.
 fig {"type":"triangle","base":"5 cm","height":"?","side":"13 cm","right":true}
-S a | A ladder 5 m long leans on a wall. Its foot is 3 m from the wall. How high up the wall does it reach? Show your working. | Uses the squares, 25 − 9 = 16 :: 25-9*, 25 - 9*, 16 ;; Height is 4 m :: 4, 4m, 4 metres | Height squared = 5² − 3² = 25 − 9 = 16, so the height is 4 m. | The ladder is the hypotenuse, so subtract the square of the shorter side and find the square root.
+S a | A ladder 5 m long leans on a wall. Its foot is 3 m from the wall. How high up the wall does it reach? Show your working. | Uses the squares, 25 − 9 = 16 :: 25-9*, 16, pythag* ;; Height is 4 m :: 4, 4m, 4 metres | Height squared = 5² − 3² = 25 − 9 = 16, so the height is 4 m. | The ladder is the hypotenuse, so subtract the square of the shorter side and find the square root.
 
 @ Mathematics | G8
 # Numbers > Integers and indices > Integers
@@ -113,7 +113,7 @@ F a | $(-12) \div 3 - (-5)$ = ____ | 1 ; +1 | Divide first: −12 ÷ 3 = −4. T
 M e | Write 12 : 18 in its simplest form. | 2 : 3 | 6 : 9 | 3 : 2 | 4 : 6 | Divide both numbers by their GCD, which is 6. 12 ÷ 6 = 2 and 18 ÷ 6 = 3.
 M i | KSh 1,200 is shared between Amina and Otieno in the ratio 3 : 5. How much does Otieno get? | KSh 750 | KSh 450 | KSh 720 | KSh 400 | There are 3 + 5 = 8 parts. One part is 1,200 ÷ 8 = 150. Otieno gets 5 × 150 = 750.
 F i | A car travels 240 km in 3 hours. Its average speed is ____ km/h. | 80 ; 80km/h | Speed = distance ÷ time = 240 ÷ 3 = 80 km/h.
-S a | Six workers dig a trench in 10 days. How many days would 4 workers take at the same rate? Explain why the answer is bigger or smaller. | Answer is 15 days :: 15 ;; Fewer workers take longer :: fewer, longer, more days, more time, less workers, less people | 6 × 10 = 60 worker-days, and 60 ÷ 4 = 15 days. It is bigger because fewer workers take longer. | This is indirect proportion: when the number of workers goes down, the days go up. | Working it as direct proportion and getting fewer days.
+S a | Six workers dig a trench in 10 days. How many days would 4 workers take at the same rate? Explain why the answer is bigger or smaller. | Answer is 15 days :: 15 ;; Fewer workers take longer :: fewer, few, longer, long, more days, many days, more time, less workers, less people, reduc*, slow* | 6 × 10 = 60 worker-days, and 60 ÷ 4 = 15 days. It is bigger because fewer workers take longer. | This is indirect proportion: when the number of workers goes down, the days go up. | Working it as direct proportion and getting fewer days.
 # Measurement > Circles > Circles
 - Work out the circumference and area of circles
 T e | The diameter of a circle is twice its radius. | true | The diameter goes right across through the centre, so it is made of two radii.
@@ -134,7 +134,7 @@ F a | If $3^{x} = 81$, then $x$ = ____. | 4 ; x=4 | 3 × 3 × 3 × 3 = 81, so $8
 M e | Which pair satisfies $x + y = 7$ and $x - y = 3$? | $x = 5, y = 2$ | $x = 4, y = 3$ | $x = 2, y = 5$ | $x = 6, y = 1$ | 5 + 2 = 7 and 5 − 2 = 3, so both equations are true.
 F i | Given $2x + y = 11$ and $y = 3$, then $x$ = ____. | 4 ; x=4 | Put 3 in place of y: $2x + 3 = 11$, so $2x = 8$ and $x = 4$.
 M i | Two pens and a book cost KSh 90. One pen and a book cost KSh 70. What does a pen cost? | KSh 20 | KSh 50 | KSh 30 | KSh 40 | Subtract the second from the first: one pen costs 90 − 70 = KSh 20.
-S a | Solve $3x + 2y = 16$ and $x + 2y = 8$. Show how you removed one unknown. | Subtracts the equations to get 2x = 8 :: subtract*, 2x=8, eliminat*, minus ;; x = 4 :: x=4, x is 4 ;; y = 2 :: y=2, y is 2 | Subtract: (3x + 2y) − (x + 2y) = 16 − 8, so 2x = 8 and x = 4. Then 4 + 2y = 8, so y = 2. | Both equations have 2y, so subtracting removes y. Then put x back into either equation.
+S a | Solve $3x + 2y = 16$ and $x + 2y = 8$. Show how you removed one unknown. | Subtracts the equations to get 2x = 8 :: subtract*, 2x=8, eliminat*, minus, took away, take away, taking away, remov*, cancel*, substitut* ;; x = 4 :: x=4, x is 4 ;; y = 2 :: y=2, y is 2 | Subtract: (3x + 2y) − (x + 2y) = 16 − 8, so 2x = 8 and x = 4. Then 4 + 2y = 8, so y = 2. | Both equations have 2y, so subtracting removes y. Then put x back into either equation.
 # Data handling and probability > Probability > Probability
 - Work out the probability of simple events
 M e | A fair coin is tossed once. What is the probability of getting a head? | $\frac{1}{2}$ | $1$ | $\frac{1}{4}$ | $\frac{2}{1}$ | There are 2 equally likely results and 1 of them is a head.
