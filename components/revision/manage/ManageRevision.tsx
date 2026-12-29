@@ -14,7 +14,8 @@ import { GradeTabs, NotReady, Pager, PercentBar, ProgressView, RevisionHeader, d
 import { RichText } from "../RichText";
 import { AiWriter, EditorAccess, StarterButton } from "./AdminTools";
 import { MarkingCard } from "./MarkingCard";
-import { PaperEditor, PublishButton } from "./PaperEditor";
+import { NewPaperForm } from "./NewPaperForm";
+import { PaperBadge, PaperEditor, PublishButton } from "./PaperEditor";
 import { QuestionEditor } from "./QuestionEditor";
 import { ReviewList } from "./ReviewList";
 import { TopicForm, type SubjectChoice } from "./TopicForm";
@@ -168,20 +169,14 @@ async function Papers({ base, userId, admin }: Ctx) {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <RevisionHeader back={back(base)} title="Papers & mock exams" text="Tests made from approved questions. Students see a paper once it is published." />
-      <Card>
-        <form action={`${base}/papers/new`} className="grid gap-3 sm:grid-cols-3">
-          <Field label="Grade" htmlFor="grade"><Select id="grade" name="grade" defaultValue="G4">{GRADE_OPTIONS.filter((g) => g.code.startsWith("G")).map((g) => <option key={g.code} value={g.code}>{g.label}</option>)}</Select></Field>
-          <Field label="Subject" htmlFor="subject"><Select id="subject" name="subject">{subjects.map((x) => <option key={x.id} value={x.id}>{x.name} ({levelShortName(x.level)})</option>)}</Select></Field>
-          <button type="submit" className="keep-words min-h-11 self-end rounded-full bg-brand-cyan px-5 text-sm font-semibold text-ink hover:bg-brand-cyan-deep hover:text-white">+ New paper</button>
-        </form>
-      </Card>
+      <NewPaperForm subjects={subjects} base={base} />
       {papers.length === 0 && <EmptyState title="No papers yet" description="Choose a grade and subject above to make the first one." />}
       <ul className="flex flex-col gap-2">
         {papers.map((p) => (
           <li key={p.id}>
             <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0"><p className="font-semibold">{p.title}</p><p className="text-xs text-ink-faint">{assessmentLabel(p.kind)} · {gradeLabel(p.grade_code)} · {p.subject} · {p.questions} questions · taken {p.taken} time{p.taken === 1 ? "" : "s"}</p></div>
-              <div className="flex flex-wrap items-center gap-2"><Badge tone={p.status === "published" ? "success" : "warning"}>{p.status === "published" ? "Published" : "Draft"}</Badge>{p.can_edit && <><LinkButton compact variant="outline" href={`${base}/papers/${p.id}`} ariaLabel={`Edit ${p.title}`}>Edit</LinkButton><PublishButton id={p.id} published={p.status === "published"} /></>}</div>
+              <div className="flex flex-wrap items-center gap-2">{p.can_edit ? <><LinkButton compact variant="outline" href={`${base}/papers/${p.id}`} ariaLabel={`Edit ${p.title}`}>Edit</LinkButton><PublishButton id={p.id} published={p.status === "published"} badge /></> : <PaperBadge published={p.status === "published"} />}</div>
             </Card>
           </li>
         ))}

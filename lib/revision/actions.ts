@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { AGE_GATE_MESSAGE, isAgeCleared } from "@/lib/age-gate";
@@ -103,6 +104,8 @@ export async function prepareQuestionImage(contentType: string, size: number) {
     const path = `${crypto.randomUUID()}.${AVATAR_EXTENSION[contentType]}`;
     const { data, error } = await admin.storage.from(IMAGE_BUCKET).createSignedUploadUrl(path);
     if (error || !data) return fail("We couldn't start the upload. Please try again.");
+    // Housekeeping once the reply has gone: a problem here must never get in the way of the upload.
+    after(() => service.removeUnusedPictures(admin).catch((err) => console.error("[revision] unused pictures:", err)));
     return { ok: true, path, token: data.token };
   });
 }

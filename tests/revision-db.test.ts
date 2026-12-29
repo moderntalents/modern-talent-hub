@@ -192,7 +192,7 @@ describe("taking a test", () => {
   });
 
   test("when time runs out, answers are refused and the test is finished with what was saved", async () => {
-    const { id } = ok(await start(S7, { mode: "timed", count: 5 }));
+    const { id } = ok(await start(S7, { mode: "timed", count: 5, difficulty: "easy" }));
     ok(await s.saveAnswer(admin, S7, id, 1, { option: await rightOption(id, 1) }));
     await db.query("update revision_attempts set started_at = now() - interval '20 min', deadline_at = now() - interval '10 min' where id = $1", [id]);
     refused(await s.saveAnswer(admin, S7, id, 2, { option: await rightOption(id, 2) }), "time_up");
@@ -300,6 +300,37 @@ describe("written answers and what teachers see", () => {
     assert.ok(forAdmin.questions.some((q) => q.wrong_choice?.startsWith("wrong")));
     assert.doesNotMatch(JSON.stringify(forTeacher), /Student (One|Two|Seven)|bbbbbbbb/);
     await assert.rejects(s.getInsights(admin, S1, G, null), /not_allowed/);
+  });
+});
+
+describe("pictures nobody uses any more", () => {
+  test("only old pictures that no question and no student's test shows are deleted", async () => {
+    const path = () => `${randomUUID()}.png`;
+    const [shown, replaced, orphan, fresh] = [path(), path(), path(), path()];
+    const elsewhere = path();
+    const place = (name: string, days: number, bucket = "revision-images") =>
+      db.query("insert into storage.objects (bucket_id, name, created_at) values ($1, $2, now() - make_interval(days => $3))", [bucket, name, days]);
+    for (const p of [shown, replaced, orphan]) await place(p, 30);
+    await place(fresh, 6);
+    await place(elsewhere, 30, "lesson-materials");
+    const topic = ok(await s.saveTopic(admin, ADMIN, { subjectId: SUBJECT, grade: G, strand: "Pictures", subStrand: "Pictures", topic: "Pictures", outcomes: [] })).id;
+    const data = (p: string) => mcq("picture", { figure: { type: "image", path: p, alt: "A cow" } });
+    const id = await add(T1, topic, data(replaced));
+    ok(await review(ADMIN, id, "approve"));
+    const test = ok(await start(S1, { mode: "topic", topicId: topic })).id;
+    ok(await s.saveQuestion(admin, T1, { id, version: await version(id), topicId: topic, data: data(shown) }));
+
+    const removed: string[] = [];
+    const client = { rpc: (admin as unknown as { rpc: unknown }).rpc, storage: { from: (b: string) => ({ remove: async (p: string[]) => { assert.equal(b, "revision-images"); removed.push(...p); return { error: null }; } }) } } as unknown as s.Admin;
+    assert.equal(await s.removeUnusedPictures(client), 1);
+    assert.deepEqual(removed, [orphan]); // the replaced picture is still in the student's test
+
+    await db.query("delete from storage.objects where name = $1", [orphan]);
+    await db.query("delete from revision_attempts where id = $1", [test]);
+    assert.equal(await s.removeUnusedPictures(client), 1);
+    assert.deepEqual(removed, [orphan, replaced]);
+    await db.query("delete from storage.objects where name = $1", [replaced]);
+    assert.equal(await s.removeUnusedPictures(client), 0);
   });
 });
 

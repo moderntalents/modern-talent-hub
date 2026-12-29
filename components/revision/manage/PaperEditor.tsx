@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import { Card, Field, Input, Select, Textarea } from "@/components/ui/Card";
+import { Badge, Card, Field, Input, Select, Textarea } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { publishAssessment, saveAssessment } from "@/lib/revision/actions";
 import { ASSESSMENT_KINDS, difficultyLabel, kindLabel, type ManagedQuestion } from "@/lib/revision/rules";
@@ -58,11 +58,26 @@ export function PaperEditor({ paper, subjectId, grade, bank, base, admin }: { pa
   );
 }
 
-export function PublishButton({ id, published }: { id: string; published: boolean }) {
+export function PaperBadge({ published }: { published: boolean }) {
+  return <Badge tone={published ? "success" : "warning"}>{published ? "Published" : "Draft"}</Badge>;
+}
+
+export function PublishButton({ id, published, badge = false }: { id: string; published: boolean; badge?: boolean }) {
+  const router = useRouter();
   const { run, pending, message } = useAction();
+  // Changes as soon as the server says yes, rather than when the slower page refresh arrives.
+  const [on, setOn] = useState(published);
+  const [seen, setSeen] = useState(published);
+  if (seen !== published) {
+    setSeen(published);
+    setOn(published);
+  }
   return (
     <div className="flex flex-col gap-2">
-      <Button type="button" variant="outline" loading={pending} onClick={() => run(() => publishAssessment(id, !published), published ? "Hidden from students." : "Published. Students can see it now.")}>{published ? "Hide from students" : "Publish"}</Button>
+      <div className="flex flex-wrap items-center gap-2">
+        {badge && <PaperBadge published={on} />}
+        <Button type="button" variant="outline" loading={pending} onClick={() => run(() => publishAssessment(id, !on), on ? "Hidden from students." : "Published. Students can see it now.", () => { setOn(!on); router.refresh(); })}>{on ? "Hide from students" : "Publish"}</Button>
+      </div>
       <Notice message={message} />
     </div>
   );

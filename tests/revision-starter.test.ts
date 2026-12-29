@@ -38,7 +38,7 @@ describe("starter questions", () => {
     const start = () => s.startAttempt(admin, ID.S1, { requestId: randomUUID(), mode: "timed", grade: "G8", subjectId, count: 20 });
     assert.equal((await start()).ok, false);
     const { items } = await s.listQuestions(admin, ID.ADMIN, { grade: "G8", subjectId }, 100, 0);
-    await s.reviewQuestions(admin, ID.ADMIN, items.slice(0, 5).map((q) => ({ id: q.id, version: q.version })), "approve", "");
+    for (const q of items.slice(0, 5)) assert.ok((await s.reviewQuestions(admin, ID.ADMIN, [{ id: q.id, version: q.version }], "approve", "")).ok);
     const r = await start();
     assert.ok(r.ok);
     const { rows } = await db.query<{ n: number; minutes: number }>(

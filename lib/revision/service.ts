@@ -8,7 +8,7 @@
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { isGradeCode } from "@/lib/education";
 import { isUuid } from "@/lib/messages/rules";
-import { isFigure } from "@/lib/revision/figures";
+import { IMAGE_BUCKET, isFigure, isImagePath } from "@/lib/revision/figures";
 import { markAnswer } from "@/lib/revision/marking";
 import {
   ASSESSMENT_KINDS, DIFFICULTIES, EXAM, KINDS, MINUTES_PER_QUESTION, friendlyRevisionError, isRevisionMissing, reasonOf,
@@ -261,6 +261,14 @@ export async function markWrittenAnswer(admin: Admin, actor: string, itemId: str
 export interface Insights {
   topics: { id: string; name: string; subject: string; students: number; answers: number; percent: number | null }[];
   questions: { id: string; prompt: string; topic: string; students: number; percent: number; common_mistake: string | null; wrong_choice: string | null }[];
+}
+/** Deletes pictures that no question and no student's test uses any more. Returns how many went. */
+export async function removeUnusedPictures(admin: Admin): Promise<number> {
+  const paths = (await call<string[]>(admin, "revision_unused_pictures", {})).filter(isImagePath);
+  if (paths.length === 0) return 0;
+  const { error } = await admin.storage.from(IMAGE_BUCKET).remove(paths);
+  if (error) throw new Error(`remove unused pictures: ${error.message}`);
+  return paths.length;
 }
 export const getInsights = (admin: Admin, actor: string, grade: string, subjectId: string | null) =>
   call<Insights>(admin, "revision_insights", { p_actor: actor, p_grade: grade, p_subject: subjectId });

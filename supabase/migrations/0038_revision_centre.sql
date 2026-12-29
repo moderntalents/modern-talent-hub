@@ -247,6 +247,7 @@ create index revision_items_student_question_idx on revision_attempt_items (stud
 create index revision_items_topic_idx on revision_attempt_items (topic_id) where outcome is not null;
 create index revision_items_question_idx on revision_attempt_items (question_id) where outcome is not null;
 create index revision_items_review_idx on revision_attempt_items (marked_at, id) where needs_review;
+create index revision_items_picture_idx on revision_attempt_items ((question #>> '{figure,path}')) where question #>> '{figure,path}' is not null;
 
 -- One row per student and topic, worked out again from their last 10 answers after every test.
 create table revision_topic_progress (
@@ -1190,6 +1191,18 @@ $$;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('revision-images', 'revision-images', true, 1048576, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do nothing;
+
+-- Pictures the server may delete: no question shows them, and no student's test does either (a finished test keeps
+-- its own copy of each question). A week's wait leaves time to finish a question whose picture was just uploaded.
+create or replace function revision_unused_pictures() returns jsonb
+language sql stable security definer set search_path = public, pg_temp as $$
+  select coalesce(jsonb_agg(x.name), '[]'::jsonb) from (
+    select o.name from storage.objects o
+    where o.bucket_id = 'revision-images' and o.created_at < now() - interval '7 days'
+      and not exists (select 1 from revision_questions q where q.figure ->> 'path' = o.name)
+      and not exists (select 1 from revision_attempt_items i where i.question #>> '{figure,path}' = o.name)
+    order by o.created_at limit 100) x;
+$$;
 
 -- ------------------------------------------------------------
 -- Nobody but the server
