@@ -69,7 +69,7 @@ export default async function HubsPage({ searchParams }: { searchParams: Promise
           <Input name="q" type="search" aria-label="Search Hubs & Communities" placeholder="Search" maxLength={80} defaultValue={search} />
           <Button type="submit" compact variant="outline">Search</Button>
         </form>
-        <nav className={pillRow} aria-label="Kind">
+        <nav className="flex flex-wrap gap-2" aria-label="Kind">
           <Link href={href({})} aria-current={!kind ? "page" : undefined} className={pill(!kind)}>Everything</Link>
           <Link href={href({ kind: "hub" })} aria-current={kind === "hub" ? "page" : undefined} className={pill(kind === "hub")}>Hubs: learn a skill</Link>
           <Link href={href({ kind: "community" })} aria-current={kind === "community" ? "page" : undefined} className={pill(kind === "community")}>Communities: meet people</Link>
