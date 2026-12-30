@@ -1,17 +1,19 @@
 {
+  "id": "/",
   "name": "Modern Talent Hub",
   "short_name": "MTH",
-  "description": "Kenyan CBC e-learning and talent development — lessons, activities and teacher payments.",
+  "description": "Kenyan CBC e-learning and talent development: subjects, lessons, revision and activities.",
+  "lang": "en",
+  "categories": ["education"],
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
   "background_color": "#ebf1f6",
   "theme_color": "#00a8f0",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

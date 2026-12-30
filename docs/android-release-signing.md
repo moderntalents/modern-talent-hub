@@ -103,12 +103,14 @@ The version is set in `android/app/build.gradle` (`versionCode` and `versionName
 given to users must have a **higher `versionCode`** than the previous one, or phones refuse to
 install it as an update.
 
-## Offering the APK on the website
+## The APK and the website
 
-The website never stores the APK. Visitors use **www.moderntalenthub.online/download** (the page
-with the button, version and installation steps); the button goes to `/download/android`, which
-redirects to the APK attached to a **GitHub Release** of this repository. The version shown, the
-file, its size and checksum are all set in `lib/android-app.ts`.
+**The website no longer offers the APK.** Its only install option is the PWA: the **Install the app**
+buttons and www.moderntalenthub.online/install (`lib/pwa.ts`). /download opens that page too.
+
+The APK stays for people who already have it: the installed app keeps working, and `/download/android`
+still redirects to the APK attached to a **GitHub Release** of this repository. The version, file, size
+and checksum are set in `lib/android-app.ts`. Do not delete the releases, the workflows or the signing key.
 
 To publish a version (each step needs approval):
 
@@ -119,7 +121,7 @@ To publish a version (each step needs approval):
 4. Open the release file's link and confirm it downloads.
 5. Only then update `lib/android-app.ts` (version, versionCode, fileName, sizeLabel, sha256,
    whatsNew), run the tests, merge, and deploy the website. Deploying before the release exists
-   would make the button lead to a missing file.
+   would make the update notice lead to a missing file.
 
 ## Updates for people who already have the app
 
@@ -127,13 +129,12 @@ The app shows the live website, so lessons, activities and website features reac
 update. Only changes to the app itself (icon, Android settings, plugins) need a new APK.
 
 When `lib/android-app.ts` names a newer `versionCode` than the installed app, the app shows a
-small notice: "A new version of the app is ready" with **Download update** (opens /download in
-the phone's browser) and **Later** (hides it for that version). Installing the new APK over the
+small notice: "A new version of the app is ready" with **Download update** (starts the
+download in the phone's browser) and **Later** (hides it for that version). Installing the new APK over the
 old one keeps the user's sign-in and settings, as long as it is signed with the same key and has
 a higher `versionCode`.
 
 Suggested message for parents, teachers and coaches when a new version is out:
 
 > Modern Talent Hub app update (version X.Y.Z) is ready. Open the app and tap **Download
-> update**, or visit www.moderntalenthub.online/download, then tap **Install**. Only download
-> the app from our website.
+> update**, then tap **Install**. Only update from inside the app.

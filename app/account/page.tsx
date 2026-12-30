@@ -10,6 +10,7 @@ import { ageGroup, ageInYears } from "@/lib/age";
 import { ageSummary } from "@/lib/age-summary";
 import { gradeRequired, phoneEditable } from "@/lib/profile-edit";
 import { getOwnPhone } from "@/lib/profile-phone";
+import { InstallAppButton } from "@/components/InstallAppButton";
 import { Card } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
 import { DeleteAccountPanel } from "./DeleteAccountPanel";
@@ -164,6 +165,9 @@ export default async function AccountPage() {
           ) : null}
         </Card>
       )}
+
+      {/* The side menu has this too, but phones don't show that menu. */}
+      <InstallAppButton className="keep-words inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-brand-cyan bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:bg-brand-cyan" />
 
       <Card className="flex flex-col gap-2">
         <SectionHeading>Privacy &amp; Safety</SectionHeading>

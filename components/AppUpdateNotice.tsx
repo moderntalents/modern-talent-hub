@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { isNativeApp } from "@/lib/native";
-import { ANDROID_DOWNLOAD_PAGE, ANDROID_RELEASE, isUpdateAvailable } from "@/lib/android-app";
+import { ANDROID_DOWNLOAD_PATH, ANDROID_RELEASE, isUpdateAvailable } from "@/lib/android-app";
 import { SITE_URL } from "@/lib/legal";
 
 // Android app only (renders nothing on the website). The app shows the live website, so this notice
 // always knows the newest version from lib/android-app.ts. If the installed app is older, it shows
 // a small banner with a "Download update" button. "Later" hides it for that version only.
-// The download page opens in the phone's real browser (Chrome), which handles APK downloads; the
+// The download opens in the phone's real browser (Chrome), which handles APK downloads; the
 // app's own web view does not.
 
 const DISMISSED_KEY = "mth-update-dismissed";
@@ -37,7 +37,7 @@ export function AppUpdateNotice() {
   if (!show) return null;
 
   async function openDownload() {
-    const url = `${SITE_URL}${ANDROID_DOWNLOAD_PAGE}`;
+    const url = `${SITE_URL}${ANDROID_DOWNLOAD_PATH}`;
     try {
       const { Browser } = await import("@capacitor/browser");
       await Browser.open({ url });

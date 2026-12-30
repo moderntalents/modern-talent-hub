@@ -1,4 +1,5 @@
-// The one place that says which Android app version the website offers.
+// The one place that says which Android app version is current. The website itself no longer shows it
+// (it offers the install in lib/pwa.ts); phones that already have the Android app still update from here.
 //
 // The APK file itself is NOT stored in this repository or on the website. It is attached to a
 // GitHub Release of this (public) repository, made from the exact file that the "Android release
@@ -21,7 +22,7 @@ export interface AndroidRelease {
   sha256: string;
   /** Where the APK is downloaded from (the GitHub Release asset). */
   downloadUrl: string;
-  /** Short "what's new" lines, shown on /download and in the in-app update notice. */
+  /** Short "what's new" lines, for each version. */
   whatsNew: string[];
 }
 
@@ -45,10 +46,8 @@ export const ANDROID_RELEASE: AndroidRelease = {
   ],
 };
 
-/** The website address that starts the download. Share this one: it always serves the latest version. */
+/** The website address that starts the download, for phones that already have the app. Always the latest version. */
 export const ANDROID_DOWNLOAD_PATH = "/download/android";
-/** The page with the button, the version and the installation steps. */
-export const ANDROID_DOWNLOAD_PAGE = "/download";
 
 /**
  * True when the installed app (its versionCode, as Android reports it) is older than the version the
