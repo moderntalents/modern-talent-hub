@@ -235,6 +235,28 @@ export const hubPrice = (h: { price: number; billing: string }) => priceLabel(Nu
 /** Adults and under-18s could be together, so the page reminds everyone of the safety rules. */
 export const isMixedAges = (h: { min_age: number; max_age: number | null }) => h.min_age < 18 && (h.max_age === null || h.max_age >= 18);
 
+/** What an administrator checks before approving: price, ages, joining, places and where it meets. */
+export function reviewFacts(h: HubCard & { discussion: Discussion }): [string, string][] {
+  const places = h.capacity === null ? "No limit" : String(h.capacity);
+  if (h.kind === "shop") return [
+    ["Price", hubPrice(h)],
+    ["Suitable for", agesLabel(h)],
+    ["Who can buy", "Adults only"],
+    ["Copies", h.capacity === null ? places : `${places} (${h.members} sold)`],
+    ["How buyers get it", h.physical ? "Collection or delivery by the seller" : "It opens in the app"],
+    ...(h.area ? [["Area", h.area] as [string, string]] : []),
+  ];
+  return [
+    ["Price", hubPrice(h)],
+    ["Who it's for", agesLabel(h)],
+    ["How people join", `${h.join_mode === "open" ? "At once" : "The organiser accepts each person"}${h.min_age < 18 ? "; under-18s need a parent or guardian's yes first" : ""}`],
+    ["Places", h.capacity === null ? places : `${places} (${h.members} taken)`],
+    ["Where it meets", MEETING_LABEL[h.meeting_mode] + (h.area ? `: ${h.area}` : h.meeting_mode === "online" ? "" : " (no area given)")],
+    ["Usual times", h.schedule ?? "Not given"],
+    ["Group discussion", { off: "None", organiser: "Only the organiser writes", members: "Members can write" }[h.discussion]],
+  ];
+}
+
 /** Words that may mean this belongs in School Subjects, or is a driving course outside its category. For the administrator to look at. */
 export function reviewWarnings(h: { title: string; summary: string; description: string | null; driving: boolean; min_age: number; max_age: number | null; kind?: HubKind }): string[] {
   if (h.kind === "shop") return ["Open the files and check that they fit the ages, and that the seller could really have made them or may sell them."];

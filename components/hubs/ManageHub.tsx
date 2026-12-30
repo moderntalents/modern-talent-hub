@@ -13,7 +13,7 @@ import {
   addLink, decideMember, deleteSession, finishHubUpload, hubAction, prepareHubUpload, removeCover, removeMaterial, reviewHub, saveSessionForm,
 } from "@/lib/hubs/actions";
 import {
-  HUB_BUCKET, MEMBER_LABEL, STATUS_LABEL, coverProblem, reviewWarnings, type HubManageView, type HubPerson, type HubSession,
+  HUB_BUCKET, MEMBER_LABEL, STATUS_LABEL, coverProblem, reviewFacts, reviewWarnings, type HubManageView, type HubPerson, type HubSession,
 } from "@/lib/hubs/rules";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { createClient } from "@/lib/supabase/client";
@@ -101,6 +101,14 @@ export function StatusPanel({ hub, base }: { hub: HubManageView; base: string })
       {hub.is_admin && hub.status !== "draft" && (
         <div className="flex flex-col gap-3 border-t border-line pt-3">
           <p className="text-sm font-semibold">Administrator decision</p>
+          <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {reviewFacts(hub).map(([name, value]) => (
+              <div key={name} className="min-w-0">
+                <dt className="text-xs text-ink-faint">{name}</dt>
+                <dd className="text-sm font-semibold break-words">{value}</dd>
+              </div>
+            ))}
+          </dl>
           {reviewWarnings(hub).map((w) => (
             <p key={w} className="rounded-xl bg-warning-tint px-3 py-2 text-sm text-[var(--warning-text)]">⚠️ {w}</p>
           ))}

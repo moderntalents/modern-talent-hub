@@ -17,8 +17,11 @@ const MESSAGES: Record<string, { title: string; body: string }> = {
     title: "Declined",
     body: `You declined. The account cannot be used. If you would also like it deleted, email ${CONTACT_EMAIL} and we will do it.`,
   },
-  "hub-approved": { title: "Thank you — approved", body: "Your answer is saved. The young person will see it the next time they open the page." },
-  "hub-declined": { title: "Declined", body: "They won't join this one. Nothing else about their account has changed." },
+  "hub-approved": {
+    title: "Saved — they may join this group",
+    body: "You gave permission for this one group only. If the organiser still has to accept them, or there is a price to pay, that comes next. The young person will see it the next time they open the group's page.",
+  },
+  "hub-declined": { title: "Saved — they won't join this group", body: "You said no to this one group. Nothing else about their account has changed." },
   used: { title: "Already answered", body: "This request has already been answered. Thank you." },
   expired: {
     title: "This link has expired",
