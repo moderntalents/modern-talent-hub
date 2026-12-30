@@ -17,8 +17,7 @@
 --   * subscriptions gets one optional column, hub_id, so that a paid hub uses the enrolments, M-Pesa payments, split
 --     (payment_split_teacher_pct), wallets and ledger that activities and lessons already use.
 --   * live_sessions gets one optional column, hub_id, so that hubs can hold the same live classes.
---   * messaging_active_subscription also accepts a hub's members, so they and its organiser can use private messages
---     under the rules activities have. What it says about activities is unchanged.
+--   * No existing function is changed. Private messages stay between students and the coaches of their activities.
 --
 -- Security model: browsers can't touch any hub table or file directly (no policies, no privileges). Everything goes
 -- through the functions below, which only the server may call, with the person's id taken from their login. Each
@@ -358,30 +357,6 @@ returns boolean language sql stable security definer set search_path = public, p
       and (h.price = 0 or m.joined_free or exists (
         select 1 from subscriptions s where s.hub_id = h.id and s.student_id = p_user and s.status = 'active'
           and (s.current_period_end is null or s.current_period_end > now()))));
-$$;
-
-/* Is this student in any hub this person organises, or have they bought from them? Used by private messages. */
-create function hub_is_member_of(p_student uuid, p_organiser uuid)
-returns boolean language sql stable security definer set search_path = public, pg_temp as $$
-  select exists (select 1 from hubs h where h.organiser_id = p_organiser and hub_has_access(p_student, h.id));
-$$;
-
--- The first half is 0011's, word for word, with the search path 0031 gave it. The second: a member (or buyer) and the organiser may message each other,
--- with everything 0011 adds: both accounts approved, and a coach never writes first to someone under 18.
-create or replace function messaging_active_subscription(p_student uuid, p_teacher uuid, p_activity uuid default null)
-returns boolean
-language sql stable security definer set search_path = public, pg_temp as $$
-  select exists (
-    select 1
-    from subscriptions s
-    join activities a on a.id = s.activity_id
-    where s.student_id = p_student
-      and s.teacher_id = p_teacher
-      and a.teacher_id = p_teacher
-      and (p_activity is null or s.activity_id = p_activity)
-      and s.status = 'active'
-      and (s.current_period_end is null or s.current_period_end > now())
-  ) or (p_activity is null and hub_is_member_of(p_student, p_teacher));
 $$;
 
 /* Places (or copies) taken. Someone who hasn't paid holds one for a day. */
@@ -838,8 +813,7 @@ begin
     'awaiting_guardian', (select count(*) from hub_members where hub_id = p_hub and status = 'awaiting_guardian'),
     'people', (select coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'name', p.full_name, 'status', m.status, 'at', m.updated_at,
         'under_18', coalesce(hub_age(p.id), 0) < 18, 'paid_up', hub_has_access(p.id, p_hub),
-        -- Only an adult can be written to first, and only once they are in; where to send an item, only once it is paid for.
-        'message_id', case when hub_age(p.id) >= 18 and h.organiser_id = p_actor and hub_has_access(p.id, p_hub) then p.id end,
+        -- Where to send an item, only once it is paid for.
         'delivery', case when hub_has_access(p.id, p_hub) then m.delivery end) order by p.full_name), '[]')
       from hub_members m join profiles p on p.id = m.profile_id
       where m.hub_id = p_hub and m.status in ('awaiting_organiser', 'awaiting_payment', 'active', 'declined', 'removed')),

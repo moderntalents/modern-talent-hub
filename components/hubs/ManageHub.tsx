@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { Badge, Card, Field, Input, Textarea } from "@/components/ui/Card";
 import { TeacherLivePanel, type ParticipantRow } from "@/components/live/TeacherLivePanel";
-import { StartConversationButton } from "@/components/messages/StartConversationButton";
 import { DiscussionBoard, MaterialList, SessionList } from "@/components/hubs/HubInside";
 import { HubCover } from "@/components/hubs/HubCard";
 import { Note, smallAction } from "@/components/hubs/Note";
@@ -160,7 +159,7 @@ function Picture({ hub }: { hub: HubManageView }) {
   );
 }
 
-function People({ hub, base }: { hub: HubManageView; base: string }) {
+function People({ hub }: { hub: HubManageView }) {
   const shop = hub.kind === "shop";
   const { run, pending, message } = useAction();
   const decide = (p: HubPerson, action: "accept" | "decline" | "remove" | "allow_again", done: string) => run(() => decideMember(p.id, action), done);
@@ -188,7 +187,6 @@ function People({ hub, base }: { hub: HubManageView; base: string }) {
                 {p.delivery && <p className="mt-2 whitespace-pre-line text-sm break-words">📦 {p.delivery}</p>}
               </div>
               <div className="flex flex-wrap gap-2">
-                {p.message_id && base === "/teacher/hubs" && <StartConversationButton target={{ kind: "student", studentId: p.message_id }} label="Message" ariaLabel={`Message ${p.name}`} basePath="/teacher/messages" variant="outline" compact />}
                 {p.status === "awaiting_organiser" && (
                   <>
                     <Button compact disabled={pending} aria-label={`Accept ${p.name}`} onClick={() => decide(p, "accept", hub.price > 0 ? "Accepted. They can pay now." : "Accepted.")}>Accept</Button>
@@ -335,11 +333,11 @@ function Materials({ hub }: { hub: HubManageView }) {
 }
 
 /** `joined` holds who came to each live class; null for an administrator, who manages them from Admin → Live. */
-export function ManageHub({ hub, base, joined }: { hub: HubManageView; base: string; joined: Record<string, ParticipantRow[]> | null }) {
+export function ManageHub({ hub, joined }: { hub: HubManageView; joined: Record<string, ParticipantRow[]> | null }) {
   const shop = hub.kind === "shop";
   return (
     <>
-      <People hub={hub} base={base} />
+      <People hub={hub} />
       {!shop && <Sessions hub={hub} joined={joined} />}
       <Materials hub={hub} />
       {!shop && <Section title="Group discussion">

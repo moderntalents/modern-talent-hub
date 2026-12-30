@@ -18,23 +18,6 @@ alter table subscriptions
   drop column hub_id,
   add constraint subscriptions_one_parent check ((activity_id is null) <> (lesson_id is null));
 
--- Private messages go back to activities only (0011, word for word, with the search path 0031 gave it).
-create or replace function messaging_active_subscription(p_student uuid, p_teacher uuid, p_activity uuid default null)
-returns boolean
-language sql stable security definer set search_path = public, pg_temp as $$
-  select exists (
-    select 1
-    from subscriptions s
-    join activities a on a.id = s.activity_id
-    where s.student_id = p_student
-      and s.teacher_id = p_teacher
-      and a.teacher_id = p_teacher
-      and (p_activity is null or s.activity_id = p_activity)
-      and s.status = 'active'
-      and (s.current_period_end is null or s.current_period_end > now())
-  );
-$$;
-
 delete from video_streams where bucket = 'hub-files';
 alter table video_streams
   drop constraint video_streams_bucket_check,

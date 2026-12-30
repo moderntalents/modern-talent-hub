@@ -82,7 +82,6 @@ let service: typeof import("../lib/hubs/service");
 let decideHubConsent: (f: FormData) => Promise<void>;
 let stkPush: (r: Request) => Promise<Response>;
 let callback: (r: Request, c: { params: Promise<{ secret: string }> }) => Promise<Response>;
-let enrolments: typeof import("../lib/active-enrolments");
 let wentTo = "";
 const realFetch = globalThis.fetch;
 const category: Record<string, string> = {};
@@ -140,7 +139,6 @@ before(async () => {
   ({ decideHubConsent } = await import("../app/guardian/hub/actions"));
   ({ POST: stkPush } = await import("../app/api/mpesa/stkpush/route"));
   ({ POST: callback } = (await import("../app/api/mpesa/callback/[secret]/route")) as unknown as { POST: typeof callback });
-  enrolments = await import("../lib/active-enrolments");
   globalThis.fetch = (async (input: unknown) => {
     const reply = (body: unknown) => new Response(JSON.stringify(body));
     if (String(input).includes("/oauth/")) return reply({ access_token: "test" });
@@ -272,11 +270,11 @@ describe("paying", () => {
     const w = await wallets(db);
     assert.deepEqual([w.teacher(ID.T1), w.platform], [700, 300]);
     assert.equal((await pay(ID.S1, { hubId: hub })).status, 404, "nobody pays twice");
-    const list = await as(ID.S1, () => enrolments.getActiveEnrolments(fakeUserClient(db, ID.S1) as never, ID.S1));
+    const list = await service.getActiveHubs(admin() as never, ID.S1);
     assert.ok(list.some((e) => e.href === `/student/hubs/${hub}` && e.title === HUB.title));
   });
 
-  test("a video for sale: an adult pays with M-Pesa and can then open it, message the seller, and nobody else can", async () => {
+  test("a video for sale: an adult pays with M-Pesa and can then open it, and nobody else can", async () => {
     const made = await as(ID.T1, () => actions.saveHubForm(null, form({ kind: "shop", categoryId: category["Videos"], title: "Karate at home", summary: "Ten short lessons to follow.", description: HUB.description, audience: "all", billing: "one-time", price: "600", rights: "yes" })));
     assert.ok(made.ok, JSON.stringify(made));
     assert.ok(!(await as(ID.T1, () => actions.hubAction(made.id, "submit"))).ok, "no file yet");

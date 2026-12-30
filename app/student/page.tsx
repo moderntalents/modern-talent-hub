@@ -7,6 +7,8 @@ import { ProgressNotice } from "@/components/progress/ProgressNotice";
 import { normalizeSearch } from "@/lib/directory/rules";
 import { CoachBrowser } from "@/components/directory/CoachBrowser";
 import { getActiveEnrolments } from "@/lib/active-enrolments";
+import { getActiveHubs } from "@/lib/hubs/service";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +22,8 @@ export default async function StudentHome({
   const session = await getSessionProfile();
   const supabase = await createClient();
 
-  const enrolments = await getActiveEnrolments(supabase, session!.user.id);
+  const [own, hubs] = await Promise.all([getActiveEnrolments(supabase, session!.user.id), getActiveHubs(createAdminClient(), session!.user.id)]);
+  const enrolments = [...own, ...hubs];
 
   return (
     <div className="flex min-w-0 flex-col gap-5">

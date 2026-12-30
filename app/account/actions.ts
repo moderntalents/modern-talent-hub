@@ -216,6 +216,10 @@ export async function deleteMyAccount(confirmation: string): Promise<DeleteAccou
 
     const keepRecords = await hasFinancialRecords(admin, user.id);
 
+    // Hubs & Communities: memberships, messages and, for an organiser, their hubs and files. One database step, before
+    // anything else, so a problem there leaves the whole account as it was.
+    await removeUserHubs(admin, user.id);
+
     // First step on the scrub path: if this fails nothing else has been touched yet.
     // (A hard delete removes the identities together with the login, so it needs no call.)
     if (keepRecords) await removeLoginIdentities(admin, user.id);
@@ -237,8 +241,6 @@ export async function deleteMyAccount(confirmation: string): Promise<DeleteAccou
     // they gave students stays with the students, unlinked. Needed on BOTH paths for the same reason.
     await removeUserProgress(admin, user.id);
     await removeUserRevision(admin, user.id);
-    // Hubs & Communities: memberships, messages and, for an organiser, their hubs and files.
-    await removeUserHubs(admin, user.id);
 
     if (keepRecords) {
       await scrubAccount(admin, user.id);

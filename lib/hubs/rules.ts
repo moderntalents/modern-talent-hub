@@ -141,7 +141,6 @@ export interface HubPerson {
   under_18: boolean;
   paid_up: boolean;
   /** Set when the organiser may write to this person first: an adult who is in. */
-  message_id: string | null;
   /** For a physical item that is paid for: the buyer's name, phone and place. */
   delivery: string | null;
 }

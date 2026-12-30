@@ -1,0 +1,3105 @@
+{
+ "refusals": [
+  [
+   {
+    "activityId": "ffffffff-0000-4000-8000-000000000001",
+    "phoneNumber": "254700000000"
+   },
+   401,
+   {
+    "error": "Sign in required."
+   }
+  ],
+  [
+   {
+    "activityId": "ffffffff-0000-4000-8000-000000000001",
+    "phoneNumber": "254700000000"
+   },
+   403,
+   {
+    "error": "Your account isn't ready to use yet. Please finish the age check (and, if you're under 18, ask your parent or guardian to approve)."
+   }
+  ],
+  [
+   "not json",
+   400,
+   {
+    "error": "phoneNumber and either activityId or lessonId are required."
+   }
+  ],
+  [
+   {},
+   400,
+   {
+    "error": "phoneNumber and either activityId or lessonId are required."
+   }
+  ],
+  [
+   {
+    "phoneNumber": "254700000000"
+   },
+   400,
+   {
+    "error": "phoneNumber and either activityId or lessonId are required."
+   }
+  ],
+  [
+   {
+    "activityId": "ffffffff-0000-4000-8000-000000000001"
+   },
+   400,
+   {
+    "error": "phoneNumber and either activityId or lessonId are required."
+   }
+  ],
+  [
+   {
+    "activityId": "ffffffff-0000-4000-8000-000000000001",
+    "lessonId": "eeeeeeee-0000-4000-8000-0000000000aa",
+    "phoneNumber": "254700000000"
+   },
+   400,
+   {
+    "error": "phoneNumber and either activityId or lessonId are required."
+   }
+  ],
+  [
+   {
+    "activityId": "ffffffff-0000-4000-8000-000000000001",
+    "phoneNumber": "12"
+   },
+   400,
+   {
+    "error": "Enter a valid Kenyan phone number, e.g. 0712 345 678."
+   }
+  ],
+  [
+   {
+    "activityId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "phoneNumber": "254700000000"
+   },
+   404,
+   {
+    "error": "Activity not found."
+   }
+  ],
+  [
+   {
+    "lessonId": "aaaaaaaa-0000-4000-8000-000000000001",
+    "phoneNumber": "254700000000"
+   },
+   404,
+   {
+    "error": "Lesson not found."
+   }
+  ],
+  [
+   {
+    "activityId": "ffffffff-0000-4000-8000-000000000003",
+    "phoneNumber": "254700000000"
+   },
+   404,
+   {
+    "error": "Activity not found."
+   }
+  ],
+  [
+   {
+    "lessonId": "eeeeeeee-0000-4000-8000-000000000002",
+    "phoneNumber": "254700000000"
+   },
+   400,
+   {
+    "error": "This lesson is not available."
+   }
+  ],
+  [
+   {
+    "activityId": "ffffffff-0000-4000-8000-000000000002",
+    "phoneNumber": "254700000000"
+   },
+   400,
+   {
+    "error": "This activity is free — use the enrol action instead of paying."
+   }
+  ],
+  [
+   {
+    "lessonId": "eeeeeeee-0000-4000-8000-000000000001",
+    "phoneNumber": "254700000000"
+   },
+   400,
+   {
+    "error": "This lesson is free, so there is nothing to pay."
+   }
+  ],
+  [
+   {
+    "activityId": "ffffffff-0000-4000-8000-000000000001",
+    "phoneNumber": "254700000000"
+   },
+   409,
+   {
+    "error": "You're already enrolled in this activity."
+   }
+  ],
+  [
+   "payments off",
+   403,
+   {
+    "error": "Payments are opening soon. You can't pay for this activity yet."
+   }
+  ]
+ ],
+ "nothing written by refusals": {
+  "enrolments": [
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000001",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "active",
+    "current_period_end": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "pending_payment",
+    "current_period_end": null
+   }
+  ],
+  "payments": [],
+  "wallets": [
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000004",
+    "wallet_balance": "0.00"
+   }
+  ],
+  "platform": [
+   {
+    "balance": "0.00"
+   }
+  ],
+  "ledger": []
+ },
+ "activity asked": [
+  200,
+  {
+   "message": "Check your phone and enter your M-Pesa PIN to complete payment.",
+   "checkoutRequestId": "co-1",
+   "transactionId": "id1"
+  }
+ ],
+ "activity asked twice": [
+  200,
+  {
+   "message": "Check your phone and enter your M-Pesa PIN to complete payment.",
+   "checkoutRequestId": "co-2",
+   "transactionId": "id1"
+  }
+ ],
+ "while waiting": {
+  "enrolments": [
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000001",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "active",
+    "current_period_end": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "pending_payment",
+    "current_period_end": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "pending_payment",
+    "current_period_end": null
+   }
+  ],
+  "payments": [
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "failed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "0.00",
+    "platform_share": "0.00",
+    "result_code": 1032,
+    "confirmed_via": null,
+    "callback_amount": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "pending",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "0.00",
+    "platform_share": "0.00",
+    "result_code": null,
+    "confirmed_via": null,
+    "callback_amount": null
+   }
+  ],
+  "wallets": [
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000004",
+    "wallet_balance": "0.00"
+   }
+  ],
+  "platform": [
+   {
+    "balance": "0.00"
+   }
+  ],
+  "ledger": []
+ },
+ "after a cancelled prompt": {
+  "enrolments": [
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000001",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "active",
+    "current_period_end": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "pending_payment",
+    "current_period_end": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "pending_payment",
+    "current_period_end": null
+   }
+  ],
+  "payments": [
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "failed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "0.00",
+    "platform_share": "0.00",
+    "result_code": 1032,
+    "confirmed_via": null,
+    "callback_amount": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "failed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "0.00",
+    "platform_share": "0.00",
+    "result_code": 1032,
+    "confirmed_via": null,
+    "callback_amount": null
+   }
+  ],
+  "wallets": [
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000004",
+    "wallet_balance": "0.00"
+   }
+  ],
+  "platform": [
+   {
+    "balance": "0.00"
+   }
+  ],
+  "ledger": []
+ },
+ "activity again": [
+  200,
+  {
+   "message": "Check your phone and enter your M-Pesa PIN to complete payment.",
+   "checkoutRequestId": "co-3",
+   "transactionId": "id1"
+  }
+ ],
+ "activity paid": {
+  "enrolments": [
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000001",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "active",
+    "current_period_end": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "pending_payment",
+    "current_period_end": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "active",
+    "current_period_end": "day 30"
+   }
+  ],
+  "payments": [
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "failed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "0.00",
+    "platform_share": "0.00",
+    "result_code": 1032,
+    "confirmed_via": null,
+    "callback_amount": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "failed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "0.00",
+    "platform_share": "0.00",
+    "result_code": 1032,
+    "confirmed_via": null,
+    "callback_amount": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "completed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "700.00",
+    "platform_share": "300.00",
+    "result_code": 0,
+    "confirmed_via": "callback",
+    "callback_amount": "1000.00"
+   }
+  ],
+  "wallets": [
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "wallet_balance": "700.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000004",
+    "wallet_balance": "0.00"
+   }
+  ],
+  "platform": [
+   {
+    "balance": "300.00"
+   }
+  ],
+  "ledger": [
+   {
+    "entry_type": "payment_credit",
+    "amount": "300.00"
+   },
+   {
+    "entry_type": "payment_credit",
+    "amount": "700.00"
+   }
+  ]
+ },
+ "already enrolled": [
+  409,
+  {
+   "error": "You're already enrolled in this activity."
+  }
+ ],
+ "lesson asked": [
+  200,
+  {
+   "message": "Check your phone and enter your M-Pesa PIN to complete payment.",
+   "checkoutRequestId": "co-4",
+   "transactionId": "id1"
+  }
+ ],
+ "lesson paid": {
+  "enrolments": [
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000001",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "active",
+    "current_period_end": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "pending_payment",
+    "current_period_end": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "active",
+    "current_period_end": "day 30"
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "activity_id": null,
+    "lesson_id": "eeeeeeee-0000-4000-8000-0000000000aa",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "active",
+    "current_period_end": "day 90"
+   }
+  ],
+  "payments": [
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "failed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "0.00",
+    "platform_share": "0.00",
+    "result_code": 1032,
+    "confirmed_via": null,
+    "callback_amount": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "failed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "0.00",
+    "platform_share": "0.00",
+    "result_code": 1032,
+    "confirmed_via": null,
+    "callback_amount": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "completed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "700.00",
+    "platform_share": "300.00",
+    "result_code": 0,
+    "confirmed_via": "callback",
+    "callback_amount": "1000.00"
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "500.00",
+    "expected_amount": 500,
+    "status": "completed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "350.00",
+    "platform_share": "150.00",
+    "result_code": 0,
+    "confirmed_via": "callback",
+    "callback_amount": "500.00"
+   }
+  ],
+  "wallets": [
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "wallet_balance": "1050.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000004",
+    "wallet_balance": "0.00"
+   }
+  ],
+  "platform": [
+   {
+    "balance": "450.00"
+   }
+  ],
+  "ledger": [
+   {
+    "entry_type": "payment_credit",
+    "amount": "150.00"
+   },
+   {
+    "entry_type": "payment_credit",
+    "amount": "300.00"
+   },
+   {
+    "entry_type": "payment_credit",
+    "amount": "350.00"
+   },
+   {
+    "entry_type": "payment_credit",
+    "amount": "700.00"
+   }
+  ]
+ },
+ "renewal asked": [
+  200,
+  {
+   "message": "Check your phone and enter your M-Pesa PIN to complete payment.",
+   "checkoutRequestId": "co-5",
+   "transactionId": "id1"
+  }
+ ],
+ "renewed": {
+  "enrolments": [
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000001",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "active",
+    "current_period_end": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "pending_payment",
+    "current_period_end": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "active",
+    "current_period_end": "day 30"
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "activity_id": null,
+    "lesson_id": "eeeeeeee-0000-4000-8000-0000000000aa",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "active",
+    "current_period_end": "day -1"
+   }
+  ],
+  "payments": [
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "failed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "0.00",
+    "platform_share": "0.00",
+    "result_code": 1032,
+    "confirmed_via": null,
+    "callback_amount": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "failed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "0.00",
+    "platform_share": "0.00",
+    "result_code": 1032,
+    "confirmed_via": null,
+    "callback_amount": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "completed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "700.00",
+    "platform_share": "300.00",
+    "result_code": 0,
+    "confirmed_via": "callback",
+    "callback_amount": "1000.00"
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "500.00",
+    "expected_amount": 500,
+    "status": "completed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "350.00",
+    "platform_share": "150.00",
+    "result_code": 0,
+    "confirmed_via": "callback",
+    "callback_amount": "500.00"
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "completed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "700.00",
+    "platform_share": "300.00",
+    "result_code": 0,
+    "confirmed_via": "callback",
+    "callback_amount": "1000.00"
+   }
+  ],
+  "wallets": [
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "wallet_balance": "1750.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000004",
+    "wallet_balance": "0.00"
+   }
+  ],
+  "platform": [
+   {
+    "balance": "750.00"
+   }
+  ],
+  "ledger": [
+   {
+    "entry_type": "payment_credit",
+    "amount": "150.00"
+   },
+   {
+    "entry_type": "payment_credit",
+    "amount": "300.00"
+   },
+   {
+    "entry_type": "payment_credit",
+    "amount": "300.00"
+   },
+   {
+    "entry_type": "payment_credit",
+    "amount": "350.00"
+   },
+   {
+    "entry_type": "payment_credit",
+    "amount": "700.00"
+   },
+   {
+    "entry_type": "payment_credit",
+    "amount": "700.00"
+   }
+  ]
+ },
+ "wrong amount asked": [
+  200,
+  {
+   "message": "Check your phone and enter your M-Pesa PIN to complete payment.",
+   "checkoutRequestId": "co-6",
+   "transactionId": "id1"
+  }
+ ],
+ "wrong amount": {
+  "enrolments": [
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000001",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "active",
+    "current_period_end": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "pending_payment",
+    "current_period_end": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "activity_id": "ffffffff-0000-4000-8000-000000000001",
+    "lesson_id": null,
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "active",
+    "current_period_end": "day 30"
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "activity_id": null,
+    "lesson_id": "eeeeeeee-0000-4000-8000-0000000000aa",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "status": "active",
+    "current_period_end": "day -1"
+   }
+  ],
+  "payments": [
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "failed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "0.00",
+    "platform_share": "0.00",
+    "result_code": 1032,
+    "confirmed_via": null,
+    "callback_amount": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "failed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "0.00",
+    "platform_share": "0.00",
+    "result_code": 1032,
+    "confirmed_via": null,
+    "callback_amount": null
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "completed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "700.00",
+    "platform_share": "300.00",
+    "result_code": 0,
+    "confirmed_via": "callback",
+    "callback_amount": "1000.00"
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "500.00",
+    "expected_amount": 500,
+    "status": "completed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "350.00",
+    "platform_share": "150.00",
+    "result_code": 0,
+    "confirmed_via": "callback",
+    "callback_amount": "500.00"
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "completed",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "700.00",
+    "platform_share": "300.00",
+    "result_code": 0,
+    "confirmed_via": "callback",
+    "callback_amount": "1000.00"
+   },
+   {
+    "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+    "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "amount": "1000.00",
+    "expected_amount": 1000,
+    "status": "review",
+    "phone": "254700000000",
+    "provider": "mpesa",
+    "teacher_share": "0.00",
+    "platform_share": "0.00",
+    "result_code": 0,
+    "confirmed_via": null,
+    "callback_amount": "10.00"
+   }
+  ],
+  "wallets": [
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000002",
+    "wallet_balance": "1750.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+    "wallet_balance": "0.00"
+   },
+   {
+    "profile_id": "aaaaaaaa-0000-4000-8000-000000000004",
+    "wallet_balance": "0.00"
+   }
+  ],
+  "platform": [
+   {
+    "balance": "750.00"
+   }
+  ],
+  "ledger": [
+   {
+    "entry_type": "payment_credit",
+    "amount": "150.00"
+   },
+   {
+    "entry_type": "payment_credit",
+    "amount": "300.00"
+   },
+   {
+    "entry_type": "payment_credit",
+    "amount": "300.00"
+   },
+   {
+    "entry_type": "payment_credit",
+    "amount": "350.00"
+   },
+   {
+    "entry_type": "payment_credit",
+    "amount": "700.00"
+   },
+   {
+    "entry_type": "payment_credit",
+    "amount": "700.00"
+   }
+  ]
+ },
+ "for administrators to check": [
+  {
+   "reason": "amount_mismatch",
+   "amount": "1000",
+   "received_amount": "10.00",
+   "student_name": "Student Five",
+   "coach_name": "Teacher Two",
+   "activity_title": "Football club"
+  }
+ ],
+ "sent to Safaricom": [
+  {
+   "Amount": 1000,
+   "PhoneNumber": "254700000000",
+   "AccountReference": "MTH-ffffffff",
+   "TransactionDesc": "Football club"
+  },
+  {
+   "Amount": 1000,
+   "PhoneNumber": "254700000000",
+   "AccountReference": "MTH-ffffffff",
+   "TransactionDesc": "Football club"
+  },
+  {
+   "Amount": 1000,
+   "PhoneNumber": "254700000000",
+   "AccountReference": "MTH-ffffffff",
+   "TransactionDesc": "Football club"
+  },
+  {
+   "Amount": 500,
+   "PhoneNumber": "254700000000",
+   "AccountReference": "MTH-eeeeeeee",
+   "TransactionDesc": "Paid lesson"
+  },
+  {
+   "Amount": 1000,
+   "PhoneNumber": "254700000000",
+   "AccountReference": "MTH-ffffffff",
+   "TransactionDesc": "Football club"
+  },
+  {
+   "Amount": 1000,
+   "PhoneNumber": "254700000000",
+   "AccountReference": "MTH-ffffffff",
+   "TransactionDesc": "Football club"
+  }
+ ],
+ "free activity joined": [
+  {},
+  {
+   "error": "This activity has a price, so it can't be joined for free."
+  },
+  {
+   "error": "Activity not found."
+  }
+ ],
+ "direct tries": [
+  [
+   "ffffffff-0000-4000-8000-000000000001",
+   null,
+   "active",
+   "This activity must be paid for before joining."
+  ],
+  [
+   null,
+   "eeeeeeee-0000-4000-8000-0000000000aa",
+   "active",
+   "This lesson must be paid for before joining."
+  ],
+  [
+   "ffffffff-0000-4000-8000-000000000001",
+   "eeeeeeee-0000-4000-8000-0000000000aa",
+   "pending_payment",
+   "new row for relation \"subscriptions\" violates check constraint \"subscriptions_one_parent\""
+  ],
+  [
+   null,
+   null,
+   "pending_payment",
+   "new row for relation \"subscriptions\" violates check constraint \"subscriptions_one_parent\""
+  ],
+  [
+   "ffffffff-0000-4000-8000-000000000001",
+   null,
+   "active",
+   "This activity must be paid for before joining."
+  ],
+  [
+   "ffffffff-0000-4000-8000-000000000001",
+   null,
+   "pending_payment",
+   true
+  ],
+  [
+   "ffffffff-0000-4000-8000-000000000002",
+   null,
+   "active",
+   "new row violates row-level security policy for table \"subscriptions\""
+  ],
+  [
+   "ffffffff-0000-4000-8000-000000000001",
+   null,
+   "pending_payment",
+   "duplicate key value violates unique constraint \"subscriptions_student_id_activity_id_key\""
+  ],
+  [
+   null,
+   "eeeeeeee-0000-4000-8000-0000000000aa",
+   "pending_payment",
+   true
+  ],
+  [
+   "ffffffff-0000-4000-8000-000000000001",
+   null,
+   "pending_payment",
+   "duplicate key value violates unique constraint \"subscriptions_student_id_activity_id_key\""
+  ],
+  [
+   "status = 'active'",
+   "This activity must be paid for before joining."
+  ],
+  [
+   "activity_id = 'ffffffff-0000-4000-8000-000000000002'",
+   "An enrolment cannot be moved to another student or activity."
+  ],
+  [
+   "current_period_end = now() + interval '9 days'",
+   true
+  ]
+ ],
+ "after direct tries": [
+  {
+   "student_id": "bbbbbbbb-0000-4000-8000-000000000001",
+   "activity_id": "ffffffff-0000-4000-8000-000000000001",
+   "lesson_id": null,
+   "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+   "status": "active",
+   "current_period_end": null
+  },
+  {
+   "student_id": "bbbbbbbb-0000-4000-8000-000000000002",
+   "activity_id": "ffffffff-0000-4000-8000-000000000001",
+   "lesson_id": null,
+   "teacher_id": "aaaaaaaa-0000-4000-8000-000000000001",
+   "status": "pending_payment",
+   "current_period_end": "day 9"
+  },
+  {
+   "student_id": "bbbbbbbb-0000-4000-8000-000000000002",
+   "activity_id": "ffffffff-0000-4000-8000-000000000002",
+   "lesson_id": null,
+   "teacher_id": "aaaaaaaa-0000-4000-8000-000000000004",
+   "status": "active",
+   "current_period_end": null
+  },
+  {
+   "student_id": "bbbbbbbb-0000-4000-8000-000000000002",
+   "activity_id": null,
+   "lesson_id": "eeeeeeee-0000-4000-8000-0000000000aa",
+   "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+   "status": "pending_payment",
+   "current_period_end": null
+  },
+  {
+   "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+   "activity_id": "ffffffff-0000-4000-8000-000000000001",
+   "lesson_id": null,
+   "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+   "status": "pending_payment",
+   "current_period_end": null
+  },
+  {
+   "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+   "activity_id": "ffffffff-0000-4000-8000-000000000001",
+   "lesson_id": null,
+   "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+   "status": "active",
+   "current_period_end": "day 30"
+  },
+  {
+   "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+   "activity_id": null,
+   "lesson_id": "eeeeeeee-0000-4000-8000-0000000000aa",
+   "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+   "status": "active",
+   "current_period_end": "day -1"
+  }
+ ],
+ "accepted rows": [
+  [
+   "lesson",
+   true,
+   true,
+   false
+  ],
+  [
+   "lesson",
+   true,
+   false,
+   true
+  ],
+  [
+   "lesson",
+   false,
+   true,
+   false
+  ],
+  [
+   "lesson",
+   false,
+   false,
+   false
+  ],
+  [
+   "activity",
+   true,
+   true,
+   false
+  ],
+  [
+   "activity",
+   true,
+   false,
+   false
+  ],
+  [
+   "activity",
+   false,
+   true,
+   true
+  ],
+  [
+   "activity",
+   false,
+   false,
+   false
+  ],
+  [
+   "other",
+   true,
+   true,
+   false
+  ],
+  [
+   "other",
+   true,
+   false,
+   false
+  ],
+  [
+   "other",
+   false,
+   true,
+   false
+  ],
+  [
+   "other",
+   false,
+   false,
+   false
+  ],
+  [
+   null,
+   true,
+   true,
+   false
+  ],
+  [
+   null,
+   true,
+   false,
+   false
+  ],
+  [
+   null,
+   false,
+   true,
+   false
+  ],
+  [
+   null,
+   false,
+   false,
+   false
+  ],
+  [
+   "lesson-materials",
+   true
+  ],
+  [
+   "activity-materials",
+   true
+  ],
+  [
+   "avatars",
+   false
+  ],
+  [
+   null,
+   false
+  ]
+ ],
+ "live classes": [
+  [
+   "bbbbbbbb-0000-4000-8000-000000000007",
+   "joinLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b1",
+   {
+    "ok": false,
+    "message": "This live class hasn't started yet."
+   }
+  ],
+  [
+   "aaaaaaaa-0000-4000-8000-000000000001",
+   "startLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b1",
+   {
+    "ok": false,
+    "message": "Only the teacher who created this live class can start it."
+   }
+  ],
+  [
+   "bbbbbbbb-0000-4000-8000-000000000007",
+   "startLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b1",
+   {
+    "ok": false,
+    "message": "Only the teacher who created this live class can start it."
+   }
+  ],
+  [
+   "aaaaaaaa-0000-4000-8000-000000000002",
+   "startLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b1",
+   {
+    "ok": true
+   }
+  ],
+  [
+   "aaaaaaaa-0000-4000-8000-000000000002",
+   "startLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b2",
+   {
+    "ok": true
+   }
+  ],
+  [
+   "bbbbbbbb-0000-4000-8000-000000000007",
+   "joinLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b1",
+   {
+    "ok": true,
+    "url": "https://room"
+   }
+  ],
+  [
+   "bbbbbbbb-0000-4000-8000-000000000005",
+   "joinLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b1",
+   {
+    "ok": false,
+    "message": "Enrol in this activity to join its live class."
+   }
+  ],
+  [
+   "bbbbbbbb-0000-4000-8000-000000000003",
+   "joinLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b1",
+   {
+    "ok": false,
+    "message": "Your account isn't ready to use yet. Please finish the age check (and, if you're under 18, ask your parent or guardian to approve)."
+   }
+  ],
+  [
+   "bbbbbbbb-0000-4000-8000-000000000007",
+   "joinLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b2",
+   {
+    "ok": false,
+    "message": "Pay for this lesson to join its live class."
+   }
+  ],
+  [
+   "bbbbbbbb-0000-4000-8000-000000000001",
+   "joinLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b2",
+   {
+    "ok": false,
+    "message": "Pay for this lesson to join its live class."
+   }
+  ],
+  [
+   "aaaaaaaa-0000-4000-8000-000000000002",
+   "joinLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b1",
+   {
+    "ok": true,
+    "url": "https://room"
+   }
+  ],
+  [
+   "cccccccc-0000-4000-8000-000000000001",
+   "joinLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b1",
+   {
+    "ok": false,
+    "message": "Admins manage live classes from Admin → Live. Use a teacher or student account to join a room."
+   }
+  ],
+  [
+   "bbbbbbbb-0000-4000-8000-000000000007",
+   "joinLiveSession",
+   "aaaaaaaa-0000-4000-8000-000000000001",
+   {
+    "ok": false,
+    "message": "This live class no longer exists."
+   }
+  ],
+  [
+   "aaaaaaaa-0000-4000-8000-000000000001",
+   "endLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b1",
+   {
+    "ok": false,
+    "message": "You can't end this live class."
+   }
+  ],
+  [
+   "aaaaaaaa-0000-4000-8000-000000000002",
+   "endLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b1",
+   {
+    "ok": true
+   }
+  ],
+  [
+   "bbbbbbbb-0000-4000-8000-000000000007",
+   "joinLiveSession",
+   "eeeeeeee-0000-4000-8000-0000000000b1",
+   {
+    "ok": false,
+    "message": "This live class has ended."
+   }
+  ]
+ ],
+ "live rows": [
+  {
+   "kind": "activity",
+   "status": "ended",
+   "lesson_id": null,
+   "activity_id": "ffffffff-0000-4000-8000-000000000001",
+   "room_name": "mth-eeeeeeee0000400080000000000000b1"
+  },
+  {
+   "kind": "lesson",
+   "status": "live",
+   "lesson_id": "eeeeeeee-0000-4000-8000-0000000000aa",
+   "activity_id": null,
+   "room_name": "mth-eeeeeeee0000400080000000000000b2"
+  }
+ ],
+ "who can read them": [
+  [
+   "bbbbbbbb-0000-4000-8000-000000000001",
+   [
+    {
+     "kind": "activity"
+    }
+   ]
+  ],
+  [
+   "bbbbbbbb-0000-4000-8000-000000000005",
+   [
+    {
+     "kind": "activity"
+    }
+   ]
+  ],
+  [
+   "bbbbbbbb-0000-4000-8000-000000000007",
+   [
+    {
+     "kind": "activity"
+    }
+   ]
+  ],
+  [
+   "aaaaaaaa-0000-4000-8000-000000000001",
+   [
+    {
+     "kind": "activity"
+    }
+   ]
+  ],
+  [
+   "aaaaaaaa-0000-4000-8000-000000000002",
+   [
+    {
+     "kind": "activity"
+    },
+    {
+     "kind": "lesson"
+    }
+   ]
+  ]
+ ],
+ "active enrolments": [
+  [
+   "bbbbbbbb-0000-4000-8000-000000000001",
+   [
+    {
+     "id": "id1",
+     "title": "Football club",
+     "href": "/student/marketplace/ffffffff-0000-4000-8000-000000000001",
+     "note": null
+    }
+   ]
+  ],
+  [
+   "bbbbbbbb-0000-4000-8000-000000000002",
+   [
+    {
+     "id": "id2",
+     "title": "Chess club",
+     "href": "/student/marketplace/ffffffff-0000-4000-8000-000000000002",
+     "note": null
+    }
+   ]
+  ],
+  [
+   "bbbbbbbb-0000-4000-8000-000000000005",
+   []
+  ],
+  [
+   "bbbbbbbb-0000-4000-8000-000000000007",
+   [
+    {
+     "id": "id3",
+     "title": "Football club",
+     "href": "/student/marketplace/ffffffff-0000-4000-8000-000000000001",
+     "note": null
+    },
+    {
+     "id": "id4",
+     "title": "Paid lesson",
+     "href": "/student/lessons/eeeeeeee-0000-4000-8000-0000000000aa",
+     "note": "The time you paid for has ended. Tap to see it."
+    }
+   ]
+  ]
+ ],
+ "students a coach may write to": [
+  [
+   "aaaaaaaa-0000-4000-8000-000000000001",
+   []
+  ],
+  [
+   "aaaaaaaa-0000-4000-8000-000000000002",
+   [
+    {
+     "studentId": "bbbbbbbb-0000-4000-8000-000000000001",
+     "name": "Student One",
+     "activityTitle": "Football club"
+    },
+    {
+     "studentId": "bbbbbbbb-0000-4000-8000-000000000007",
+     "name": "Student Seven",
+     "activityTitle": "Football club"
+    }
+   ]
+  ],
+  [
+   "aaaaaaaa-0000-4000-8000-000000000004",
+   []
+  ]
+ ],
+ "private messages": [
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000001",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000001",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000001",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000002",
+   "talk": true,
+   "enrolled": true,
+   "football": true
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000001",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000003",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000001",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000004",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000002",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000001",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000002",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000002",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000002",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000003",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000002",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000004",
+   "talk": true,
+   "enrolled": true,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000003",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000001",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000003",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000002",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000003",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000003",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000003",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000004",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000004",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000001",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000004",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000002",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000004",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000003",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000004",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000004",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000005",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000001",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000005",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000002",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000005",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000003",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000005",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000004",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000006",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000001",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000006",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000002",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000006",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000003",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000006",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000004",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000007",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000001",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000007",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000002",
+   "talk": true,
+   "enrolled": true,
+   "football": true
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000007",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000003",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  },
+  {
+   "student": "bbbbbbbb-0000-4000-8000-000000000007",
+   "coach": "aaaaaaaa-0000-4000-8000-000000000004",
+   "talk": false,
+   "enrolled": false,
+   "football": false
+  }
+ ],
+ "progress": [
+  {
+   "id": "aaaaaaaa-0000-4000-8000-000000000002",
+   "student_id": "bbbbbbbb-0000-4000-8000-000000000001",
+   "student_name": "Student One",
+   "school_name": null,
+   "activity_id": "ffffffff-0000-4000-8000-000000000001",
+   "activity_title": "Football club",
+   "activity_type": "football",
+   "activity_level": null
+  },
+  {
+   "id": "aaaaaaaa-0000-4000-8000-000000000002",
+   "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+   "student_name": "Student Seven",
+   "school_name": null,
+   "activity_id": "ffffffff-0000-4000-8000-000000000001",
+   "activity_title": "Football club",
+   "activity_type": "football",
+   "activity_level": null
+  },
+  {
+   "id": "aaaaaaaa-0000-4000-8000-000000000004",
+   "student_id": "bbbbbbbb-0000-4000-8000-000000000002",
+   "student_name": "Student Two",
+   "school_name": null,
+   "activity_id": "ffffffff-0000-4000-8000-000000000002",
+   "activity_title": "Chess club",
+   "activity_type": "chess",
+   "activity_level": null
+  }
+ ],
+ "shared links": [
+  [
+   "/coach/ffffffff-0000-4000-8000-000000000001",
+   "/activity/ffffffff-0000-4000-8000-000000000001",
+   "/lesson/ffffffff-0000-4000-8000-000000000001"
+  ],
+  [
+   "/coach/ffffffff-0000-4000-8000-000000000001",
+   "/activity/ffffffff-0000-4000-8000-000000000001",
+   "/lesson/ffffffff-0000-4000-8000-000000000001",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ ],
+ "closed: a student who joined free": [
+  {
+   "ok": true
+  },
+  [],
+  {
+   "enrolments": [
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000001",
+     "activity_id": "ffffffff-0000-4000-8000-000000000001",
+     "lesson_id": null,
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "active",
+     "current_period_end": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "activity_id": "ffffffff-0000-4000-8000-000000000001",
+     "lesson_id": null,
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "pending_payment",
+     "current_period_end": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "activity_id": "ffffffff-0000-4000-8000-000000000001",
+     "lesson_id": null,
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "active",
+     "current_period_end": "day 30"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "activity_id": null,
+     "lesson_id": "eeeeeeee-0000-4000-8000-0000000000aa",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "active",
+     "current_period_end": "day -1"
+    }
+   ],
+   "payments": [
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "failed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "0.00",
+     "platform_share": "0.00",
+     "result_code": 1032,
+     "confirmed_via": null,
+     "callback_amount": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "failed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "0.00",
+     "platform_share": "0.00",
+     "result_code": 1032,
+     "confirmed_via": null,
+     "callback_amount": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "completed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "700.00",
+     "platform_share": "300.00",
+     "result_code": 0,
+     "confirmed_via": "callback",
+     "callback_amount": "1000.00"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "500.00",
+     "expected_amount": 500,
+     "status": "completed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "350.00",
+     "platform_share": "150.00",
+     "result_code": 0,
+     "confirmed_via": "callback",
+     "callback_amount": "500.00"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "completed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "700.00",
+     "platform_share": "300.00",
+     "result_code": 0,
+     "confirmed_via": "callback",
+     "callback_amount": "1000.00"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "review",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "0.00",
+     "platform_share": "0.00",
+     "result_code": 0,
+     "confirmed_via": null,
+     "callback_amount": "10.00"
+    }
+   ],
+   "wallets": [
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "wallet_balance": "0.00"
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "wallet_balance": "0.00"
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "wallet_balance": "0.00"
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000004",
+     "wallet_balance": "0.00"
+    }
+   ],
+   "platform": [
+    {
+     "balance": "750.00"
+    }
+   ],
+   "ledger": [
+    {
+     "entry_type": "payment_credit",
+     "amount": "150.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "300.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "300.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "350.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "700.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "700.00"
+    }
+   ],
+   "profiles": [
+    {
+     "id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "full_name": "Teacher One",
+     "role": "teacher"
+    },
+    {
+     "id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "full_name": "Teacher Two",
+     "role": "teacher"
+    },
+    {
+     "id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "full_name": "Teacher Three (unapproved)",
+     "role": "teacher"
+    },
+    {
+     "id": "aaaaaaaa-0000-4000-8000-000000000004",
+     "full_name": "Teacher Four",
+     "role": "teacher"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000001",
+     "full_name": "Student One",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000003",
+     "full_name": "Student Three",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000004",
+     "full_name": "Student Four",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "full_name": "Student Five",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000006",
+     "full_name": "Student Six",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "full_name": "Student Seven",
+     "role": "student"
+    },
+    {
+     "id": "cccccccc-0000-4000-8000-000000000001",
+     "full_name": "Admin Person",
+     "role": "admin"
+    }
+   ],
+   "activities": [
+    {
+     "id": "ffffffff-0000-4000-8000-000000000001",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "title": "Football club",
+     "status": "published",
+     "price": "1000.00"
+    },
+    {
+     "id": "ffffffff-0000-4000-8000-000000000002",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000004",
+     "title": "Chess club",
+     "status": "published",
+     "price": "0.00"
+    },
+    {
+     "id": "ffffffff-0000-4000-8000-000000000003",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "title": "Skating (draft)",
+     "status": "draft",
+     "price": "0.00"
+    }
+   ],
+   "lessons": [
+    {
+     "id": "eeeeeeee-0000-4000-8000-000000000001",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "title": "Fractions",
+     "status": "published",
+     "price": "0.00"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-000000000002",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "title": "Decimals (draft)",
+     "status": "draft",
+     "price": "0.00"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-000000000003",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "title": "Algebra",
+     "status": "published",
+     "price": "0.00"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-000000000004",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000004",
+     "title": "Geometry (draft)",
+     "status": "draft",
+     "price": "0.00"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-0000000000aa",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "title": "Paid lesson",
+     "status": "published",
+     "price": "500.00"
+    }
+   ],
+   "live": [
+    {
+     "id": "eeeeeeee-0000-4000-8000-0000000000b1",
+     "kind": "activity",
+     "status": "ended"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-0000000000b2",
+     "kind": "lesson",
+     "status": "live"
+    }
+   ],
+   "age": [
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000004",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000001",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000003",
+     "guardian_email": "g3@test.invalid"
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000006",
+     "guardian_email": "g6@test.invalid"
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "guardian_email": null
+    }
+   ]
+  }
+ ],
+ "closed: a student who paid": [
+  {
+   "ok": true
+  },
+  [],
+  {
+   "enrolments": [
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000001",
+     "activity_id": "ffffffff-0000-4000-8000-000000000001",
+     "lesson_id": null,
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "active",
+     "current_period_end": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "activity_id": "ffffffff-0000-4000-8000-000000000001",
+     "lesson_id": null,
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "pending_payment",
+     "current_period_end": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "activity_id": "ffffffff-0000-4000-8000-000000000001",
+     "lesson_id": null,
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "cancelled",
+     "current_period_end": "day 30"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "activity_id": null,
+     "lesson_id": "eeeeeeee-0000-4000-8000-0000000000aa",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "cancelled",
+     "current_period_end": "day -1"
+    }
+   ],
+   "payments": [
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "failed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "0.00",
+     "platform_share": "0.00",
+     "result_code": 1032,
+     "confirmed_via": null,
+     "callback_amount": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "failed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "0.00",
+     "platform_share": "0.00",
+     "result_code": 1032,
+     "confirmed_via": null,
+     "callback_amount": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "completed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "700.00",
+     "platform_share": "300.00",
+     "result_code": 0,
+     "confirmed_via": "callback",
+     "callback_amount": "1000.00"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "500.00",
+     "expected_amount": 500,
+     "status": "completed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "350.00",
+     "platform_share": "150.00",
+     "result_code": 0,
+     "confirmed_via": "callback",
+     "callback_amount": "500.00"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "completed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "700.00",
+     "platform_share": "300.00",
+     "result_code": 0,
+     "confirmed_via": "callback",
+     "callback_amount": "1000.00"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "review",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "0.00",
+     "platform_share": "0.00",
+     "result_code": 0,
+     "confirmed_via": null,
+     "callback_amount": "10.00"
+    }
+   ],
+   "wallets": [
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "wallet_balance": "0.00"
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "wallet_balance": "0.00"
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "wallet_balance": "0.00"
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000004",
+     "wallet_balance": "0.00"
+    }
+   ],
+   "platform": [
+    {
+     "balance": "750.00"
+    }
+   ],
+   "ledger": [
+    {
+     "entry_type": "payment_credit",
+     "amount": "150.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "300.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "300.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "350.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "700.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "700.00"
+    }
+   ],
+   "profiles": [
+    {
+     "id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "full_name": "Teacher One",
+     "role": "teacher"
+    },
+    {
+     "id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "full_name": "Teacher Two",
+     "role": "teacher"
+    },
+    {
+     "id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "full_name": "Teacher Three (unapproved)",
+     "role": "teacher"
+    },
+    {
+     "id": "aaaaaaaa-0000-4000-8000-000000000004",
+     "full_name": "Teacher Four",
+     "role": "teacher"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000001",
+     "full_name": "Student One",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000003",
+     "full_name": "Student Three",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000004",
+     "full_name": "Student Four",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "full_name": "Student Five",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000006",
+     "full_name": "Student Six",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "full_name": "Deleted user",
+     "role": "student"
+    },
+    {
+     "id": "cccccccc-0000-4000-8000-000000000001",
+     "full_name": "Admin Person",
+     "role": "admin"
+    }
+   ],
+   "activities": [
+    {
+     "id": "ffffffff-0000-4000-8000-000000000001",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "title": "Football club",
+     "status": "published",
+     "price": "1000.00"
+    },
+    {
+     "id": "ffffffff-0000-4000-8000-000000000002",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000004",
+     "title": "Chess club",
+     "status": "published",
+     "price": "0.00"
+    },
+    {
+     "id": "ffffffff-0000-4000-8000-000000000003",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "title": "Skating (draft)",
+     "status": "draft",
+     "price": "0.00"
+    }
+   ],
+   "lessons": [
+    {
+     "id": "eeeeeeee-0000-4000-8000-000000000001",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "title": "Fractions",
+     "status": "published",
+     "price": "0.00"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-000000000002",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "title": "Decimals (draft)",
+     "status": "draft",
+     "price": "0.00"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-000000000003",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "title": "Algebra",
+     "status": "published",
+     "price": "0.00"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-000000000004",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000004",
+     "title": "Geometry (draft)",
+     "status": "draft",
+     "price": "0.00"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-0000000000aa",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "title": "Paid lesson",
+     "status": "published",
+     "price": "500.00"
+    }
+   ],
+   "live": [
+    {
+     "id": "eeeeeeee-0000-4000-8000-0000000000b1",
+     "kind": "activity",
+     "status": "ended"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-0000000000b2",
+     "kind": "lesson",
+     "status": "live"
+    }
+   ],
+   "age": [
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000004",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000001",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000003",
+     "guardian_email": "g3@test.invalid"
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000006",
+     "guardian_email": "g6@test.invalid"
+    }
+   ]
+  }
+ ],
+ "closed: a coach nobody paid": [
+  {
+   "ok": true
+  },
+  [],
+  {
+   "enrolments": [
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000001",
+     "activity_id": "ffffffff-0000-4000-8000-000000000001",
+     "lesson_id": null,
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "active",
+     "current_period_end": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "activity_id": "ffffffff-0000-4000-8000-000000000001",
+     "lesson_id": null,
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "pending_payment",
+     "current_period_end": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "activity_id": "ffffffff-0000-4000-8000-000000000001",
+     "lesson_id": null,
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "cancelled",
+     "current_period_end": "day 30"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "activity_id": null,
+     "lesson_id": "eeeeeeee-0000-4000-8000-0000000000aa",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "cancelled",
+     "current_period_end": "day -1"
+    }
+   ],
+   "payments": [
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "failed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "0.00",
+     "platform_share": "0.00",
+     "result_code": 1032,
+     "confirmed_via": null,
+     "callback_amount": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "failed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "0.00",
+     "platform_share": "0.00",
+     "result_code": 1032,
+     "confirmed_via": null,
+     "callback_amount": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "completed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "700.00",
+     "platform_share": "300.00",
+     "result_code": 0,
+     "confirmed_via": "callback",
+     "callback_amount": "1000.00"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "500.00",
+     "expected_amount": 500,
+     "status": "completed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "350.00",
+     "platform_share": "150.00",
+     "result_code": 0,
+     "confirmed_via": "callback",
+     "callback_amount": "500.00"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "completed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "700.00",
+     "platform_share": "300.00",
+     "result_code": 0,
+     "confirmed_via": "callback",
+     "callback_amount": "1000.00"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "review",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "0.00",
+     "platform_share": "0.00",
+     "result_code": 0,
+     "confirmed_via": null,
+     "callback_amount": "10.00"
+    }
+   ],
+   "wallets": [
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "wallet_balance": "0.00"
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "wallet_balance": "0.00"
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "wallet_balance": "0.00"
+    }
+   ],
+   "platform": [
+    {
+     "balance": "750.00"
+    }
+   ],
+   "ledger": [
+    {
+     "entry_type": "payment_credit",
+     "amount": "150.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "300.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "300.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "350.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "700.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "700.00"
+    }
+   ],
+   "profiles": [
+    {
+     "id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "full_name": "Teacher One",
+     "role": "teacher"
+    },
+    {
+     "id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "full_name": "Teacher Two",
+     "role": "teacher"
+    },
+    {
+     "id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "full_name": "Teacher Three (unapproved)",
+     "role": "teacher"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000001",
+     "full_name": "Student One",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000003",
+     "full_name": "Student Three",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000004",
+     "full_name": "Student Four",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "full_name": "Student Five",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000006",
+     "full_name": "Student Six",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "full_name": "Deleted user",
+     "role": "student"
+    },
+    {
+     "id": "cccccccc-0000-4000-8000-000000000001",
+     "full_name": "Admin Person",
+     "role": "admin"
+    }
+   ],
+   "activities": [
+    {
+     "id": "ffffffff-0000-4000-8000-000000000001",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "title": "Football club",
+     "status": "published",
+     "price": "1000.00"
+    },
+    {
+     "id": "ffffffff-0000-4000-8000-000000000003",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "title": "Skating (draft)",
+     "status": "draft",
+     "price": "0.00"
+    }
+   ],
+   "lessons": [
+    {
+     "id": "eeeeeeee-0000-4000-8000-000000000001",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "title": "Fractions",
+     "status": "published",
+     "price": "0.00"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-000000000002",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "title": "Decimals (draft)",
+     "status": "draft",
+     "price": "0.00"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-000000000003",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "title": "Algebra",
+     "status": "published",
+     "price": "0.00"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-0000000000aa",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "title": "Paid lesson",
+     "status": "published",
+     "price": "500.00"
+    }
+   ],
+   "live": [
+    {
+     "id": "eeeeeeee-0000-4000-8000-0000000000b1",
+     "kind": "activity",
+     "status": "ended"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-0000000000b2",
+     "kind": "lesson",
+     "status": "live"
+    }
+   ],
+   "age": [
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000001",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000003",
+     "guardian_email": "g3@test.invalid"
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000006",
+     "guardian_email": "g6@test.invalid"
+    }
+   ]
+  }
+ ],
+ "closed: a coach with payments": [
+  {
+   "ok": true
+  },
+  [],
+  {
+   "enrolments": [
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000001",
+     "activity_id": "ffffffff-0000-4000-8000-000000000001",
+     "lesson_id": null,
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "cancelled",
+     "current_period_end": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "activity_id": "ffffffff-0000-4000-8000-000000000001",
+     "lesson_id": null,
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "cancelled",
+     "current_period_end": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "activity_id": "ffffffff-0000-4000-8000-000000000001",
+     "lesson_id": null,
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "cancelled",
+     "current_period_end": "day 30"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "activity_id": null,
+     "lesson_id": "eeeeeeee-0000-4000-8000-0000000000aa",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "status": "cancelled",
+     "current_period_end": "day -1"
+    }
+   ],
+   "payments": [
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "failed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "0.00",
+     "platform_share": "0.00",
+     "result_code": 1032,
+     "confirmed_via": null,
+     "callback_amount": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "failed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "0.00",
+     "platform_share": "0.00",
+     "result_code": 1032,
+     "confirmed_via": null,
+     "callback_amount": null
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "completed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "700.00",
+     "platform_share": "300.00",
+     "result_code": 0,
+     "confirmed_via": "callback",
+     "callback_amount": "1000.00"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "500.00",
+     "expected_amount": 500,
+     "status": "completed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "350.00",
+     "platform_share": "150.00",
+     "result_code": 0,
+     "confirmed_via": "callback",
+     "callback_amount": "500.00"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "completed",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "700.00",
+     "platform_share": "300.00",
+     "result_code": 0,
+     "confirmed_via": "callback",
+     "callback_amount": "1000.00"
+    },
+    {
+     "student_id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "amount": "1000.00",
+     "expected_amount": 1000,
+     "status": "review",
+     "phone": "254700000000",
+     "provider": "mpesa",
+     "teacher_share": "0.00",
+     "platform_share": "0.00",
+     "result_code": 0,
+     "confirmed_via": null,
+     "callback_amount": "10.00"
+    }
+   ],
+   "wallets": [
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "wallet_balance": "0.00"
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "wallet_balance": "0.00"
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "wallet_balance": "0.00"
+    }
+   ],
+   "platform": [
+    {
+     "balance": "750.00"
+    }
+   ],
+   "ledger": [
+    {
+     "entry_type": "payment_credit",
+     "amount": "150.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "300.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "300.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "350.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "700.00"
+    },
+    {
+     "entry_type": "payment_credit",
+     "amount": "700.00"
+    }
+   ],
+   "profiles": [
+    {
+     "id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "full_name": "Teacher One",
+     "role": "teacher"
+    },
+    {
+     "id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "full_name": "Deleted user",
+     "role": "teacher"
+    },
+    {
+     "id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "full_name": "Teacher Three (unapproved)",
+     "role": "teacher"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000001",
+     "full_name": "Student One",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000003",
+     "full_name": "Student Three",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000004",
+     "full_name": "Student Four",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "full_name": "Student Five",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000006",
+     "full_name": "Student Six",
+     "role": "student"
+    },
+    {
+     "id": "bbbbbbbb-0000-4000-8000-000000000007",
+     "full_name": "Deleted user",
+     "role": "student"
+    },
+    {
+     "id": "cccccccc-0000-4000-8000-000000000001",
+     "full_name": "Admin Person",
+     "role": "admin"
+    }
+   ],
+   "activities": [
+    {
+     "id": "ffffffff-0000-4000-8000-000000000001",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "title": "Football club",
+     "status": "draft",
+     "price": "1000.00"
+    },
+    {
+     "id": "ffffffff-0000-4000-8000-000000000003",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000002",
+     "title": "Skating (draft)",
+     "status": "draft",
+     "price": "0.00"
+    }
+   ],
+   "lessons": [
+    {
+     "id": "eeeeeeee-0000-4000-8000-000000000001",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "title": "Fractions",
+     "status": "published",
+     "price": "0.00"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-000000000002",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "title": "Decimals (draft)",
+     "status": "draft",
+     "price": "0.00"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-000000000003",
+     "teacher_id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "title": "Algebra",
+     "status": "published",
+     "price": "0.00"
+    },
+    {
+     "id": "eeeeeeee-0000-4000-8000-0000000000aa",
+     "teacher_id": null,
+     "title": "Paid lesson",
+     "status": "draft",
+     "price": "500.00"
+    }
+   ],
+   "live": [],
+   "age": [
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000001",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "aaaaaaaa-0000-4000-8000-000000000003",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000001",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000003",
+     "guardian_email": "g3@test.invalid"
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000005",
+     "guardian_email": null
+    },
+    {
+     "profile_id": "bbbbbbbb-0000-4000-8000-000000000006",
+     "guardian_email": "g6@test.invalid"
+    }
+   ]
+  }
+ ]
+}

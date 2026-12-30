@@ -297,8 +297,7 @@ test("the organiser sees names and where people are in joining, never contact de
   await join(ID.S2, hub);
   await guardianSays(ID.S2, hub);
   const people = (await fn<{ people: object[]; events: unknown }>("hub_manage_view", ID.T1, hub));
-  assert.deepEqual(Object.keys(people.people[0]).sort(), ["at", "delivery", "id", "message_id", "name", "paid_up", "status", "under_18"]);
-  assert.ok((people.people as { message_id: unknown }[]).every((p) => p.message_id === null), "no way to write first to an under-18");
+  assert.deepEqual(Object.keys(people.people[0]).sort(), ["at", "delivery", "id", "name", "paid_up", "status", "under_18"]);
   assert.ok(!/test\.invalid|2012/.test(JSON.stringify(people)));
   assert.equal(people.events, null, "the record of who did what is for administrators");
 });
@@ -439,22 +438,12 @@ test("people who joined free stay free when a price is added", async () => {
   assert.equal((await view(ID.S7, hub))?.access, true);
 });
 
-test("members and the organiser can use private messages, as in activities, but progress and revision stay closed", async () => {
+test("being in a hub never opens private messages, progress or revision", async () => {
   const hub = await live(PAID);
   await join(ID.S7, hub);
-  assert.equal(await fn("messaging_relationship", ID.S7, ID.T1), false, "not before they are in");
   assert.ok((await pay(ID.S7, hub)).done.ok);
-  assert.equal(await fn("messaging_relationship", ID.S7, ID.T1), true);
-  assert.equal(await fn("messaging_relationship", ID.S7, ID.T2), false, "only their own organiser");
-  assert.equal(await fn("messaging_active_subscription", ID.S7, ID.T1, ID.A1), false, "never counts as an activity");
-  const free = await live();
-  await join(ID.S2, free);
-  assert.equal(await fn("messaging_relationship", ID.S2, ID.T1), false, "not before the guardian's yes");
-  await guardianSays(ID.S2, free);
-  const chat = await fn<string>("start_conversation_as_student", ID.S2, ID.T1);
-  assert.equal(await fn("messaging_can_send", ID.T1, chat), "awaiting_student", "a coach never writes first to an under-18");
-  await fn("hub_leave", ID.S2, free);
-  assert.equal(await fn("messaging_can_send", ID.S2, chat), "closed");
+  assert.equal(await fn("messaging_relationship", ID.S7, ID.T1), false);
+  assert.equal(await fn("messaging_active_subscription", ID.S7, ID.T1), false);
   assert.equal(await fn("revision_teaches", ID.T1, ID.S7), false);
   assert.equal((await db.query("select * from progress_roster($1) where student_id = $2", [ID.T1, ID.S7])).rows.length, 0);
 });
@@ -530,7 +519,7 @@ test("a digital book opens only for people who paid, and is always a private fil
   assert.equal(after!.paid_until, null, "bought once, kept");
   const w = await wallets(db);
   assert.deepEqual([w.teacher(ID.T1), w.platform], [560, 240], "the same split as activities");
-  assert.equal(await fn("messaging_relationship", ID.S1, ID.T1), true);
+  assert.equal(await fn("messaging_relationship", ID.S1, ID.T1), false, "buying opens no private messages");
   const file = (after!.materials![0] as { id: string }).id;
   await refused(fn("hub_delete_material", ID.T1, book, file), /People buy this file/);
   await refused(fn("hub_decide_member", ID.T1, await memberId(ID.S1, book), "remove"), /bought this/);

@@ -48,7 +48,7 @@ export default async function GuardianHubPage({ searchParams }: { searchParams: 
         {isMixedAges(hub) && <li><strong>Adults and under-18s can both join this one.</strong></li>}
         <li>{discussion}</li>
         <li>The organiser sees your child&apos;s name and that they are under 18, never their contact details, date of birth or school.</li>
-        <li>Your child can write privately to the organiser, who can then answer, as with any coach on Modern Talent Hub. The organiser can&apos;t write first, and members can&apos;t send each other private messages.</li>
+        <li>There are no private messages here, with the organiser or between members.</li>
         {hub.meeting_mode !== "online" && <li><strong>It meets in person.</strong> Please check the place and who will be there, and go with your child where you can.</li>}
         {hub.price > 0 && <li>It has a price. Your child pays, or you do, only after you agree. Nothing is taken automatically.</li>}
         <li>

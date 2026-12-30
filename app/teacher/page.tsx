@@ -25,7 +25,8 @@ export default async function TeacherHome() {
         .from("subscriptions")
         .select("*", { count: "exact", head: true })
         .eq("teacher_id", session!.user.id)
-        .eq("status", "active"),
+        .eq("status", "active")
+        .or("activity_id.not.is.null,lesson_id.not.is.null"), // not people in Hubs & Communities
       supabase
         .from("payment_transactions")
         .select(PAYMENT_VISIBLE_COLUMNS)

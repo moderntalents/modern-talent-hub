@@ -71,7 +71,7 @@ export async function POST(request: Request) {
 
   if ([activityId, lessonId, hubId].filter(Boolean).length !== 1 || !phoneInput) {
     return NextResponse.json(
-      { error: "phoneNumber and either activityId, lessonId or hubId are required." },
+      { error: "phoneNumber and either activityId or lessonId are required." },
       { status: 400 },
     );
   }

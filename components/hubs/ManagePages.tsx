@@ -105,7 +105,7 @@ export async function ManageHubPage({ base, hubId, saved }: { base: string; hubI
           <p className="mt-1 whitespace-pre-line text-sm text-ink-soft break-words">{[hub.description, hub.outline, hub.requirements].filter(Boolean).join("\n\n")}</p>
         </section>
       )}
-      <ManageHub hub={hub} base={base} joined={joined} />
+      <ManageHub hub={hub} joined={joined} />
     </div>
   );
 }

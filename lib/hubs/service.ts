@@ -6,6 +6,8 @@
 
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/messages/rules";
+import type { ActiveEnrolment } from "@/lib/active-enrolments";
+import { isCurrent } from "@/lib/enrolment";
 import { hideContacts, hideLinks } from "@/lib/share/rules";
 import { isVideoFile } from "@/lib/uploads";
 import { getVideoStreams, removeVideoStreams } from "@/lib/video-streams";
@@ -133,6 +135,23 @@ export async function hubTitles(admin: Admin, ids: string[]): Promise<Map<string
   const { data, error } = await admin.from("hubs").select("id, title, kind").in("id", ids);
   if (error) console.error("[hubs] could not read titles:", error.message);
   return new Map((data ?? []).map((h) => [h.id, { title: h.title, kind: h.kind }]));
+}
+
+/** What this person has paid for here, for the student dashboard. Any problem gives an empty list: the dashboard matters more. */
+export async function getActiveHubs(admin: Admin, student: string): Promise<ActiveEnrolment[]> {
+  try {
+    const { data, error } = await admin.from("subscriptions").select("id, hub_id, status, current_period_end").eq("student_id", student).eq("status", "active");
+    if (error) return []; // before 0042 there is no hub_id
+    const mine = (data ?? []).flatMap((s) => (s.hub_id ? [{ ...s, hub_id: s.hub_id }] : []));
+    const titles = await hubTitles(admin, mine.map((s) => s.hub_id));
+    return mine.map((s) => ({
+      id: s.id, title: titles.get(s.hub_id)?.title ?? "Hubs & Communities", href: `/student/hubs/${s.hub_id}`,
+      note: isCurrent(s) ? null : "The time you paid for has ended. Tap to see it.",
+    }));
+  } catch (err) {
+    console.error("[hubs] could not list what is paid for:", err instanceof Error ? err.message : err);
+    return [];
+  }
 }
 
 // ---- Organising ------------------------------------------------------------------------------------------
