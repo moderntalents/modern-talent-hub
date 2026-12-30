@@ -31,7 +31,7 @@ export function StartForm({ mode, grade, topicId, subjects, subjectId }: {
         }}
       >
         {!topicId && (
-          <Field label="Subject" htmlFor="subject">
+          <Field label="Subject" htmlFor="subject" hint={!needsSubject && subjects.some((s) => /religious/i.test(s.name)) ? "Mixed tests leave out religious education. Choose CRE or IRE here to practise it." : undefined}>
             <Select id="subject" value={subject} onChange={(e) => setSubject(e.target.value)} required={needsSubject}>
               {!needsSubject && <option value="">All subjects mixed</option>}
               {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}

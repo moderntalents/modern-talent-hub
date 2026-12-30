@@ -19,7 +19,7 @@ describe("starter questions", () => {
       const g = `${q.grade} ${q.subject}`;
       groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
     }
-    assert.equal(groups.size, 3 * 6 + 3 * 7);
+    assert.equal(groups.size, 3 * 6 + 3 * 7 + 6 * 3);
     for (const [g, topics] of groups) assert.equal(topics.size, 3, g);
     for (const g of groups.keys()) assert.equal(all.filter((q) => `${q.grade} ${q.subject}` === g).length, 12, g);
     assert.equal(new Set(all.map((q) => q.key)).size, all.length, "keys are unique");

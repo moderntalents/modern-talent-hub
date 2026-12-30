@@ -5,6 +5,9 @@ import { KISWAHILI } from "./kiswahili";
 import { SCIENCE } from "./science";
 import { SOCIAL } from "./social";
 import { PRACTICAL } from "./practical";
+import { CRE } from "./cre";
+import { IRE } from "./ire";
+import { CREATIVE } from "./creative";
 
 /** Every starter question, Grades 4 to 9. Used once, when an administrator adds them to the review queue. */
-export const starterQuestions = (): StarterQuestion[] => [MATHS, ENGLISH, KISWAHILI, SCIENCE, SOCIAL, PRACTICAL].flatMap(parseStarter);
+export const starterQuestions = (): StarterQuestion[] => [MATHS, ENGLISH, KISWAHILI, SCIENCE, SOCIAL, PRACTICAL, CRE, IRE, CREATIVE].flatMap(parseStarter);
