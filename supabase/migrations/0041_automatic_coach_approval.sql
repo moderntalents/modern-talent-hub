@@ -20,7 +20,7 @@ alter table platform_settings add constraint coach_approval_automatic_valid chec
 alter table teacher_profiles add column approval_source text check (approval_source in ('person', 'automatic'));
 
 create function stamp_teacher_approval()
-returns trigger language plpgsql set search_path = public as $$
+returns trigger language plpgsql set search_path = public, pg_temp as $$
 begin
   if new.approved is distinct from old.approved then
     new.approval_source := case when current_setting('mth.automatic_approval', true) = 'on' then 'automatic' else 'person' end;
@@ -35,7 +35,7 @@ create trigger trg_stamp_teacher_approval before update on teacher_profiles
 
 -- Is this coach approved? Approves them first if automatic approval is on and they qualify.
 create function check_coach_approval(p_teacher uuid)
-returns boolean language plpgsql security definer set search_path = public as $$
+returns boolean language plpgsql security definer set search_path = public, pg_temp as $$
 declare
   v_since timestamptz;
 begin
@@ -63,5 +63,6 @@ end;
 $$;
 
 -- Only the server may ask.
+revoke all on function stamp_teacher_approval() from public, anon, authenticated, service_role;
 revoke all on function check_coach_approval(uuid) from public, anon, authenticated;
 grant execute on function check_coach_approval(uuid) to service_role;
