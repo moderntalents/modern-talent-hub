@@ -52,7 +52,7 @@ before(async () => {
 describe("access", () => {
   test("a browser can't read or change any table, or run any function, whoever is signed in", async () => {
     const tables = (await db.query<{ t: string }>("select relname t from pg_class where relkind='r' and relnamespace='public'::regnamespace and relname like 'revision\\_%'")).rows;
-    assert.equal(tables.length, 16);
+    assert.equal(tables.length, 17);
     for (const actor of ["anon" as const, { id: S1 }, { id: T1 }, { id: ADMIN }]) {
       for (const { t } of tables) {
         assert.ok(await rejects(db, actor, `select * from ${t}`), `${t} read`);
@@ -384,6 +384,7 @@ describe("deleting an account, and undoing the migration", () => {
 
   test("the undo script refuses while there are results, and otherwise removes everything", async () => {
     const { readFileSync } = await import("node:fs");
+    await db.exec(readFileSync("supabase/rollback/0040_revision_automatic_approval_rollback.sql", "utf8")); // the later one first
     const undo = readFileSync("supabase/rollback/0038_revision_centre_rollback.sql", "utf8");
     await assert.rejects(db.exec(undo), /practice results/);
     await db.exec("rollback; delete from revision_attempts");

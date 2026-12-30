@@ -10,6 +10,7 @@ import { isUuid } from "@/lib/messages/rules";
 import { isAvatarType, AVATAR_EXTENSION, validateAvatarBytes } from "@/lib/avatars/rules";
 import { IMAGE_BUCKET, isImagePath } from "@/lib/revision/figures";
 import * as service from "@/lib/revision/service";
+import { autoApprove, type AutoResult } from "@/lib/revision/auto";
 import type { Difficulty, QuestionData, QuestionKind, Response } from "@/lib/revision/rules";
 
 // What the browser can call. Each action works out WHO is asking from their login and checks the role and the
@@ -60,7 +61,10 @@ export async function submitTest(attemptId: string) {
 
 // ---- Teachers and administrators ----
 export async function saveQuestion(input: { id: string | null; version: number | null; topicId: string; data: QuestionData }) {
-  return asStaff("save question", (admin, id) => service.saveQuestion(admin, id, input));
+  return asStaff("save question", async (admin, id) => {
+    const saved = await service.saveQuestion(admin, id, input);
+    return saved.ok ? { ...saved, approved: (await autoApprove(admin, id, [saved.id])).approved === 1 } : saved;
+  });
 }
 export async function reviewQuestions(items: { id: string; version: number }[], action: service.ReviewAction, note = "") {
   return asStaff("review questions", (admin, id) => service.reviewQuestions(admin, id, items, action, note));
@@ -86,6 +90,16 @@ export async function markWrittenAnswer(itemId: string, marks: number, feedback:
 export async function setQuestionAccess(teacherId: string, on: boolean) {
   return asStaff("question access", (admin, id) => service.setEditor(admin, id, teacherId, on === true));
 }
+export async function setApprovalMode(mode: "manual" | "automatic") {
+  return asStaff("approval mode", (admin, id) => service.setApprovalMode(admin, id, mode));
+}
+/** Looks again at everything that is waiting. Does nothing in manual mode. */
+export async function checkWaitingQuestions() {
+  return asStaff<AutoResult>("check waiting questions", async (admin, id) => {
+    if (!(await service.getManageHome(admin, id)).admin) return fail("You don't have permission to do that.");
+    return { ok: true, ...(await autoApprove(admin, id, null, true)) };
+  });
+}
 export async function addStarterQuestions() {
   return asStaff("starter questions", async (admin, id) => {
     const { starterQuestions } = await import("@/lib/revision/starter");
@@ -100,11 +114,12 @@ export async function bringInDecisions() {
   });
 }
 export async function writeAiQuestions(input: { topicId: string; kind: QuestionKind; difficulty: Difficulty; count: number }) {
-  return asStaff("AI questions", async (admin, id) => {
+  return asStaff<{ added: number; skipped: number; approved: number }>("AI questions", async (admin, id) => {
     const { writeQuestions } = await import("@/lib/revision/ai");
     const topic = (await service.listManagedTopics(admin, id, null, null)).find((t) => t.id === input.topicId);
     if (!topic) return fail("Please choose a topic.");
-    return writeQuestions(admin, id, { topic, kind: input.kind, difficulty: input.difficulty, count: input.count });
+    const written = await writeQuestions(admin, id, { topic, kind: input.kind, difficulty: input.difficulty, count: input.count });
+    return written.ok ? { ...written, approved: (await autoApprove(admin, id, null)).approved } : written;
   });
 }
 

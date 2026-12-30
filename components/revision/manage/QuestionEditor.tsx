@@ -80,7 +80,7 @@ export function QuestionEditor({ question, topics, base, admin, topicId }: { que
       className="grid min-w-0 gap-4 lg:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
-        run(() => saveQuestion({ id: question?.id ?? null, version: question?.version ?? null, topicId: topic, data }), "Saved. It is waiting for approval.", () => router.push(`${base}/questions?status=in_review&topic=${topic}`));
+        run(() => saveQuestion({ id: question?.id ?? null, version: question?.version ?? null, topicId: topic, data }), (r) => (r.approved ? "Saved and approved automatically." : "Saved. It is waiting for approval."), (r) => router.push(`${base}/questions?status=${r.approved ? "approved" : "in_review"}&topic=${topic}`));
       }}
     >
       <Card className="flex min-w-0 flex-col gap-4">

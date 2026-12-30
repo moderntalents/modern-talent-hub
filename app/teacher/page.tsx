@@ -11,6 +11,7 @@ import { PAYMENT_VISIBLE_COLUMNS } from "@/lib/payment-columns";
 import { ShareProfile } from "@/components/share/ShareProfile";
 import { getCoachTotals } from "@/lib/reactions/service";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isCoachApproved } from "@/lib/coach-approval";
 
 export default async function TeacherHome() {
   const session = await getSessionProfile();
@@ -34,7 +35,8 @@ export default async function TeacherHome() {
       getCoachTotals(createAdminClient(), session!.user.id),
     ]);
 
-  if (!teacherProfile?.approved) {
+  // Asked again when needed: this page can load before the layout has finished approving a new coach.
+  if (!teacherProfile || !(teacherProfile.approved || (await isCoachApproved(session!.user.id)))) {
     return (
       <EmptyState
         title="Your teacher account is pending approval"

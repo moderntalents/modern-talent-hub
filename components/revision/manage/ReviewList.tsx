@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { gradeLabel } from "@/lib/education";
 import { reviewQuestions } from "@/lib/revision/actions";
 import type { ReviewAction, SimilarRow } from "@/lib/revision/service";
-import { STATUSES, type ManagedQuestion } from "@/lib/revision/rules";
+import { AUTO_REASONS, STATUSES, type ManagedQuestion } from "@/lib/revision/rules";
 import { RichText } from "../RichText";
 import { Notice } from "./Notice";
 import { QuestionBody, QuestionTags } from "./QuestionView";
@@ -55,6 +55,13 @@ export function ReviewList({ items, base, userId, admin, similar }: { items: Man
               </div>
               <QuestionBody q={q} />
               {q.ai_check && <p className={`rounded-xl px-3 py-2 text-xs ${q.ai_check.ok ? "bg-surface-2" : "bg-warning-tint text-[var(--warning-text)]"}`}><span className="font-semibold">Automatic check: {q.ai_check.ok ? "no problem found" : "please look closely"}. </span>{q.ai_check.note}</p>}
+              {q.auto?.result === "approved" && <p className="rounded-xl bg-surface-2 px-3 py-2 text-xs"><span className="font-semibold">Approved automatically. </span>It passed the app&apos;s checks. No person has read it yet.</p>}
+              {q.auto?.result === "held" && (
+                <div className="rounded-xl bg-warning-tint px-3 py-2 text-xs text-[var(--warning-text)]">
+                  <p className="font-semibold">Automatic approval left this one for a person:</p>
+                  <ul className="list-disc pl-5">{q.auto.reasons.map((r) => <li key={r}>{AUTO_REASONS[r] ?? r}</li>)}</ul>
+                </div>
+              )}
               {similar.some((x) => x.for === q.id) && (
                 <div className="rounded-xl bg-warning-tint px-3 py-2 text-xs text-[var(--warning-text)]">
                   <p className="font-semibold">This looks much like another question. Please check it is not a repeat.</p>
