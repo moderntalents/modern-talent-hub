@@ -155,7 +155,7 @@ after(() => {
 });
 beforeEach(async () => {
   await resetPayments(db);
-  await db.exec("delete from hubs");
+  await db.exec("delete from hubs; delete from auth_rate_limits");
   mails = [];
   mailWorks = true;
   stored.clear();
@@ -201,6 +201,19 @@ describe("joining", () => {
     mailWorks = true;
     const again = await as(ID.S2, () => actions.resendGuardianEmail(hub));
     assert.ok(again.ok && again.sentTo !== "g2@test.invalid", "the address is masked");
+  });
+
+  test("a guardian gets at most five emails a day, even if the child cancels and asks again", async () => {
+    const hub = await live();
+    for (let i = 0; i < 8; i++) {
+      const r = await as(ID.S2, () => actions.joinHub(hub, false));
+      assert.ok(r.ok && r.status === "awaiting_guardian");
+      assert.equal(!!r.note, i >= 5, `ask ${i + 1}: ${r.note}`);
+      if (r.note) assert.match(r.note, /tomorrow/);
+      if (i < 7) assert.ok((await as(ID.S2, () => actions.leaveHub(hub))).ok);
+    }
+    assert.equal(mails.length, 5);
+    assert.equal((await view(ID.S2, hub)).guardian_emailed, false, "the page doesn't say that an email went out");
   });
 });
 
