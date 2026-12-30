@@ -366,11 +366,11 @@ returns boolean language sql stable security definer set search_path = public, p
   select exists (select 1 from hubs h where h.organiser_id = p_organiser and hub_has_access(p_student, h.id));
 $$;
 
--- The first half is 0011's, word for word. The second: a member (or buyer) and the organiser may message each other,
+-- The first half is 0011's, word for word, with the search path 0031 gave it. The second: a member (or buyer) and the organiser may message each other,
 -- with everything 0011 adds: both accounts approved, and a coach never writes first to someone under 18.
 create or replace function messaging_active_subscription(p_student uuid, p_teacher uuid, p_activity uuid default null)
 returns boolean
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, pg_temp as $$
   select exists (
     select 1
     from subscriptions s

@@ -18,10 +18,10 @@ alter table subscriptions
   drop column hub_id,
   add constraint subscriptions_one_parent check ((activity_id is null) <> (lesson_id is null));
 
--- Private messages go back to activities only (0011, word for word).
+-- Private messages go back to activities only (0011, word for word, with the search path 0031 gave it).
 create or replace function messaging_active_subscription(p_student uuid, p_teacher uuid, p_activity uuid default null)
 returns boolean
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, pg_temp as $$
   select exists (
     select 1
     from subscriptions s

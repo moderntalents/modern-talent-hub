@@ -593,7 +593,7 @@ test("the rollback refuses while payments exist, and otherwise puts everything b
   const sql = readFileSync("supabase/rollback/0042_hubs_and_communities_rollback.sql", "utf8");
   const shape = (d: PGlite) => d.query(`select table_name || '.' || column_name as x from information_schema.columns where table_schema = 'public'
     union all select conname || pg_get_constraintdef(oid) from pg_constraint where conrelid in ('subscriptions'::regclass, 'live_sessions'::regclass, 'video_streams'::regclass)
-    union all select prosrc from pg_proc where proname = 'messaging_active_subscription'
+    union all select prosrc || proconfig::text || coalesce(proacl::text, '') from pg_proc where proname = 'messaging_active_subscription'
     union all select tgname from pg_trigger where tgrelid = 'subscriptions'::regclass and not tgisinternal
     union all select proname from pg_proc where pronamespace = 'public'::regnamespace order by 1`).then((r) => r.rows);
   const earlier = await createTestDb({ upTo: "0041_zzz" });
