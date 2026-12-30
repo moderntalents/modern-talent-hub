@@ -2,6 +2,7 @@ import "server-only";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSessionProfile } from "@/lib/auth";
+import { getParticipantRows } from "@/lib/live/queries";
 import { HubCard, hubGrid } from "@/components/hubs/HubCard";
 import { HubForm } from "@/components/hubs/HubForm";
 import { ManageHub, StatusPanel } from "@/components/hubs/ManageHub";
@@ -48,7 +49,7 @@ export async function NewHubPage({ base }: { base: string }) {
   return (
     <div className="flex max-w-2xl flex-col gap-4">
       <Back href={base}>Hubs &amp; Communities</Back>
-      <h1 className="font-head text-xl font-extrabold">New hub or community</h1>
+      <h1 className="font-head text-xl font-extrabold">New listing</h1>
       <HubForm categories={categories.filter((c) => c.active)} base={base} canCharge={session!.profile.role === "teacher"} />
     </div>
   );
@@ -72,6 +73,9 @@ export async function ManageHubPage({ base, hubId, saved }: { base: string; hubI
   const session = await getSessionProfile();
   const hub = await manageHub(createAdminClient(), session!.user.id, hubId);
   if (!hub) notFound();
+  const shop = hub.kind === "shop";
+  const mine = hub.organiser.id === session!.user.id && session!.profile.role === "teacher";
+  const joined = mine ? Object.fromEntries(await Promise.all(hub.sessions.flatMap((s) => (s.live ? [s.live.id] : [])).map(async (id) => [id, await getParticipantRows(id)] as const))) : null;
   return (
     <div className="flex max-w-3xl min-w-0 flex-col gap-6">
       <div className="flex flex-col gap-1">
@@ -88,11 +92,11 @@ export async function ManageHubPage({ base, hubId, saved }: { base: string; hubI
       <StatusPanel hub={hub} base={base} />
       {hub.status === "published" && (
         <ShareButton
-          label={hub.kind === "hub" ? "Share Hub" : "Share Community"}
+          label={shop ? "Share Item" : hub.kind === "hub" ? "Share Hub" : "Share Community"}
           url={`${getSiteUrl()}${hubPath(hub.id)}`}
           title={hub.title}
-          visible={["The title, picture, summary, description and programme", "Ages, requirements and price", "The organiser's name and photo"]}
-          hidden="members, how many there are, times, places, sessions, files, links and the group discussion."
+          visible={["The title, picture, summary, description and programme", "Ages, requirements and price", `The ${shop ? "seller" : "organiser"}'s name and photo`]}
+          hidden={shop ? "buyers, how many were sold and the files themselves." : "members, how many there are, times, places, sessions, files, links and the group discussion."}
         />
       )}
       {base === "/admin/hubs" && hub.description && (
@@ -101,7 +105,7 @@ export async function ManageHubPage({ base, hubId, saved }: { base: string; hubI
           <p className="mt-1 whitespace-pre-line text-sm text-ink-soft break-words">{[hub.description, hub.outline, hub.requirements].filter(Boolean).join("\n\n")}</p>
         </section>
       )}
-      <ManageHub hub={hub} />
+      <ManageHub hub={hub} base={base} joined={joined} />
     </div>
   );
 }

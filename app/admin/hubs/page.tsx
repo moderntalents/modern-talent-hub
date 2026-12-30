@@ -26,7 +26,7 @@ export default async function AdminHubsPage() {
           <h1 className="font-head text-xl font-extrabold">Hubs &amp; Communities</h1>
           <p className="text-sm text-ink-soft">Nothing is listed until you approve it.</p>
         </div>
-        <LinkButton href="/admin/hubs/new" compact>New hub or community</LinkButton>
+        <LinkButton href="/admin/hubs/new" compact>New listing</LinkButton>
       </div>
       {section(`Reports (${reports.length})`, <Reports reports={reports} />)}
       {section(`Waiting for approval (${pending.length})`, pending.length ? <ManagedGrid hubs={pending} base="/admin/hubs" /> : <p className="text-sm text-ink-faint">Nothing is waiting.</p>)}

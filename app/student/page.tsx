@@ -53,7 +53,7 @@ export default async function StudentHome({
             <span aria-hidden="true" className="text-2xl">🤝</span>
             <div className="min-w-0">
               <p className="font-semibold">Hubs &amp; Communities</p>
-              <p className="text-xs text-ink-faint">Short courses, clubs and groups</p>
+              <p className="text-xs text-ink-faint">Short courses, clubs, books and videos</p>
             </div>
           </Card>
         </Link>

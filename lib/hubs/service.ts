@@ -7,6 +7,8 @@
 import type { createAdminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/messages/rules";
 import { hideContacts, hideLinks } from "@/lib/share/rules";
+import { isVideoFile } from "@/lib/uploads";
+import { getVideoStreams, removeVideoStreams } from "@/lib/video-streams";
 import { avatarSrc } from "@/lib/directory/rules";
 import {
   HUB_BUCKET, friendlyHubError,
@@ -62,11 +64,15 @@ async function dress<T extends Pick<HubCard, "cover_path" | "organiser">>(admin:
   }));
 }
 
+/** The uploaded videos among these files, by storage path. */
+export const hubVideos = (materials: { storage_path: string | null; file_type: string | null }[]): string[] =>
+  materials.flatMap((m) => (m.storage_path && isVideoFile(m.file_type, m.storage_path) ? [m.storage_path] : []));
+
 async function dressInside<T extends HubView | HubManageView>(admin: Admin, hub: T): Promise<T> {
   const [card] = await dress(admin, [hub]);
   if (!hub.materials) return card;
-  const urls = await signedUrls(admin, hub.materials.map((m) => m.storage_path));
-  return { ...card, materials: hub.materials.map((m) => (m.storage_path ? { ...m, url: urls.get(m.storage_path) ?? null } : m)) };
+  const [urls, streams] = await Promise.all([signedUrls(admin, hub.materials.map((m) => m.storage_path)), getVideoStreams(HUB_BUCKET, hubVideos(hub.materials))]);
+  return { ...card, materials: hub.materials.map((m) => (m.storage_path ? { ...m, url: urls.get(m.storage_path) ?? null, stream: streams.get(m.storage_path) } : m)) };
 }
 
 // ---- Reading --------------------------------------------------------------------------------------------
@@ -114,6 +120,13 @@ export async function getPublicHub(admin: Admin, hub: unknown): Promise<PublicHu
   };
 }
 
+/** One live class of a hub, for someone who is in it. Null for everyone else. */
+export async function hubLiveClass(admin: Admin, user: string, session: string) {
+  if (!isUuid(session)) return null;
+  const { data } = await admin.from("live_sessions").select("*").eq("id", session).eq("kind", "hub").maybeSingle();
+  return data?.hub_id && (await call<boolean>(admin, "hub_has_access", { p_user: user, p_hub: data.hub_id })) === true ? data : null;
+}
+
 /** Titles for lists of enrolments, whatever the hub's status. */
 export async function hubTitles(admin: Admin, ids: string[]): Promise<Map<string, { title: string; kind: HubKind }>> {
   if (ids.length === 0) return new Map();
@@ -133,6 +146,7 @@ export const saveSession = (admin: Admin, actor: string, hub: string, session: s
 async function removeFiles(admin: Admin, paths: (string | null)[]) {
   const wanted = paths.filter((p): p is string => !!p);
   if (wanted.length === 0) return;
+  await removeVideoStreams(HUB_BUCKET, wanted);
   const { error } = await admin.storage.from(HUB_BUCKET).remove(wanted);
   // Nobody can open a file without a link from us, so one left behind isn't worth failing for.
   if (error) console.error("[hubs] some files could not be removed:", error.message);

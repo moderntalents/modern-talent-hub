@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { hubTitles } from "@/lib/hubs/service";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LiveBadge } from "@/components/live/LiveBadge";
@@ -16,6 +18,7 @@ export default async function AdminLivePage() {
     .order("scheduled_at", { ascending: false })
     .limit(100);
 
+  const hubs = await hubTitles(createAdminClient(), (sessions ?? []).flatMap((s) => (s.hub_id ? [s.hub_id] : [])));
   const rows = (sessions ?? []).map((s) => {
     const embedded = s as unknown as {
       lessons: { title: string } | null;
@@ -24,7 +27,7 @@ export default async function AdminLivePage() {
     };
     return {
       session: s,
-      title: embedded.lessons?.title ?? embedded.activities?.title ?? "(deleted)",
+      title: embedded.lessons?.title ?? embedded.activities?.title ?? hubs.get(s.hub_id ?? "")?.title ?? "(deleted)",
       teacher: embedded.profiles?.full_name ?? "Teacher",
       status: effectiveLiveStatus(s),
     };
@@ -42,7 +45,7 @@ export default async function AdminLivePage() {
               <div className="min-w-0">
                 <p className="truncate font-semibold">{title}</p>
                 <p className="text-xs text-ink-faint">
-                  {session.kind === "lesson" ? "Lesson" : "Activity"} · {teacher} · {formatSchedule(session.scheduled_at)} ·{" "}
+                  {session.kind === "lesson" ? "Lesson" : session.kind === "hub" ? "Hub or community" : "Activity"} · {teacher} · {formatSchedule(session.scheduled_at)} ·{" "}
                   {session.duration_minutes} min
                 </p>
                 <div className="mt-1">

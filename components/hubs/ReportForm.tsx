@@ -9,7 +9,7 @@ import { reportHub } from "@/lib/hubs/actions";
 import { REPORT_REASONS } from "@/lib/hubs/rules";
 
 /** Reports a hub, or one message in it, to the administrators. The organiser is never told who reported. */
-export function ReportForm({ hubId, postId = null, label }: { hubId: string; postId?: string | null; label: string }) {
+export function ReportForm({ hubId, postId = null, label, shop = false }: { hubId: string; postId?: string | null; label: string; shop?: boolean }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [details, setDetails] = useState("");
@@ -34,7 +34,7 @@ export function ReportForm({ hubId, postId = null, label }: { hubId: string; pos
       <Field label="What is wrong?" htmlFor={`${id}-why`}>
         <Select id={`${id}-why`} required value={reason} onChange={(e) => setReason(e.target.value)}>
           <option value="">Choose…</option>
-          {Object.entries(REPORT_REASONS).map(([value, text]) => (
+          {Object.entries(REPORT_REASONS).filter(([value]) => shop || value !== "not_received").map(([value, text]) => (
             <option key={value} value={value}>
               {text}
             </option>

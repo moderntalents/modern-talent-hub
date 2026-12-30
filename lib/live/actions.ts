@@ -7,6 +7,7 @@ import { createMeetingToken, createRoom, deleteRoom, isLiveConfigured, roomUrl }
 import { effectiveLiveStatus, LIVE_GRACE_MINUTES } from "@/lib/live/status";
 import { isCurrent } from "@/lib/enrolment";
 import { AGE_GATE_MESSAGE, isAgeCleared } from "@/lib/age-gate";
+import { hubLiveClass } from "@/lib/hubs/service";
 
 // Every live-class action lives here. Each one works out WHO is asking (teacher /
 // student / admin) from their login, checks the rule for that action, and only
@@ -43,12 +44,14 @@ async function isApprovedTeacher(admin: ReturnType<typeof createAdminClient>, us
 }
 
 // A student may join a live LESSON if the lesson is published (and, if it has a price, paid for), and a live
-// ACTIVITY if it is published and they're enrolled (active subscription).
+// ACTIVITY if it is published and they're enrolled (active subscription). A HUB's is for the people in it.
 async function studentJoinProblem(
   admin: ReturnType<typeof createAdminClient>,
-  session: { kind: "lesson" | "activity"; lesson_id: string | null; activity_id: string | null },
+  session: { id: string; kind: "lesson" | "activity" | "hub"; lesson_id: string | null; activity_id: string | null },
   studentId: string,
 ): Promise<string | null> {
+  if (session.kind === "hub") return (await hubLiveClass(admin, studentId, session.id)) ? null : "Join this group to open its live class.";
+
   if (session.kind === "lesson") {
     const { data } = await admin.from("lessons").select("status, price").eq("id", session.lesson_id!).maybeSingle();
     if (data?.status !== "published") return "This lesson isn't available.";

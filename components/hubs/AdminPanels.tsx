@@ -8,7 +8,7 @@ import { Badge, Card, Field, Input, Select, Textarea } from "@/components/ui/Car
 import { Note, smallAction } from "@/components/hubs/Note";
 import { useAction } from "@/components/revision/manage/useAction";
 import { resolveReport, saveCategory } from "@/lib/hubs/actions";
-import { KIND_NAME, REPORT_REASONS, type HubCategory, type HubReport } from "@/lib/hubs/rules";
+import { HUB_KINDS, KIND_NAME, REPORT_REASONS, type HubCategory, type HubReport } from "@/lib/hubs/rules";
 import { formatSchedule } from "@/lib/live/status";
 
 export function Reports({ reports }: { reports: HubReport[] }) {
@@ -38,7 +38,7 @@ export function Reports({ reports }: { reports: HubReport[] }) {
           <div className="flex flex-wrap gap-2">
             <Button compact variant="outline" disabled={pending} onClick={() => decide(r, "no_action", r.post === null ? "Closed." : "Closed. The message shows again.")}>Nothing wrong</Button>
             {r.post !== null && <Button compact disabled={pending} onClick={() => decide(r, "post_removed", "Message removed.")}>Remove the message</Button>}
-            <Button compact variant="danger" disabled={pending} onClick={() => confirm("Suspend the whole group? Members lose access until you restore it.") && decide(r, "hub_suspended", "Suspended.")}>Suspend the group</Button>
+            <Button compact variant="danger" disabled={pending} onClick={() => confirm("Suspend the whole listing? Everyone in it loses access until you restore it.") && decide(r, "hub_suspended", "Suspended.")}>Suspend the listing</Button>
           </div>
         </Card>
       ))}
@@ -69,11 +69,13 @@ export function Categories({ categories }: { categories: HubCategory[] }) {
             }}
           >
             {!c && (
-              <Field label="Hub or community?" htmlFor="cat-kind">
+              <Field label="What kind?" htmlFor="cat-kind">
                 <Select id="cat-kind" name="kind" required defaultValue="">
                   <option value="">Choose…</option>
                   <option value="hub">Hub (structured learning)</option>
                   <option value="community">Community (shared interest)</option>
+                  <option value="shop">For sale: files that open in the app</option>
+                  <option value="shop_physical">For sale: things the seller hands over or sends</option>
                 </Select>
               </Field>
             )}
@@ -84,7 +86,7 @@ export function Categories({ categories }: { categories: HubCategory[] }) {
             </Field>
             <Field label="Requirements everyone must confirm (optional)" htmlFor="cat-req"><Textarea id="cat-req" name="requirements" maxLength={1000} defaultValue={c?.requirements ?? ""} /></Field>
             {c && (
-              <Field label="In use?" htmlFor="cat-active" hint="Hiding a category takes its hubs off the lists. Members keep their access.">
+              <Field label="In use?" htmlFor="cat-active" hint="Hiding a category takes its listings off the lists. People already in them keep their access.">
                 <Select id="cat-active" name="active" defaultValue={c.active ? "yes" : "no"}>
                   <option value="yes">Yes</option>
                   <option value="no">No, hide it</option>
@@ -100,9 +102,9 @@ export function Categories({ categories }: { categories: HubCategory[] }) {
       ) : (
         <div><Button compact variant="outline" onClick={() => setEditing("new")}>Add a category</Button></div>
       )}
-      {(["hub", "community"] as const).map((kind) => (
+      {HUB_KINDS.map((kind) => (
         <div key={kind} className="flex flex-col gap-2">
-          <h3 className="font-head text-sm font-bold">{kind === "hub" ? "Hubs" : "Communities"}</h3>
+          <h3 className="font-head text-sm font-bold">{{ hub: "Hubs", community: "Communities", shop: "Books and videos for sale" }[kind]}</h3>
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {categories.filter((x) => x.kind === kind).map((x) => (
               <li key={x.id} className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-1">

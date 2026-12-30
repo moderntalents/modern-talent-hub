@@ -8015,6 +8015,11 @@ alter table live_sessions
   );
 create index live_sessions_hub_idx on live_sessions (hub_id) where hub_id is not null;
 
+-- Uploaded videos can have the same choice of qualities (0037).
+alter table video_streams
+  drop constraint video_streams_bucket_check,
+  add constraint video_streams_bucket_check check (bucket in ('lesson-materials', 'activity-materials', 'hub-files'));
+
 -- ------------------------------------------------------------
 -- 3. The rules, in one place
 -- ------------------------------------------------------------

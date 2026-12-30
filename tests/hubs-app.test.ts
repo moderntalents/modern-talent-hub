@@ -44,9 +44,16 @@ describe("the forms", () => {
     says({ billing: "month", price: "250001" }, /250,000/);
     says({ billing: "lesson", price: "100" }, /pay/);
     says({ capacity: "1" }, /most people/);
+    says({ kind: "shop", capacity: "0" }, /copies/);
+  });
+  test("a book or video needs no answers about joining or meeting", () => {
+    const r = checkHub(form({ kind: "shop", categoryId: ID.A1, title: "My book", summary: HUB.summary, audience: "all", billing: "one-time", price: "500", capacity: "1", rights: "yes" }));
+    assert.ok(r.ok && r.values.join_mode === "open" && r.values.discussion === "off" && r.values.capacity === 1 && r.values.rights === "yes");
+    assert.deepEqual(reviewWarnings({ title: "KCSE maths", summary: "x", description: null, driving: false, min_age: 0, max_age: null, kind: "shop" }).length, 1);
   });
   test("sessions need a time, and meeting links must be secure", () => {
     const good = { title: "First", startsAt: "2027-02-01T10:00:00+03:00", duration: "60" };
+    assert.ok(!checkSession(form({ ...good, live: "yes", duration: "300" })).ok);
     const r = checkSession(form(good));
     assert.ok(r.ok && r.values.starts_at === "2027-02-01T07:00:00.000Z");
     for (const bad of [{ startsAt: "" }, { duration: "5" }, { meetingUrl: "http://x.example" }, { meetingUrl: "javascript:alert(1)" }] as Record<string, string>[]) assert.ok(!checkSession(form({ ...good, ...bad })).ok, JSON.stringify(bad));
@@ -64,6 +71,7 @@ describe("the forms", () => {
 });
 
 let db: PGlite;
+import * as nextServer from "next/server";
 let visitor: string | null = null;
 const prompts: string[] = [];
 let mails: { to: string; text: string; html?: string }[] = [];
@@ -121,6 +129,7 @@ before(async () => {
     MPESA_CALLBACK_SECRET: "test-callback-secret", MPESA_CALLBACK_URL: "https://example.invalid/api/mpesa/callback/test-callback-secret",
   });
   mock.method(console, "error", () => {});
+  mock.module("next/server", { namedExports: { ...nextServer, after: () => {} } });
   mock.module("next/cache", { namedExports: { revalidatePath: () => {} } });
   mock.module("next/navigation", { namedExports: { redirect: (to: string) => { wentTo = to; }, notFound: () => { throw new Error("not found"); } } });
   mock.module("@/lib/supabase/server", { namedExports: { createClient: async () => fakeUserClient(db, visitor) } });
@@ -267,6 +276,31 @@ describe("paying", () => {
     assert.ok(list.some((e) => e.href === `/student/hubs/${hub}` && e.title === HUB.title));
   });
 
+  test("a video for sale: an adult pays with M-Pesa and can then open it, message the seller, and nobody else can", async () => {
+    const made = await as(ID.T1, () => actions.saveHubForm(null, form({ kind: "shop", categoryId: category["Videos"], title: "Karate at home", summary: "Ten short lessons to follow.", description: HUB.description, audience: "all", billing: "one-time", price: "600", rights: "yes" })));
+    assert.ok(made.ok, JSON.stringify(made));
+    assert.ok(!(await as(ID.T1, () => actions.hubAction(made.id, "submit"))).ok, "no file yet");
+    const video = { name: "Lesson one.mp4", size: 100, type: "video/mp4" };
+    const start = await as(ID.T1, () => actions.prepareHubUpload(made.id, "material", video));
+    assert.ok(start.ok);
+    stored.set(start.path, 100);
+    assert.ok((await as(ID.T1, () => actions.finishHubUpload(made.id, "material", start.path, video))).ok);
+    assert.ok((await as(ID.T1, () => actions.hubAction(made.id, "submit"))).ok);
+    assert.ok((await as(ID.ADMIN, () => actions.reviewHub(made.id, "approve", ""))).ok);
+    const child = await as(ID.S2, () => actions.joinHub(made.id, false));
+    assert.ok(!child.ok && /Only adults can buy/.test(child.message));
+    assert.match((await pay(ID.S2, { hubId: made.id })).body.error!, /can't pay/);
+    await as(ID.S1, () => actions.joinHub(made.id, false));
+    assert.doesNotMatch(JSON.stringify(await view(ID.S1, made.id)), /files\.invalid/);
+    const started = await pay(ID.S1, { hubId: made.id });
+    await confirm(started.body.transactionId!, 600);
+    assert.match((await view(ID.S1, made.id)).materials![0].url!, /^https:\/\/files\.invalid\//);
+    assert.doesNotMatch(JSON.stringify([await view(ID.S7, made.id), await service.getPublicHub(admin(), made.id)]), /files\.invalid|Lesson one/);
+    const w = await wallets(db);
+    assert.deepEqual([w.teacher(ID.T1), w.platform], [420, 180]);
+    assert.equal((await pay(ID.S1, { hubId: made.id })).status, 404, "nobody pays twice");
+  });
+
   test("a free hub takes no money, and an under-18 can't pay before the guardian's yes", async () => {
     const free = await live();
     await as(ID.S1, () => actions.joinHub(free, false));
@@ -285,6 +319,27 @@ describe("paying", () => {
     } finally {
       await db.exec("alter function hub_payment_item_gone(uuid, uuid) rename to hub_payment_item");
     }
+  });
+});
+
+describe("live classes", () => {
+  test("only people in the hub get into its live class", async () => {
+    const live1 = await import("../lib/live/actions");
+    const hub = await live();
+    assert.ok((await as(ID.T1, () => actions.saveSessionForm(hub, null, form({ title: "Live", startsAt: "2027-02-01T10:00:00+03:00", duration: "60", live: "yes" })))).ok);
+    const { rows: [s] } = await db.query<{ id: string }>("update live_sessions set status = 'live', room_name = 'r', started_at = now() where hub_id = $1 returning id", [hub]);
+    process.env.DAILY_API_KEY = "test";
+    process.env.DAILY_DOMAIN = "test";
+    const why = async (who: string) => {
+      const r = await as(who, () => live1.joinLiveSession(s.id));
+      return r.ok ? "in" : r.message;
+    };
+    assert.match(await why(ID.S1), /Join this group/);
+    assert.match(await why(ID.T2), /only host your own/);
+    await as(ID.S1, () => actions.joinHub(hub, false));
+    assert.doesNotMatch(await why(ID.S1), /Join this group/);
+    assert.equal(await service.hubLiveClass(admin(), ID.S7, s.id), null);
+    assert.equal((await service.hubLiveClass(admin(), ID.S1, s.id))?.id, s.id);
   });
 });
 

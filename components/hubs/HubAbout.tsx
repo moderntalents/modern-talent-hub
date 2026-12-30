@@ -16,7 +16,14 @@ const Block = ({ title, children }: { title: string; children: string }) => (
 /** What anyone deciding whether to join reads: the student page, the shared page and the guardian's page all use it. */
 export function HubAbout({ hub, heading = "h1" }: { hub: About; heading?: "h1" | "h2" }) {
   const Title = heading;
-  const facts: [string, string | null | undefined][] = [
+  const shop = hub.kind === "shop";
+  const left = hub.capacity && hub.members !== undefined ? Math.max(0, hub.capacity - hub.members) : null;
+  const facts: [string, string | null | undefined][] = shop ? [
+    ["Suitable for", agesLabel(hub)],
+    ["Price", hubPrice(hub)],
+    ["How you get it", hub.physical ? "Collection or delivery: see below" : "It opens here in the app, for you only"],
+    ["Copies left", left === null ? null : String(left)],
+  ] : [
     ["Who it's for", agesLabel(hub)],
     ["Price", hubPrice(hub)],
     ["Meets", MEETING_LABEL[hub.meeting_mode]],
@@ -29,7 +36,7 @@ export function HubAbout({ hub, heading = "h1" }: { hub: About; heading?: "h1" |
       <HubCover hub={hub} className="h-40 w-full rounded-[var(--radius-brand)] sm:h-56" />
       <div>
         <div className="flex flex-wrap gap-2">
-          <Badge tone="info">{KIND_NAME[hub.kind]}</Badge>
+          {!shop && <Badge tone="info">{KIND_NAME[hub.kind]}</Badge>}
           <Badge tone="info">{hub.category}</Badge>
         </div>
         <Title className="mt-2 font-head text-xl font-extrabold break-words">{hub.title}</Title>
@@ -50,19 +57,19 @@ export function HubAbout({ hub, heading = "h1" }: { hub: About; heading?: "h1" |
       <div className="flex items-center gap-3">
         <Avatar name={hub.organiser.name} src={hub.organiser.avatar_url} size="md" />
         <div className="min-w-0">
-          <p className="text-xs text-ink-faint">Organiser</p>
+          <p className="text-xs text-ink-faint">{shop ? "Seller" : "Organiser"}</p>
           <p className="font-semibold break-words">{hub.organiser.name}</p>
           {hub.organiser.specialty && <p className="text-xs text-ink-faint break-words">{hub.organiser.specialty}</p>}
         </div>
       </div>
       {hub.requirements && (
         <div className="rounded-xl bg-warning-tint px-4 py-3 text-sm text-[var(--warning-text)]">
-          <p className="font-semibold">Before you join</p>
+          <p className="font-semibold">{shop ? "Before you buy" : "Before you join"}</p>
           <p className="mt-1 whitespace-pre-line break-words">{hub.requirements}</p>
         </div>
       )}
       {hub.description && <Block title="About">{hub.description}</Block>}
-      {hub.outline && <Block title={hub.kind === "hub" ? "What you'll learn" : "What we do"}>{hub.outline}</Block>}
+      {hub.outline && <Block title={shop ? (hub.physical ? "How you get it" : "What you get") : hub.kind === "hub" ? "What you'll learn" : "What we do"}>{hub.outline}</Block>}
     </div>
   );
 }

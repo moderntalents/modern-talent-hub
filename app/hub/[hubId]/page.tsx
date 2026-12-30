@@ -27,11 +27,15 @@ export default async function PublicHubPage({ params }: Props) {
     <PublicShell path={path} viewer={viewer}>
       <HubAbout hub={hub} />
       <Card className="flex flex-col gap-3">
-        <NextStep path={path} viewer={viewer} actions={[{ label: hub.kind === "hub" ? "Join this hub" : "Join this community", primary: true }]} />
+        <NextStep path={path} viewer={viewer} actions={[{ label: hub.kind === "shop" ? "Buy it" : `Join this ${hub.kind}`, primary: true }]} />
+        {hub.kind === "shop" ? (
+          <p className="text-xs text-ink-faint">Only adults can buy. {hub.physical ? "Your details go only to the seller, after you have paid." : "The files open in your account after you have paid."}</p>
+        ) : (
         <p className="text-xs text-ink-faint">
           {viewer === "visitor" ? "Log in to see times and the area." : "Times and the area are not shown on this public page."} The exact place, files and group discussion open once
           you&apos;ve joined. Under-18s need their parent or guardian&apos;s yes.
         </p>
+        )}
       </Card>
     </PublicShell>
   );

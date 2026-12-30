@@ -18,7 +18,7 @@ export function StudentLiveCard({
   status: LiveStatus;
   scheduledLabel: string;
   durationMinutes: number;
-  noun: "lesson" | "activity";
+  noun: "lesson" | "activity" | "session";
   /** Set when the student can't join yet (e.g. not enrolled) — shown instead of the button. */
   joinBlockedReason?: string;
 }) {

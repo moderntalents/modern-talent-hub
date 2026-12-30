@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getSessionProfile } from "@/lib/auth";
+import { hubTitles } from "@/lib/hubs/service";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { getParticipantRows } from "@/lib/live/queries";
 import { LiveRoom } from "@/components/live/LiveRoom";
@@ -24,10 +26,11 @@ export default async function TeacherLiveRoomPage({ params }: { params: Promise<
     .maybeSingle();
   if (!live) notFound();
 
+  const hub = live.hub_id ? (await hubTitles(createAdminClient(), [live.hub_id])).get(live.hub_id) : undefined;
   const parents = live as unknown as { lessons: { title: string } | null; activities: { title: string } | null };
-  const title = parents.lessons?.title ?? parents.activities?.title ?? "Live class";
-  const noun = live.kind === "lesson" ? "lesson" : "activity";
-  const backHref = live.kind === "lesson" ? `/teacher/lessons/${live.lesson_id}` : `/teacher/activities/${live.activity_id}`;
+  const title = parents.lessons?.title ?? parents.activities?.title ?? hub?.title ?? "Live class";
+  const noun = live.kind === "lesson" ? "lesson" : live.kind === "hub" ? "session" : "activity";
+  const backHref = live.kind === "hub" ? `/teacher/hubs/${live.hub_id}` : live.kind === "lesson" ? `/teacher/lessons/${live.lesson_id}` : `/teacher/activities/${live.activity_id}`;
   const status = effectiveLiveStatus(live);
   const participants = await getParticipantRows(live.id);
 

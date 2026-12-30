@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { CARD_SIZE, shareCard } from "@/lib/share/card";
 import { loadHub } from "@/lib/share/page";
 
-export const alt = "Hub or community on Modern Talent Hub";
+export const alt = "Hubs & Communities on Modern Talent Hub";
 export const size = CARD_SIZE;
 export const contentType = "image/png";
 export const dynamic = "force-dynamic";

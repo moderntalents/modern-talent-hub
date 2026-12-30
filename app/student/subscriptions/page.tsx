@@ -53,7 +53,7 @@ export default async function SubscriptionsPage() {
             return (
               <Card key={s.id} className="flex items-center justify-between">
                 <div>
-                  <p className="font-semibold">{s.lesson_id ? (lesson?.title ?? "Lesson") : s.hub_id ? (hub?.title ?? "Hub") : (activity?.title ?? "Activity")}</p>
+                  <p className="font-semibold">{s.lesson_id ? (lesson?.title ?? "Lesson") : s.hub_id ? (hub?.title ?? "Hubs & Communities") : (activity?.title ?? "Activity")}</p>
                   <p className="text-xs text-ink-faint">
                     {lesson ? `Lesson · ${priceLabel(lesson.price, lesson.billing)}` : ""}
                     {hub ? KIND_NAME[hub.kind] : ""}

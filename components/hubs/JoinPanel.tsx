@@ -8,14 +8,14 @@ import { Note, smallAction } from "@/components/hubs/Note";
 import { useAction } from "@/components/revision/manage/useAction";
 import { joinOption } from "@/lib/enrolment";
 import { joinHub, leaveHub, resendGuardianEmail } from "@/lib/hubs/actions";
-import { KIND_NAME, hubPrice, type HubView } from "@/lib/hubs/rules";
+import { KIND_NOUN, hubPrice, type HubView } from "@/lib/hubs/rules";
 import { formatSchedule } from "@/lib/live/status";
 
 /** Where this student is in joining, and the one next step. The database decides; this only explains. */
 export function JoinPanel({ hub, paymentsOn }: { hub: HubView; paymentsOn: boolean }) {
   const [agreed, setAgreed] = useState(false);
   const { run, pending, message } = useAction();
-  const noun = KIND_NAME[hub.kind].toLowerCase();
+  const noun = KIND_NOUN[hub.kind];
   const status = hub.member_status;
   const waiting = status === "awaiting_guardian" || status === "awaiting_organiser" || status === "awaiting_payment";
   const paid = hub.price > 0;

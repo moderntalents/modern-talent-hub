@@ -297,7 +297,8 @@ test("the organiser sees names and where people are in joining, never contact de
   await join(ID.S2, hub);
   await guardianSays(ID.S2, hub);
   const people = (await fn<{ people: object[]; events: unknown }>("hub_manage_view", ID.T1, hub));
-  assert.deepEqual(Object.keys(people.people[0]).sort(), ["at", "id", "name", "paid_up", "status", "under_18"]);
+  assert.deepEqual(Object.keys(people.people[0]).sort(), ["at", "delivery", "id", "message_id", "name", "paid_up", "status", "under_18"]);
+  assert.ok((people.people as { message_id: unknown }[]).every((p) => p.message_id === null), "no way to write first to an under-18");
   assert.ok(!/test\.invalid|2012/.test(JSON.stringify(people)));
   assert.equal(people.events, null, "the record of who did what is for administrators");
 });
@@ -591,7 +592,7 @@ test("the rollback refuses while payments exist, and otherwise puts everything b
   await seedWorld(own);
   const sql = readFileSync("supabase/rollback/0042_hubs_and_communities_rollback.sql", "utf8");
   const shape = (d: PGlite) => d.query(`select table_name || '.' || column_name as x from information_schema.columns where table_schema = 'public'
-    union all select conname || pg_get_constraintdef(oid) from pg_constraint where conrelid in ('subscriptions'::regclass, 'live_sessions'::regclass)
+    union all select conname || pg_get_constraintdef(oid) from pg_constraint where conrelid in ('subscriptions'::regclass, 'live_sessions'::regclass, 'video_streams'::regclass)
     union all select prosrc from pg_proc where proname = 'messaging_active_subscription'
     union all select tgname from pg_trigger where tgrelid = 'subscriptions'::regclass and not tgisinternal
     union all select proname from pg_proc where pronamespace = 'public'::regnamespace order by 1`).then((r) => r.rows);

@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { Badge, Card, Field, Input, Textarea } from "@/components/ui/Card";
+import { TeacherLivePanel, type ParticipantRow } from "@/components/live/TeacherLivePanel";
+import { StartConversationButton } from "@/components/messages/StartConversationButton";
 import { DiscussionBoard, MaterialList, SessionList } from "@/components/hubs/HubInside";
 import { HubCover } from "@/components/hubs/HubCard";
 import { Note, smallAction } from "@/components/hubs/Note";
@@ -14,7 +16,7 @@ import {
 import {
   HUB_BUCKET, MEMBER_LABEL, STATUS_LABEL, coverProblem, reviewWarnings, type HubManageView, type HubPerson, type HubSession,
 } from "@/lib/hubs/rules";
-import { formatSchedule } from "@/lib/live/status";
+import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { createClient } from "@/lib/supabase/client";
 import { validateUpload } from "@/lib/uploads";
 
@@ -41,6 +43,7 @@ export function StatusPanel({ hub, base }: { hub: HubManageView; base: string })
   const router = useRouter();
   const [note, setNote] = useState("");
   const { run, pending, message } = useAction();
+  const shop = hub.kind === "shop";
   const status = STATUS_LABEL[hub.status];
   const act = (action: string, done: string) => run(() => hubAction(hub.id, action), done);
   const review = (decision: "approve" | "changes" | "suspend" | "restore", done: string) => run(() => reviewHub(hub.id, decision, note), done, () => {
@@ -50,9 +53,9 @@ export function StatusPanel({ hub, base }: { hub: HubManageView; base: string })
   const words = {
     draft: hub.is_admin ? "Only you and other administrators can see this." : "Only you can see this. When it's ready, send it for approval.",
     pending: hub.approved ? "An administrator is checking your changes. People already in it keep their access." : "An administrator is checking it. You can still edit it.",
-    published: "It's listed, and people can join.",
-    closed: "People in it keep their access. Nobody new can join.",
-    suspended: "An administrator has suspended this. Members can't open it.",
+    published: shop ? "It's listed, and people can buy it." : "It's listed, and people can join.",
+    closed: shop ? "People who bought it keep it. Nobody new can buy it." : "People in it keep their access. Nobody new can join.",
+    suspended: `An administrator has suspended this. ${shop ? "Buyers" : "Members"} can't open it.`,
   }[hub.status];
   return (
     <Card className="flex flex-col gap-3">
@@ -73,13 +76,13 @@ export function StatusPanel({ hub, base }: { hub: HubManageView; base: string })
           </LinkButton>
         )}
         {hub.status === "published" && (
-          <Button compact variant="outline" disabled={pending} onClick={() => act("close", "Closed to new people.")}>
-            Close to new people
+          <Button compact variant="outline" disabled={pending} onClick={() => act("close", "Saved.")}>
+            {shop ? "Stop selling" : "Close to new people"}
           </Button>
         )}
         {hub.status === "closed" && (
           <Button compact loading={pending} onClick={() => act("reopen", "Open again.")}>
-            Open to new people
+            {shop ? "Sell again" : "Open to new people"}
           </Button>
         )}
         {hub.status === "draft" && (
@@ -115,7 +118,7 @@ export function StatusPanel({ hub, base }: { hub: HubManageView; base: string })
             {hub.status === "suspended" ? (
               <Button compact loading={pending} onClick={() => review("restore", "Restored.")}>Restore</Button>
             ) : (
-              <Button compact variant="danger" disabled={pending} onClick={() => confirm("Suspend this? Members lose access until it is restored.") && review("suspend", "Suspended.")}>Suspend</Button>
+              <Button compact variant="danger" disabled={pending} onClick={() => confirm("Suspend this? Everyone in it loses access until it is restored.") && review("suspend", "Suspended.")}>Suspend</Button>
             )}
           </div>
         </div>
@@ -157,19 +160,20 @@ function Picture({ hub }: { hub: HubManageView }) {
   );
 }
 
-function People({ hub }: { hub: HubManageView }) {
+function People({ hub, base }: { hub: HubManageView; base: string }) {
+  const shop = hub.kind === "shop";
   const { run, pending, message } = useAction();
   const decide = (p: HubPerson, action: "accept" | "decline" | "remove" | "allow_again", done: string) => run(() => decideMember(p.id, action), done);
   const order = ["awaiting_organiser", "awaiting_payment", "active", "declined", "removed"];
   const people = [...hub.people].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
   return (
-    <Section title={`People (${hub.members})`}>
+    <Section title={`${shop ? "Buyers" : "People"} (${hub.members})`}>
       {hub.awaiting_guardian > 0 && (
         <p className="text-sm text-ink-soft">
           {hub.awaiting_guardian} {hub.awaiting_guardian === 1 ? "person is" : "people are"} waiting for a parent or guardian. You&apos;ll see their name once the answer is yes.
         </p>
       )}
-      {people.length === 0 && <p className="text-sm text-ink-faint">Nobody has joined yet.</p>}
+      {people.length === 0 && <p className="text-sm text-ink-faint">{shop ? "Nobody has bought this yet." : "Nobody has joined yet."}</p>}
       <ul className="flex flex-col gap-2">
         {people.map((p) => (
           <li key={p.id}>
@@ -177,19 +181,21 @@ function People({ hub }: { hub: HubManageView }) {
               <div className="min-w-0">
                 <p className="font-semibold break-words">{p.name}</p>
                 <div className="mt-1 flex flex-wrap gap-2">
-                  <Badge tone={MEMBER_LABEL[p.status].tone}>{MEMBER_LABEL[p.status].text}</Badge>
+                  <Badge tone={MEMBER_LABEL[p.status].tone}>{shop && p.status === "active" ? (hub.price > 0 ? "Paid" : "Has it") : MEMBER_LABEL[p.status].text}</Badge>
                   {p.under_18 && <Badge tone="info">Under 18</Badge>}
                   {p.status === "active" && !p.paid_up && <Badge tone="warning">Payment ended</Badge>}
                 </div>
+                {p.delivery && <p className="mt-2 whitespace-pre-line text-sm break-words">📦 {p.delivery}</p>}
               </div>
               <div className="flex flex-wrap gap-2">
+                {p.message_id && base === "/teacher/hubs" && <StartConversationButton target={{ kind: "student", studentId: p.message_id }} label="Message" ariaLabel={`Message ${p.name}`} basePath="/teacher/messages" variant="outline" compact />}
                 {p.status === "awaiting_organiser" && (
                   <>
                     <Button compact disabled={pending} aria-label={`Accept ${p.name}`} onClick={() => decide(p, "accept", hub.price > 0 ? "Accepted. They can pay now." : "Accepted.")}>Accept</Button>
                     <Button compact variant="outline" disabled={pending} aria-label={`Decline ${p.name}`} onClick={() => decide(p, "decline", "Declined.")}>Decline</Button>
                   </>
                 )}
-                {(p.status === "active" || p.status === "awaiting_payment") && (
+                {((p.status === "active" && !shop) || p.status === "awaiting_payment") && (
                   <Button compact variant="outline" disabled={pending} aria-label={`Remove ${p.name}`} onClick={() => confirm(`Remove ${p.name}? They lose access at once.${p.paid_up && hub.price > 0 ? " Money is not returned automatically." : ""}`) && decide(p, "remove", "Removed.")}>Remove</Button>
                 )}
                 {(p.status === "declined" || p.status === "removed") && (
@@ -208,7 +214,7 @@ function People({ hub }: { hub: HubManageView }) {
 /** An instant as the "YYYY-MM-DDTHH:mm" a datetime field needs, in Kenyan time like every time the app shows. */
 const fieldTime = (iso: string) => new Date(Date.parse(iso) + 3 * 3600_000).toISOString().slice(0, 16);
 
-function Sessions({ hub }: { hub: HubManageView }) {
+function Sessions({ hub, joined }: { hub: HubManageView; joined: Record<string, ParticipantRow[]> | null }) {
   const [editing, setEditing] = useState<HubSession | "new" | null>(null);
   const { run, pending, message } = useAction();
   const router = useRouter();
@@ -219,10 +225,17 @@ function Sessions({ hub }: { hub: HubManageView }) {
       <SessionList
         sessions={hub.sessions}
         extra={(x) => (
+          <>
+          {x.live && joined && (
+            <div className="mt-2">
+              <TeacherLivePanel sessionId={x.live.id} status={effectiveLiveStatus(x.live)} scheduledLabel={formatSchedule(x.live.scheduled_at)} durationMinutes={x.live.duration_minutes} participants={joined[x.live.id] ?? []} noun="session" />
+            </div>
+          )}
           <div className="flex gap-4">
             <button type="button" className={smallAction} onClick={() => setEditing(x)}>Edit</button>
             <button type="button" className={smallAction} disabled={pending} onClick={() => confirm("Delete this session?") && run(() => deleteSession(hub.id, x.id), "Session deleted.")}>Delete</button>
           </div>
+          </>
         )}
       />
       {editing ? (
@@ -247,6 +260,12 @@ function Sessions({ hub }: { hub: HubManageView }) {
             </div>
             <Field label="Exact place (optional)" htmlFor="session-place"><Input id="session-place" name="place" maxLength={300} defaultValue={s?.place ?? ""} /></Field>
             <Field label="Online meeting link (optional)" htmlFor="session-link"><Input id="session-link" name="meetingUrl" type="url" maxLength={500} placeholder="https://" defaultValue={s?.meeting_url ?? ""} /></Field>
+            {!hub.organiser.by_mth && (
+              <label className="flex min-h-11 items-start gap-3 text-sm">
+                <input type="checkbox" name="live" value="yes" defaultChecked={!!s?.live} className="mt-0.5 h-5 w-5 shrink-0" />
+                <span>Hold it as a live video class in Modern Talent Hub. You start it here, and only members can join.</span>
+              </label>
+            )}
             <Field label="Notes (optional)" htmlFor="session-notes"><Textarea id="session-notes" name="notes" maxLength={1000} defaultValue={s?.notes ?? ""} /></Field>
             <div className="flex flex-wrap gap-2">
               <Button compact type="submit" loading={pending}>Save session</Button>
@@ -267,10 +286,12 @@ function Materials({ hub }: { hub: HubManageView }) {
   const [title, setTitle] = useState("");
   const [url, setUrl] = useState("");
   const { run, pending, message } = useAction();
+  const shop = hub.kind === "shop";
   return (
-    <Section title="Files and links">
-      <p className="text-xs text-ink-faint">Only members can open these. Files up to 50 MB.</p>
+    <Section title={shop ? "The files you sell" : "Files and links"}>
+      <p className="text-xs text-ink-faint">{shop ? (hub.physical ? "Optional for a printed book. " : "") + "Only people who have bought it can open these." : "Only members can open these."} Files up to 50 MB.</p>
       <MaterialList
+        name={hub.title}
         materials={hub.materials}
         extra={(m) => (
           <button type="button" className={smallAction} disabled={pending} onClick={() => confirm(`Delete “${m.title}”?`) && run(() => removeMaterial(hub.id, m.id), "Deleted.")}>Delete</button>
@@ -289,7 +310,7 @@ function Materials({ hub }: { hub: HubManageView }) {
           }}
         />
         <div><Button compact variant="outline" loading={pending} onClick={() => input.current?.click()}>Upload a file</Button></div>
-        <form
+        {!shop && <form
           className="flex flex-col gap-3 border-t border-line pt-3"
           onSubmit={(e) => {
             e.preventDefault();
@@ -306,22 +327,24 @@ function Materials({ hub }: { hub: HubManageView }) {
           <Field label="Link name" htmlFor="link-title"><Input id="link-title" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
           <Field label="Web address" htmlFor="link-url"><Input id="link-url" type="url" required maxLength={500} placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} /></Field>
           <div><Button compact variant="outline" type="submit" disabled={pending}>Add the link</Button></div>
-        </form>
+        </form>}
         <Note message={message} />
       </Card>
     </Section>
   );
 }
 
-export function ManageHub({ hub }: { hub: HubManageView }) {
+/** `joined` holds who came to each live class; null for an administrator, who manages them from Admin → Live. */
+export function ManageHub({ hub, base, joined }: { hub: HubManageView; base: string; joined: Record<string, ParticipantRow[]> | null }) {
+  const shop = hub.kind === "shop";
   return (
     <>
-      <People hub={hub} />
-      <Sessions hub={hub} />
+      <People hub={hub} base={base} />
+      {!shop && <Sessions hub={hub} joined={joined} />}
       <Materials hub={hub} />
-      <Section title="Group discussion">
+      {!shop && <Section title="Group discussion">
         <DiscussionBoard hubId={hub.id} posts={hub.posts} discussion={hub.discussion} manager withUnder18s={hub.min_age < 18} />
-      </Section>
+      </Section>}
       <Picture hub={hub} />
       {hub.events && (
         <details className="rounded-[var(--radius-brand)] border border-line bg-surface p-4">

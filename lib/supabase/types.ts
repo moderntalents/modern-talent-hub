@@ -705,9 +705,10 @@ export interface Database {
       live_sessions: {
         Row: {
           id: string;
-          kind: "lesson" | "activity";
+          kind: "lesson" | "activity" | "hub";
           lesson_id: string | null;
           activity_id: string | null;
+          hub_id: string | null;
           teacher_id: string;
           scheduled_at: string;
           duration_minutes: number;
@@ -718,7 +719,7 @@ export interface Database {
           created_at: string;
         };
         Insert: Partial<Database["public"]["Tables"]["live_sessions"]["Row"]> & {
-          kind: "lesson" | "activity";
+          kind: "lesson" | "activity" | "hub";
           teacher_id: string;
           scheduled_at: string;
           duration_minutes: number;

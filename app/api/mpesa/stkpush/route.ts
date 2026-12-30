@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   const activityId: string | undefined = body?.activityId;
   const hubId: string | undefined = body?.hubId;
   const phoneInput: string | undefined = body?.phoneNumber;
-  const noun = lessonId ? "lesson" : hubId ? "hub" : "activity";
+  const noun = lessonId ? "lesson" : hubId ? "listing" : "activity";
 
   try {
     if (!(await arePaymentsEnabled())) {
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
     : await supabase.from("activities").select("id, teacher_id, title, price, status").eq("id", activityId!).single();
 
   if (itemError || !item) {
-    return NextResponse.json({ error: hubId && itemError ? itemError.message : `${lessonId ? "Lesson" : hubId ? "Hub" : "Activity"} not found.` }, { status: 404 });
+    return NextResponse.json({ error: hubId && itemError ? itemError.message : `${lessonId ? "Lesson" : hubId ? "Listing" : "Activity"} not found.` }, { status: 404 });
   }
   // A lesson whose teacher closed their account has nobody to pay.
   const teacherId = item.teacher_id;

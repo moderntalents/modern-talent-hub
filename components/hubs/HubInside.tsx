@@ -8,14 +8,18 @@ import { ReportForm } from "@/components/hubs/ReportForm";
 import { useAction } from "@/components/revision/manage/useAction";
 import { postInHub, removePost } from "@/lib/hubs/actions";
 import type { Discussion, HubMaterial, HubPost, HubSession } from "@/lib/hubs/rules";
-import { formatSchedule } from "@/lib/live/status";
+import { StudentLiveCard } from "@/components/live/StudentLiveCard";
+import { VideoPlayer } from "@/components/video/VideoPlayer";
+import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
+import { isVideoFile } from "@/lib/uploads";
+import { videoTitle } from "@/lib/video";
 
-export function SessionList({ sessions, extra }: { sessions: HubSession[]; extra?: (s: HubSession) => React.ReactNode }) {
+export function SessionList({ sessions, extra }: { sessions: HubSession[]; /** For the organiser. Without it, a live class shows its Join button. */ extra?: (s: HubSession) => React.ReactNode }) {
   if (sessions.length === 0) return <p className="text-sm text-ink-faint">No sessions planned yet.</p>;
   return (
     <ul className="flex flex-col gap-2">
       {sessions.map((s) => (
-        <li key={s.id}>
+        <li key={s.id} className="flex flex-col gap-2">
           <Card className="flex flex-col gap-1">
             <p className="font-semibold break-words">{s.title}</p>
             <p className="text-sm text-ink-soft">
@@ -30,18 +34,23 @@ export function SessionList({ sessions, extra }: { sessions: HubSession[]; extra
             )}
             {extra?.(s)}
           </Card>
+          {s.live && !extra && (
+            <StudentLiveCard sessionId={s.live.id} status={effectiveLiveStatus(s.live)} scheduledLabel={formatSchedule(s.live.scheduled_at)} durationMinutes={s.live.duration_minutes} noun="session" />
+          )}
         </li>
       ))}
     </ul>
   );
 }
 
-export function MaterialList({ materials, extra }: { materials: HubMaterial[]; extra?: (m: HubMaterial) => React.ReactNode }) {
+export function MaterialList({ materials, name, extra }: { materials: HubMaterial[]; name: string; extra?: (m: HubMaterial) => React.ReactNode }) {
   if (materials.length === 0) return <p className="text-sm text-ink-faint">No files or links yet.</p>;
+  const videos = materials.filter((m) => m.storage_path && m.url && isVideoFile(m.file_type, m.storage_path));
   return (
     <ul className="flex flex-col gap-2">
       {materials.map((m) => (
-        <li key={m.id}>
+        <li key={m.id} className="flex flex-col gap-2">
+          {videos.includes(m) && <VideoPlayer src={m.url!} stream={m.stream} title={videoTitle(m.title, name, videos.indexOf(m), videos.length)} />}
           <Card className="flex flex-wrap items-center justify-between gap-2">
             <p className="min-w-0 text-sm font-semibold break-words">{m.title}</p>
             <div className="flex items-center gap-3">

@@ -15,7 +15,7 @@ import type { Database } from "@/lib/supabase/types";
 type Admin = ReturnType<typeof createAdminClient>;
 type Row = Database["public"]["Tables"]["video_streams"]["Row"];
 
-export type VideoBucket = "lesson-materials" | "activity-materials";
+export type VideoBucket = "lesson-materials" | "activity-materials" | "hub-files";
 export type VideoStream = {
   hls: string;
   poster: string;

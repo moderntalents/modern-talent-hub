@@ -22,7 +22,7 @@ export function ShareButton({
   hidden,
   compact,
 }: {
-  label: "Share Profile" | "Share Activity" | "Share Lesson" | "Share Hub" | "Share Community";
+  label: "Share Profile" | "Share Activity" | "Share Lesson" | "Share Hub" | "Share Community" | "Share Item";
   url: string;
   title: string;
   /** What anyone with the link can see. */

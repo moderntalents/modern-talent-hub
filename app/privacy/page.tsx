@@ -61,6 +61,7 @@ export default function PrivacyPolicyPage() {
           The hubs and communities you join or ask to join, what you write in their group discussions, any report you send
           us and, if you are under 18, your parent or guardian’s answer for each one. Other members see an under-18’s first
           name only, and an adult’s first name and initial. The organiser sees your name and whether you are under 18.
+          When you buy a printed book, its seller also sees the name, phone number and place you give for it.
         </li>
       </UL>
       <P><strong>Teachers and coaches</strong></P>
@@ -138,7 +139,7 @@ export default function PrivacyPolicyPage() {
       <P>
         <strong>Public coach, activity, lesson, hub and community pages.</strong> Anyone with the link can open an approved teacher or coach&apos;s
         profile (name, photo, specialty, bio, published activities and lessons), each published activity (title, description,
-        level, ages and price) each published lesson (title, subject, description and price) and each approved hub or community (title,
+        level, ages and price) each published lesson (title, subject, description and price) and each approved hub, community, book or video for sale (title,
         picture, description, ages, requirements, price and organiser) without logging in, for example from WhatsApp or Facebook. Those services may keep a copy
         of the preview. These pages never show phone numbers, email addresses, payment details, unpublished activities
         or lessons, lesson videos, files, homework, locations, class times or anything about students.

@@ -5,10 +5,12 @@ import { priceLabel } from "@/lib/constants";
 import { MAX_PRICE_KES } from "@/lib/listing-edit";
 import { fileExtension } from "@/lib/uploads";
 import type { BillingCycle } from "@/lib/supabase/types";
+import type { VideoStream } from "@/lib/video-streams";
 
 export const HUB_BUCKET = "hub-files";
 
-export type HubKind = "hub" | "community";
+/** "shop" is one book or video for sale: a listing people buy instead of join. */
+export type HubKind = "hub" | "community" | "shop";
 export type Audience = "children" | "teenagers" | "adults" | "all" | "custom";
 export type HubStatus = "draft" | "pending" | "published" | "closed" | "suspended";
 export type MemberStatus =
@@ -16,7 +18,10 @@ export type MemberStatus =
 export type Discussion = "off" | "organiser" | "members";
 export type MeetingMode = "online" | "in_person" | "both";
 
-export const KIND_NAME: Record<HubKind, string> = { hub: "Hub", community: "Community" };
+export const KIND_NAME: Record<HubKind, string> = { hub: "Hub", community: "Community", shop: "Book or video" };
+export const HUB_KINDS = ["hub", "community", "shop"] as const satisfies readonly HubKind[];
+/** The word for one listing in the middle of a sentence. */
+export const KIND_NOUN: Record<HubKind, string> = { hub: "hub", community: "community", shop: "item" };
 
 export interface HubCategory {
   id: string;
@@ -26,6 +31,8 @@ export interface HubCategory {
   min_age: number;
   requirements: string | null;
   driving: boolean;
+  /** Handed over or sent by the seller, not a file. */
+  physical: boolean;
   active: boolean;
   used: number;
 }
@@ -40,6 +47,7 @@ export interface HubCard {
   category_id: string;
   icon: string;
   driving: boolean;
+  physical: boolean;
   audience: Audience;
   min_age: number;
   max_age: number | null;
@@ -73,6 +81,7 @@ export interface HubSession {
   place: string | null;
   meeting_url: string | null;
   notes: string | null;
+  live: { id: string; status: "scheduled" | "live" | "ended"; scheduled_at: string; duration_minutes: number; started_at: string | null } | null;
 }
 export interface HubMaterial {
   id: string;
@@ -82,6 +91,8 @@ export interface HubMaterial {
   file_size: number | null;
   /** A web link, or a short-lived link to the file. */
   url: string | null;
+  /** An uploaded video that has several qualities. The server adds it. */
+  stream?: VideoStream;
 }
 export interface HubPost {
   id: string;
@@ -105,6 +116,9 @@ export interface HubView extends HubDetails, Partial<Inside> {
   open: boolean;
   member_status: MemberStatus | null;
   under_18: boolean;
+  full: boolean;
+  /** What this buyer wrote about where to get a physical item. */
+  delivery: string | null;
   expired: boolean | null;
   paid_until: string | null;
   open_payment: { id: string; status: string } | null;
@@ -126,6 +140,10 @@ export interface HubPerson {
   at: string;
   under_18: boolean;
   paid_up: boolean;
+  /** Set when the organiser may write to this person first: an adult who is in. */
+  message_id: string | null;
+  /** For a physical item that is paid for: the buyer's name, phone and place. */
+  delivery: string | null;
 }
 export interface HubManageView extends HubDetails, Inside {
   own_requirements: string | null;
@@ -165,6 +183,8 @@ export const REPORT_REASONS = {
   inappropriate: "Not suitable",
   spam: "Spam or advertising",
   money: "Asking for money or personal details",
+  not_received: "I paid but it hasn't come",
+  copyright: "It copies someone else's work",
   other: "Something else",
 } as const;
 export type ReportReason = keyof typeof REPORT_REASONS;
@@ -217,7 +237,8 @@ export const hubPrice = (h: { price: number; billing: string }) => priceLabel(Nu
 export const isMixedAges = (h: { min_age: number; max_age: number | null }) => h.min_age < 18 && (h.max_age === null || h.max_age >= 18);
 
 /** Words that may mean this belongs in School Subjects, or is a driving course outside its category. For the administrator to look at. */
-export function reviewWarnings(h: { title: string; summary: string; description: string | null; driving: boolean; min_age: number; max_age: number | null }): string[] {
+export function reviewWarnings(h: { title: string; summary: string; description: string | null; driving: boolean; min_age: number; max_age: number | null; kind?: HubKind }): string[] {
+  if (h.kind === "shop") return ["Open the files and check that they fit the ages, and that the seller could really have made them or may sell them."];
   const text = `${h.title} ${h.summary} ${h.description ?? ""}`;
   const out: string[] = [];
   if (!h.driving && /\b(driv(e|er|ers|ing)|learner'?s?\s+licen[cs]e|pdl|motor\s?(bike|cycle)s?|boda)\b/i.test(text)) {
@@ -261,16 +282,19 @@ export interface HubInput {
   schedule: string;
   price: number;
   billing: BillingCycle;
+  /** "yes" when the seller confirmed that the work is theirs to sell. */
+  rights: string;
 }
 
 export function checkHub(form: FormData): Checked<HubInput> {
+  const shop = text(form, "kind") === "shop";
   const category_id = text(form, "categoryId");
   const title = text(form, "title");
   const summary = text(form, "summary");
   if (!category_id) return fail("Choose a category.");
   if (title.length < 3 || title.length > 120) return fail("Enter a title of 3 to 120 characters.");
   if (summary.length < 10 || summary.length > 200) return fail("Write a short summary of 10 to 200 characters.");
-  for (const [name, label, max] of [["description", "description", 5000], ["outline", "programme", 5000], ["requirements", "requirements", 1000], ["area", "area", 120], ["schedule", "usual days and times", 300]] as const) {
+  for (const [name, label, max] of [["description", "description", 5000], ["outline", shop ? "part about what the buyer gets" : "programme", 5000], ["requirements", "requirements", 1000], ["area", "area", 120], ["schedule", "usual days and times", 300]] as const) {
     if (text(form, name).length > max) return fail(`Please shorten the ${label} to ${max.toLocaleString("en")} characters.`);
   }
 
@@ -284,10 +308,10 @@ export function checkHub(form: FormData): Checked<HubInput> {
   }
 
   const capacity = whole(text(form, "capacity"));
-  if (capacity === "bad" || (capacity !== null && (capacity < 2 || capacity > 5000))) return fail("The most people must be between 2 and 5,000. Leave it empty for no limit.");
-  const join_mode = pick(text(form, "joinMode"), ["open", "approval"] as const);
-  const discussion = pick(text(form, "discussion"), ["off", "organiser", "members"] as const);
-  const meeting_mode = pick(text(form, "meetingMode"), ["online", "in_person", "both"] as const);
+  if (capacity === "bad" || (capacity !== null && (capacity < (shop ? 1 : 2) || capacity > 5000))) return fail(shop ? "The number of copies must be between 1 and 5,000. Leave it empty for no limit." : "The most people must be between 2 and 5,000. Leave it empty for no limit.");
+  const join_mode = shop ? "open" : pick(text(form, "joinMode"), ["open", "approval"] as const);
+  const discussion = shop ? "off" : pick(text(form, "discussion"), ["off", "organiser", "members"] as const);
+  const meeting_mode = shop ? "online" : pick(text(form, "meetingMode"), ["online", "in_person", "both"] as const);
   if (!join_mode || !discussion || !meeting_mode) return fail("Please answer every question.");
 
   const billing = pick(text(form, "billing"), HUB_BILLING.map((b) => b.value));
@@ -307,6 +331,7 @@ export function checkHub(form: FormData): Checked<HubInput> {
       requirements: text(form, "requirements"),
       area: text(form, "area"),
       schedule: text(form, "schedule"),
+      rights: text(form, "rights"),
     },
   };
 }
@@ -318,6 +343,8 @@ export interface SessionInput {
   place: string;
   meeting_url: string;
   notes: string;
+  /** Held in the app's own live class, as lessons and activities are. */
+  live: boolean;
 }
 export function checkSession(form: FormData): Checked<SessionInput> {
   const title = text(form, "title");
@@ -329,7 +356,9 @@ export function checkSession(form: FormData): Checked<SessionInput> {
   if (minutes === null || minutes === "bad" || minutes < 10 || minutes > 1440) return fail("Enter how long it lasts, in minutes (10 or more).");
   if (meeting_url && (!isWebLink(meeting_url) || !/^https:/i.test(meeting_url))) return fail("The meeting link must start with https://");
   if (text(form, "place").length > 300 || text(form, "notes").length > 1000) return fail("Please shorten the place or the notes.");
-  return { ok: true, values: { title, starts_at: new Date(at).toISOString(), duration_minutes: minutes, meeting_url: meeting_url.replace(/^https:/i, "https:"), place: text(form, "place"), notes: text(form, "notes") } };
+  const live = text(form, "live") === "yes";
+  if (live && minutes > 240) return fail("A live class can last up to 240 minutes.");
+  return { ok: true, values: { live, title, starts_at: new Date(at).toISOString(), duration_minutes: minutes, meeting_url: meeting_url.replace(/^https:/i, "https:"), place: text(form, "place"), notes: text(form, "notes") } };
 }
 
 export function isWebLink(value: string): boolean {

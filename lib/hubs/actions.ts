@@ -7,8 +7,10 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/messages/rules";
-import { validateUpload } from "@/lib/uploads";
-import { REPORT_REASONS, checkHub, checkSession, coverProblem, isWebLink } from "@/lib/hubs/rules";
+import { after } from "next/server";
+import { isVideoFile, validateUpload } from "@/lib/uploads";
+import { prepareVideoStreams } from "@/lib/video-streams";
+import { HUB_BUCKET, REPORT_REASONS, checkHub, checkSession, coverProblem, isWebLink } from "@/lib/hubs/rules";
 import { askGuardian } from "@/lib/hubs/consent";
 import {
   addMaterial, attempt, call, deleteMaterial, removeHubFiles, saveHub, saveSession, setCover, startUpload, uploadedSize, writePost,
@@ -35,9 +37,9 @@ async function asMe<T extends object>(ids: unknown[], run: (admin: Admin, me: st
 
 // ---- Students
 
-export const joinHub = async (hub: string, confirmed: boolean): Promise<Result<{ status: string; note?: string }>> =>
+export const joinHub = async (hub: string, confirmed: boolean, delivery = ""): Promise<Result<{ status: string; note?: string }>> =>
   asMe([hub], async (admin, me) => {
-    const joined = await attempt("join", async () => ({ status: await call<string>(admin, "hub_join", { p_user: me, p_hub: hub, p_confirmed: confirmed === true }) }));
+    const joined = await attempt("join", async () => ({ status: await call<string>(admin, "hub_join", { p_user: me, p_hub: hub, p_confirmed: confirmed === true, p_delivery: String(delivery ?? "").slice(0, 600) }) }));
     if (!joined.ok || joined.status !== "awaiting_guardian") return joined;
     // Joining worked even if the email didn't: the page then offers to send it again.
     const asked = await askGuardian(admin, me, hub);
@@ -109,7 +111,9 @@ export const finishHubUpload = async (hub: string, purpose: "cover" | "material"
       return no(problem);
     }
     if (purpose === "cover") return setCover(admin, me, hub, path);
-    return addMaterial(admin, me, hub, { title: String(file.name).slice(0, 200), storage_path: path, file_type: String(file.type || "application/octet-stream").slice(0, 100), file_size: size });
+    const added = await addMaterial(admin, me, hub, { title: String(file.name).slice(0, 200), storage_path: path, file_type: String(file.type || "application/octet-stream").slice(0, 100), file_size: size });
+    if (added.ok && isVideoFile(file.type, path)) after(() => prepareVideoStreams(HUB_BUCKET, [path]));
+    return added;
   });
 export const removeCover = async (hub: string): Promise<Result> => asMe([hub], (admin, me) => setCover(admin, me, hub, null));
 export const addLink = async (hub: string, title: string, url: string): Promise<Result> =>
@@ -135,9 +139,9 @@ export const saveCategory = async (category: string | null, form: FormData): Pro
     if (name.length < 2 || name.length > 60) return Promise.resolve(no("Enter a name of 2 to 60 characters."));
     if (!/^\d{1,2}$/.test(age)) return Promise.resolve(no("Enter the youngest age as a number, or 0 for no limit."));
     if (get("icon").length > 8 || get("requirements").length > 1000) return Promise.resolve(no("The icon or the requirements are too long."));
-    if (category === null && !["hub", "community"].includes(get("kind"))) return Promise.resolve(no("Choose Hub or Community."));
+    if (category === null && !["hub", "community", "shop", "shop_physical"].includes(get("kind"))) return Promise.resolve(no("Choose what kind of category it is."));
     return attempt("category", async () => (await call(admin, "hub_save_category", {
       p_actor: me, p_category: category,
-      p: { kind: get("kind"), name, icon: get("icon"), min_age: Number(age), requirements: get("requirements"), active: get("active") !== "no" },
+      p: { kind: get("kind").replace("_physical", ""), physical: get("kind") === "shop_physical", name, icon: get("icon"), min_age: Number(age), requirements: get("requirements"), active: get("active") !== "no" },
     }), {}));
   });

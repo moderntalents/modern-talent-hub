@@ -75,7 +75,7 @@ export default async function AdminHome() {
           <span aria-hidden="true" className="text-2xl">🤝</span>
           <div className="min-w-0">
             <p className="font-semibold">Hubs &amp; Communities</p>
-            <p className="text-xs text-ink-faint">Approve hubs and communities, answer reports and manage categories</p>
+            <p className="text-xs text-ink-faint">Approve hubs, communities, books and videos, answer reports and manage categories</p>
           </div>
         </Card>
       </Link>

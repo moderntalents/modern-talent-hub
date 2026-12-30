@@ -32,7 +32,7 @@ export function TeacherLivePanel({
   scheduledLabel: string;
   durationMinutes: number;
   participants: ParticipantRow[];
-  noun: "lesson" | "activity";
+  noun: "lesson" | "activity" | "session";
   hideRoomLink?: boolean;
 }) {
   const router = useRouter();

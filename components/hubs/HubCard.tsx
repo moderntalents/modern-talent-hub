@@ -27,7 +27,9 @@ export function HubCard({ hub, href, badge }: { hub: Hub; href: string; badge?: 
           <h3 className="font-head text-base font-bold break-words">{hub.title}</h3>
           <p className="text-sm text-ink-soft break-words">{hub.summary}</p>
           <p className="mt-auto text-xs text-ink-faint break-words">
-            {KIND_NAME[hub.kind]} · {agesLabel(hub)} · {MEETING_LABEL[hub.meeting_mode]}
+            {hub.kind === "shop"
+              ? `${agesLabel(hub)} · ${hub.physical ? "Collection or delivery" : "Opens in the app"}`
+              : `${KIND_NAME[hub.kind]} · ${agesLabel(hub)} · ${MEETING_LABEL[hub.meeting_mode]}`}
           </p>
           <div className="flex items-center justify-between gap-2">
             <p className="min-w-0 truncate text-xs text-ink-faint">by {hub.organiser.name}</p>
