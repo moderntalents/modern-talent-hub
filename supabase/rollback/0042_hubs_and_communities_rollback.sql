@@ -18,10 +18,15 @@ alter table subscriptions
   drop column hub_id,
   add constraint subscriptions_one_parent check ((activity_id is null) <> (lesson_id is null));
 
-delete from video_streams where bucket = 'hub-files';
-alter table video_streams
-  drop constraint video_streams_bucket_check,
-  add constraint video_streams_bucket_check check (bucket in ('lesson-materials', 'activity-materials'));
+-- Only where 0037 (video qualities) has been run.
+do $$ begin
+  if to_regclass('public.video_streams') is not null then
+    delete from public.video_streams where bucket = 'hub-files';
+    alter table public.video_streams
+      drop constraint video_streams_bucket_check,
+      add constraint video_streams_bucket_check check (bucket in ('lesson-materials', 'activity-materials'));
+  end if;
+end $$;
 
 delete from live_sessions where hub_id is not null;
 alter table live_sessions

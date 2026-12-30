@@ -31,7 +31,12 @@
 --   * selling: organisers aged 18 and over. Buying from the shop: students aged 18 and over.
 --   * driving instruction is for 18 and over, whatever an organiser or administrator types.
 --
+-- Works with or without 0037 (video qualities). Run the whole file at once: everything is between "begin" and "commit",
+-- so if any part fails, nothing of it is kept.
+--
 -- Undo with supabase/rollback/0042_hubs_and_communities_rollback.sql.
+
+begin;
 
 -- ------------------------------------------------------------
 -- 1. Tables
@@ -295,10 +300,17 @@ alter table live_sessions
   );
 create index live_sessions_hub_idx on live_sessions (hub_id) where hub_id is not null;
 
--- Uploaded videos can have the same choice of qualities (0037).
-alter table video_streams
-  drop constraint video_streams_bucket_check,
-  add constraint video_streams_bucket_check check (bucket in ('lesson-materials', 'activity-materials', 'hub-files'));
+-- Uploaded videos can have the same choice of qualities, where 0037 has been run. Without it they play as uploaded.
+-- If 0037 is run AFTER this file, run this once, straight after it:
+--   alter table video_streams drop constraint video_streams_bucket_check,
+--     add constraint video_streams_bucket_check check (bucket in ('lesson-materials', 'activity-materials', 'hub-files'));
+do $$ begin
+  if to_regclass('public.video_streams') is not null then
+    alter table public.video_streams
+      drop constraint video_streams_bucket_check,
+      add constraint video_streams_bucket_check check (bucket in ('lesson-materials', 'activity-materials', 'hub-files'));
+  end if;
+end $$;
 
 -- ------------------------------------------------------------
 -- 3. The rules, in one place
@@ -1165,3 +1177,5 @@ insert into hub_categories (kind, name, icon, is_physical, sort) values
   ('shop', 'Printed Books', '📕', true, 10),
   ('shop', 'Digital Books', '📱', false, 20),
   ('shop', 'Videos', '🎬', false, 30);
+
+commit;
