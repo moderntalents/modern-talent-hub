@@ -17,6 +17,8 @@ const MESSAGES: Record<string, { title: string; body: string }> = {
     title: "Declined",
     body: `You declined. The account cannot be used. If you would also like it deleted, email ${CONTACT_EMAIL} and we will do it.`,
   },
+  "hub-approved": { title: "Thank you — approved", body: "Your answer is saved. The young person will see it the next time they open the page." },
+  "hub-declined": { title: "Declined", body: "They won't join this one. Nothing else about their account has changed." },
   used: { title: "Already answered", body: "This request has already been answered. Thank you." },
   expired: {
     title: "This link has expired",

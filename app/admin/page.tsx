@@ -70,6 +70,15 @@ export default async function AdminHome() {
           </div>
         </Card>
       </Link>
+      <Link href="/admin/hubs">
+        <Card className="flex items-center gap-3 hover:border-brand-cyan-deep">
+          <span aria-hidden="true" className="text-2xl">🤝</span>
+          <div className="min-w-0">
+            <p className="font-semibold">Hubs &amp; Communities</p>
+            <p className="text-xs text-ink-faint">Approve hubs and communities, answer reports and manage categories</p>
+          </div>
+        </Card>
+      </Link>
       <Link href="/admin/revision">
         <Card className="flex items-center gap-3 hover:border-brand-cyan-deep">
           <span aria-hidden="true" className="text-2xl">🧠</span>

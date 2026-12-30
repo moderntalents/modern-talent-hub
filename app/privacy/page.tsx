@@ -57,6 +57,11 @@ export default function PrivacyPolicyPage() {
         <li>The marks and feedback your teachers give on your assignments.</li>
         <li>The progress notes, skill ratings and term reports your coaches write about you.</li>
         <li>The practice tests you take in Revision &amp; Practice: your answers, marks, times and progress by topic.</li>
+        <li>
+          The hubs and communities you join or ask to join, what you write in their group discussions, any report you send
+          us and, if you are under 18, your parent or guardian’s answer for each one. Other members see an under-18’s first
+          name only, and an adult’s first name and initial. The organiser sees your name and whether you are under 18.
+        </li>
       </UL>
       <P><strong>Teachers and coaches</strong></P>
       <UL>
@@ -131,9 +136,10 @@ export default function PrivacyPolicyPage() {
         <li><strong>Safaricom (M-Pesa)</strong> — to process payments and payouts.</li>
       </UL>
       <P>
-        <strong>Public coach, activity and lesson pages.</strong> Anyone with the link can open an approved teacher or coach&apos;s
+        <strong>Public coach, activity, lesson, hub and community pages.</strong> Anyone with the link can open an approved teacher or coach&apos;s
         profile (name, photo, specialty, bio, published activities and lessons), each published activity (title, description,
-        level, ages and price) and each published lesson (title, subject, description and price) without logging in, for example from WhatsApp or Facebook. Those services may keep a copy
+        level, ages and price) each published lesson (title, subject, description and price) and each approved hub or community (title,
+        picture, description, ages, requirements, price and organiser) without logging in, for example from WhatsApp or Facebook. Those services may keep a copy
         of the preview. These pages never show phone numbers, email addresses, payment details, unpublished activities
         or lessons, lesson videos, files, homework, locations, class times or anything about students.
       </P>

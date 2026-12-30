@@ -6,6 +6,7 @@ import { getAgeState } from "@/lib/account-setup";
 import { getSessionProfile } from "@/lib/auth";
 import { getCoachTotals } from "@/lib/reactions/service";
 import { getPublicActivity, getPublicCoach, getPublicLesson } from "@/lib/share/service";
+import { getPublicHub } from "@/lib/hubs/service";
 import { getSiteUrl } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -14,6 +15,7 @@ import { createClient } from "@/lib/supabase/server";
 export const loadCoach = cache((id: string) => getPublicCoach(createAdminClient(), id, process.env.NEXT_PUBLIC_SUPABASE_URL));
 export const loadActivity = cache((id: string) => getPublicActivity(createAdminClient(), id, process.env.NEXT_PUBLIC_SUPABASE_URL));
 export const loadLesson = cache((id: string) => getPublicLesson(createAdminClient(), id, process.env.NEXT_PUBLIC_SUPABASE_URL));
+export const loadHub = cache((id: string) => getPublicHub(createAdminClient(), id));
 
 /** Who is looking at a shared page, which decides only what the page invites them to do next. */
 export type Viewer = "visitor" | "staff" | "owner" | "needs_age" | "waiting";

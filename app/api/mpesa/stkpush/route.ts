@@ -13,6 +13,9 @@ import { normalizeKenyanPhone as normalizePhone } from "@/lib/phone";
 import { isCurrent } from "@/lib/enrolment";
 import { arePaymentsEnabled } from "@/lib/settings";
 import { AGE_GATE_MESSAGE, isAgeCleared } from "@/lib/age-gate";
+import { isUuid } from "@/lib/messages/rules";
+import { friendlyHubError } from "@/lib/hubs/rules";
+import { call } from "@/lib/hubs/service";
 
 const PAYMENT_IN_PROGRESS =
   "We're still confirming your last payment request. Check your phone, or try again in a minute. " +
@@ -21,7 +24,8 @@ const PAYMENT_IN_PROGRESS =
 const PAYMENT_NOT_SENT =
   "M-Pesa couldn't send the payment request. You haven't been charged. Check the phone number and try again, or contact support.";
 
-// A student pays for one activity ({ activityId }) or one lesson ({ lessonId }). Everything after the price is the same.
+// A student pays for one activity ({ activityId }), one lesson ({ lessonId }) or one hub ({ hubId }). Everything after the
+// price is the same.
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {
@@ -39,8 +43,9 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const lessonId: string | undefined = body?.lessonId;
   const activityId: string | undefined = body?.activityId;
+  const hubId: string | undefined = body?.hubId;
   const phoneInput: string | undefined = body?.phoneNumber;
-  const noun = lessonId ? "lesson" : "activity";
+  const noun = lessonId ? "lesson" : hubId ? "hub" : "activity";
 
   try {
     if (!(await arePaymentsEnabled())) {
@@ -64,9 +69,9 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!activityId === !lessonId || !phoneInput) {
+  if ([activityId, lessonId, hubId].filter(Boolean).length !== 1 || !phoneInput) {
     return NextResponse.json(
-      { error: "phoneNumber and either activityId or lessonId are required." },
+      { error: "phoneNumber and either activityId, lessonId or hubId are required." },
       { status: 400 },
     );
   }
@@ -80,12 +85,14 @@ export async function POST(request: Request) {
   }
 
   // A student can't read a priced lesson before paying for it, so the server reads its price for them.
-  const { data: item, error: itemError } = lessonId
+  const { data: item, error: itemError } = hubId
+    ? await payableHub(user.id, hubId)
+    : lessonId
     ? await createAdminClient().from("lessons").select("id, teacher_id, title, price, status").eq("id", lessonId).single()
     : await supabase.from("activities").select("id, teacher_id, title, price, status").eq("id", activityId!).single();
 
   if (itemError || !item) {
-    return NextResponse.json({ error: `${lessonId ? "Lesson" : "Activity"} not found.` }, { status: 404 });
+    return NextResponse.json({ error: hubId && itemError ? itemError.message : `${lessonId ? "Lesson" : hubId ? "Hub" : "Activity"} not found.` }, { status: 404 });
   }
   // A lesson whose teacher closed their account has nobody to pay.
   const teacherId = item.teacher_id;
@@ -94,7 +101,7 @@ export async function POST(request: Request) {
   }
   if (item.price <= 0) {
     return NextResponse.json(
-      { error: lessonId ? "This lesson is free, so there is nothing to pay." : "This activity is free — use the enrol action instead of paying." },
+      { error: lessonId || hubId ? `This ${noun} is free, so there is nothing to pay.` : "This activity is free — use the enrol action instead of paying." },
       { status: 400 },
     );
   }
@@ -113,11 +120,11 @@ export async function POST(request: Request) {
 
   // One enrolment row per student and activity (or lesson). An existing one is reused exactly as it is (only a completed
   // payment may change it), so paying again after a failed attempt works and can't undo an active enrolment.
-  const itemColumn = lessonId ? "lesson_id" : "activity_id";
+  const itemColumn = lessonId ? "lesson_id" : hubId ? "hub_id" : "activity_id";
   const { error: createError } = await supabase.from("subscriptions").upsert(
     {
       student_id: user.id,
-      ...(lessonId ? { lesson_id: item.id } : { activity_id: item.id }),
+      ...(lessonId ? { lesson_id: item.id } : hubId ? { hub_id: item.id } : { activity_id: item.id }),
       teacher_id: teacherId,
       status: "pending_payment",
     },
@@ -231,5 +238,16 @@ export async function POST(request: Request) {
     await admin.from("payment_transactions").update({ status: "failed" }).eq("id", transaction.id);
 
     return NextResponse.json({ error: PAYMENT_NOT_SENT }, { status: 502 });
+  }
+}
+
+/** A hub this person has joined and may pay for now: old enough, a guardian's yes if under 18, accepted by the organiser. */
+async function payableHub(userId: string, hubId: string) {
+  type Item = { id: string; teacher_id: string; title: string; price: number; status: string };
+  if (!isUuid(hubId)) return { data: null, error: null };
+  try {
+    return { data: await call<Item>(createAdminClient(), "hub_payment_item", { p_user: userId, p_hub: hubId }), error: null };
+  } catch (err) {
+    return { data: null, error: { message: friendlyHubError(err instanceof Error ? err.message : "") } };
   }
 }

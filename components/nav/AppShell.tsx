@@ -9,6 +9,8 @@ import { InstallAppButton } from "@/components/InstallAppButton";
 export interface NavItem {
   href: string;
   label: string;
+  /** Used where there is room for it: the sidebar on tablets and computers. */
+  fullLabel?: string;
   icon: string;
 }
 
@@ -63,7 +65,7 @@ export function AppShell({
                 }`}
               >
                 <span>{item.icon}</span>
-                {item.label}
+                {item.fullLabel ?? item.label}
               </Link>
             );
           })}

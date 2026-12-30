@@ -52,7 +52,7 @@ export default async function TeacherHome() {
         <p className="text-sm text-ink-soft">Your teaching &amp; earnings overview.</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <Link href="/teacher/lessons">
           <Card className="flex h-full flex-col gap-1">
             <span aria-hidden="true" className="text-2xl">📘</span>
@@ -65,6 +65,15 @@ export default async function TeacherHome() {
             <span aria-hidden="true" className="text-2xl">🎯</span>
             <p className="font-semibold">Activities</p>
             <p className="text-xs text-ink-faint">Sports, arts, music &amp; more</p>
+          </Card>
+        </Link>
+        <Link href="/teacher/hubs" className="col-span-2 md:col-span-1">
+          <Card className="flex h-full items-center gap-3 md:flex-col md:items-start md:gap-1">
+            <span aria-hidden="true" className="text-2xl">🤝</span>
+            <div className="min-w-0">
+              <p className="font-semibold">Hubs &amp; Communities</p>
+              <p className="text-xs text-ink-faint">Short courses, clubs and groups</p>
+            </div>
           </Card>
         </Link>
       </div>
