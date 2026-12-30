@@ -2,6 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { COACH_APPROVAL_KEY } from "@/lib/coach-approval";
+
+/** Manual or automatic approval of NEW coaches. The database lets only an administrator write it, and keeps the history. */
+export async function setAutomaticCoachApproval(on: boolean): Promise<ApprovalResult> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false, message: "Sign in required." };
+  const { data: caller } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+  if (caller?.role !== "admin") return { ok: false, message: "Admin access required." };
+  const { error } = await supabase.from("platform_settings").upsert({ key: COACH_APPROVAL_KEY, value: on === true }, { onConflict: "key" });
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/admin/teachers");
+  return { ok: true };
+}
 
 export type ApprovalResult = { ok: true } | { ok: false; message: string };
 

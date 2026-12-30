@@ -259,7 +259,7 @@ export default function PrivacyPolicyPage() {
           PDF files attached to messages are private. They can be opened only by the student and the teacher in that
           conversation, through links that stop working after about a minute, and only PDF files up to 10 MB are accepted.
         </li>
-        <li>Teachers are approved by an administrator before they can publish content.</li>
+        <li>Teachers must be approved before they can publish content.</li>
       </UL>
       <P>No system is perfectly secure, but we work to protect your information and will act quickly on any problem we find.</P>
 

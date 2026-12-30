@@ -2,10 +2,11 @@
 //
 // Nothing else depends on it: students always practise from the approved bank and never cause a request. It is
 // only ever used by an administrator, never sees anything about a student, and everything it writes goes into
-// the review queue, where an administrator has to approve it.
+// the review queue, where an administrator has to approve it, unless an administrator has switched on automatic
+// approval (lib/revision/auto.ts), which publishes only what the second request found no problem with.
 //
 // Two separate requests: one writes the questions, a second, which is not shown the claimed answers' reasoning as
-// its own work, solves and checks them. The check is advice for the reviewer; it never approves anything.
+// its own work, solves and checks them. The check is advice for the reviewer; by itself it approves nothing.
 
 import type Anthropic from "@anthropic-ai/sdk";
 import { gradeLabel } from "@/lib/education";

@@ -49,7 +49,7 @@ export function EditorAccess({ teachers }: { teachers: EditorRow[] }) {
   );
 }
 
-export function AiWriter({ on, topics }: { on: boolean; topics: ManagedTopic[] }) {
+export function AiWriter({ on, topics, automatic }: { on: boolean; topics: ManagedTopic[]; automatic: boolean }) {
   const { run, pending, message } = useAction();
   const [topic, setTopic] = useState("");
   const [kind, setKind] = useState<QuestionKind>("multiple_choice");
@@ -60,12 +60,12 @@ export function AiWriter({ on, topics }: { on: boolean; topics: ManagedTopic[] }
       <div>
         <h2 className="font-head text-base font-bold">AI question writer</h2>
         <p className="text-sm text-ink-soft">
-          {on ? "Writes new questions for a topic and checks them a second time. They go to the review list, never straight to students. Each use costs a little money."
+          {on ? `Writes new questions for a topic and checks them a second time. ${automatic ? "Automatic approval is on, so those that pass every check go straight to students." : "They go to the review list, never straight to students."} Each use costs a little money.`
             : "Switched off. The Revision Centre works without it. To use it later, MTH needs a paid Claude API key, saved in Vercel."}
         </p>
       </div>
       {on && (
-        <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); run(() => writeAiQuestions({ topicId: topic, kind, difficulty, count }), (r) => `${r.added} questions added to the review list.`); }}>
+        <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); run(() => writeAiQuestions({ topicId: topic, kind, difficulty, count }), (r) => `${r.added} questions added${r.approved ? `, ${r.approved} of them approved automatically` : " to the review list"}.`); }}>
           <Field label="Topic" htmlFor="ai-topic">
             <Select id="ai-topic" required value={topic} onChange={(e) => setTopic(e.target.value)}>
               <option value="" disabled>Choose a topic</option>

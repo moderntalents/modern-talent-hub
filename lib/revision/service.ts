@@ -156,6 +156,13 @@ export interface ManageHome {
 }
 export const getManageHome = (admin: Admin, actor: string) => call<ManageHome>(admin, "revision_manage_home", { p_actor: actor });
 
+export interface ApprovalSettings { mode: "manual" | "automatic"; by: string | null; at: string | null; approved: number; waiting: number }
+/** Null when migration 0040 hasn't been run yet: approval is then manual, as before. */
+export const getApprovalSettings = (admin: Admin, actor: string) =>
+  call<ApprovalSettings>(admin, "revision_approval", { p_actor: actor }).catch((err) => { if (err instanceof RevisionNotSetUp) return null; throw err; });
+export const setApprovalMode = (admin: Admin, actor: string, mode: ApprovalSettings["mode"]): Promise<Result> =>
+  attempt("approval mode", async () => (await call(admin, "revision_set_approval", { p_admin: actor, p_mode: mode }), {}));
+
 export interface QuestionFilter {
   status?: string | null;
   grade?: string | null;
@@ -325,7 +332,7 @@ export const lookAtDecisions = (admin: Admin, actor: string, decisions: Decision
 export const carryDecisions = (admin: Admin, actor: string, decisions: Decision[]): Promise<Result<{ done: number }>> =>
   attempt("carry decisions", async () => ({ done: (await call<{ done: number }>(admin, "revision_carry_decisions", { p_admin: actor, p_items: decisions, p_apply: true })).done }));
 
-/** Puts questions in the review queue. None of them is approved: an administrator does that, one by one after reading it. */
+/** Puts questions in the review queue. None of them is approved here. */
 export const importQuestions = (admin: Admin, actor: string, items: object[]): Promise<Result<{ added: number; skipped: number }>> =>
   attempt("import questions", async () => {
     const total = { added: 0, skipped: 0 };

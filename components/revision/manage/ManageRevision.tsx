@@ -15,6 +15,7 @@ import { GradeTabs, NotReady, Pager, PercentBar, ProgressView, RevisionHeader, d
 import { RichText } from "../RichText";
 import { AnswerReview } from "../AnswerReview";
 import { AiWriter, EditorAccess, StarterButton } from "./AdminTools";
+import { ApprovalMode } from "./ApprovalMode";
 import { AssignForm } from "./AssignForm";
 import { BringInButton } from "./BringIn";
 import { ChangeMarks } from "./ChangeMarks";
@@ -70,7 +71,7 @@ export async function ManageRevision({ base, path, search }: { base: string; pat
 const back = (base: string) => ({ href: base, label: "Revision Centre" });
 
 async function Home({ base, userId, admin, home }: Ctx) {
-  const [editors, topics] = home.admin ? await Promise.all([s.listEditors(admin, userId), isAiOn() ? s.listManagedTopics(admin, userId, null, null) : []]) : [[], []];
+  const [editors, topics, approval] = home.admin ? await Promise.all([s.listEditors(admin, userId), isAiOn() ? s.listManagedTopics(admin, userId, null, null) : [], s.getApprovalSettings(admin, userId)]) : [[], [], null];
   const n = (k: string) => Number(home.counts?.[k] ?? 0);
   const cards = [
     ...(home.manage ? [
@@ -96,7 +97,7 @@ async function Home({ base, userId, admin, home }: Ctx) {
         ))}
       </div>
       {!home.manage && <p className="text-sm text-ink-soft">Would you like to write questions? Ask an MTH administrator to give you question access.</p>}
-      {home.admin && <><StarterButton /><EditorAccess teachers={editors} /><AiWriter on={isAiOn()} topics={topics} /></>}
+      {home.admin && <>{approval && <ApprovalMode settings={approval} base={base} changed={approval.at ? `Last changed on ${dayText(approval.at)}${approval.by ? ` by ${approval.by}` : ""}.` : null} />}<StarterButton /><EditorAccess teachers={editors} /><AiWriter on={isAiOn()} topics={topics} automatic={approval?.mode === "automatic"} /></>}
     </div>
   );
 }
@@ -104,7 +105,7 @@ async function Home({ base, userId, admin, home }: Ctx) {
 async function Questions({ base, userId, admin, home, sp }: Ctx) {
   const page = pageOf(sp);
   const pick = <T extends string>(v: string | undefined, ok: (x: string) => boolean) => (v && ok(v) ? (v as T) : null);
-  const status = pick(one(sp.status), (x) => STATUSES.some((t) => t.id === x));
+  const status = pick(one(sp.status), (x) => x === "auto_approved" || STATUSES.some((t) => t.id === x));
   const grade = pick(one(sp.grade), isGradeCode);
   const subjectId = pick(one(sp.subject), isUuid);
   const topicId = pick(one(sp.topic), isUuid);
@@ -118,7 +119,7 @@ async function Questions({ base, userId, admin, home, sp }: Ctx) {
       <RevisionHeader back={back(base)} title="Questions" text={`${list.total} question${list.total === 1 ? "" : "s"} found.`} />
       <Card>
         <form className="grid grid-cols-2 gap-3 md:grid-cols-3">
-          <Field label="Status" htmlFor="status"><Select id="status" name="status" defaultValue={status ?? ""}><option value="">Any</option>{STATUSES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</Select></Field>
+          <Field label="Status" htmlFor="status"><Select id="status" name="status" defaultValue={status ?? ""}><option value="">Any</option>{STATUSES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}<option value="auto_approved">Approved automatically</option></Select></Field>
           <Field label="Grade" htmlFor="grade"><Select id="grade" name="grade" defaultValue={grade ?? ""}><option value="">Any</option>{GRADE_OPTIONS.filter((g) => g.code.startsWith("G")).map((g) => <option key={g.code} value={g.code}>{g.label}</option>)}</Select></Field>
           <Field label="Subject" htmlFor="subject"><Select id="subject" name="subject" defaultValue={subjectId ?? ""}><option value="">Any</option>{subjects.map((x) => <option key={x.id} value={x.id}>{x.name} ({levelShortName(x.level)})</option>)}</Select></Field>
           <Field label="Written by" htmlFor="origin"><Select id="origin" name="origin" defaultValue={origin ?? ""}><option value="">Any</option>{(Object.keys(ORIGIN_SHORT) as Origin[]).map((o) => <option key={o} value={o}>{ORIGIN_SHORT[o]}</option>)}</Select></Field>
@@ -181,7 +182,7 @@ async function Editor({ base, userId, admin, home, sp, id }: Ctx & { id: string 
       {question?.history && question.history.length > 0 && (
         <details>
           <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-brand-cyan-deep">History</summary>
-          <ul className="flex flex-col gap-1 text-xs text-ink-soft">{question.history.map((h, i) => <li key={i}>{dayText(h.at)}: {h.action}{h.by ? ` by ${h.by}` : ""}{h.note ? `. ${h.note}` : ""}</li>)}</ul>
+          <ul className="flex flex-col gap-1 text-xs text-ink-soft">{question.history.map((h, i) => <li key={i}>{dayText(h.at)}: {h.action === "auto_approve" ? "approved automatically" : h.action}{h.by ? ` by ${h.by}` : ""}{h.note ? `. ${h.note}` : ""}</li>)}</ul>
         </details>
       )}
     </div>

@@ -38,6 +38,24 @@ export const STATUSES: readonly { id: QuestionStatus; label: string; tone: "info
   { id: "rejected", label: "Rejected", tone: "danger" },
   { id: "retired", label: "Retired", tone: "info" },
 ];
+/** Why the automatic check left a question for a person. The first group is found by lib/revision/auto.ts, the rest by the database. */
+export const AUTO_REASONS = {
+  incomplete: "Something is missing or unfinished.",
+  options: "Two of the answers are the same, or not exactly one is marked correct.",
+  layout: "A maths sign ($) is missing its partner.",
+  flagged: "It has a link, contact details or a word that may not suit children.",
+  picture: "It has an uploaded picture, which only a person can check.",
+  missing_picture: "It speaks of a picture or table, but has none.",
+  wrong_answer: "The sum doesn't match the answer marked correct.",
+  marking: "Its own good answer doesn't get full marks, or copying the question earns marks.",
+  official: "It is an official question, so a person must check the permission.",
+  not_checked: "It was written by AI and has not had a second check of its facts.",
+  ai_doubt: "The second AI check found a problem.",
+  person_decided: "A person turned it down, stopped it or sent it back before.",
+  duplicate: "The same question is already in the bank.",
+  similar: "It is very much like another question.",
+} as const;
+export type AutoReason = keyof typeof AUTO_REASONS;
 const labelIn = (list: readonly { id: string; label: string }[], id: string) => list.find((x) => x.id === id)?.label ?? "";
 export const kindLabel = (id: string) => labelIn(KINDS, id);
 export const difficultyLabel = (id: string) => labelIn(DIFFICULTIES, id);
@@ -45,7 +63,7 @@ export const assessmentLabel = (id: string) => labelIn(ASSESSMENT_KINDS, id);
 
 /** Said beside every question, so practice questions are never mistaken for official ones. */
 export const ORIGIN_LABEL: Record<Origin, string> = {
-  ai: "Original practice question (AI-written, approved by MTH)",
+  ai: "Original practice question (AI-written, checked by MTH)",
   teacher: "Original practice question (written by a teacher)",
   official: "Official examination question",
 };
@@ -169,6 +187,8 @@ export interface ManagedQuestion extends QuestionData {
   ai_check: AiCheck | null;
   review_note: string | null;
   created_by: string | null;
+  /** The automatic check's result for this version; missing before migration 0040. */
+  auto?: { result: "approved" | "held"; reasons: AutoReason[] } | null;
   history?: { action: string; at: string; by: string | null; note: string | null }[];
 }
 

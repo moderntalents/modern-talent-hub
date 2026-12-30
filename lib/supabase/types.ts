@@ -92,6 +92,7 @@ export interface Database {
           bio: string | null;
           specialty: string | null;
           approved: boolean;
+          approval_source?: "person" | "automatic" | null;
           payout_method: "mpesa" | "bank";
           mpesa_number: string | null;
           bank_name: string | null;
@@ -981,6 +982,7 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      check_coach_approval: { Args: { p_teacher: string }; Returns: boolean }; // 0041
       // Server-only (service role) helpers from 0005_registration_codes.sql.
       auth_email_status: {
         Args: { p_email: string };
