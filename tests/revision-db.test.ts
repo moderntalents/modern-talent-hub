@@ -231,6 +231,43 @@ describe("progress and Practise Again", () => {
   });
 });
 
+describe("mixed tests and religious education", () => {
+  const names = async (student: string, input: Partial<s.StartInput>) =>
+    new Set((await open(student, ok(await start(student, { count: 50, ...input })).id)).items.map((i) => i.question.subject));
+  let cre: string;
+  let ire: string;
+  let creTopic: string;
+  before(async () => {
+    await db.exec("insert into subjects (name, level) values ('Christian Religious Education','primary'),('Islamic Religious Education','primary') on conflict do nothing");
+    const subject = async (name: string) => (await db.query<{ id: string }>("select id from subjects where name = $1 and level = 'primary'", [name])).rows[0].id;
+    [cre, ire] = [await subject("Christian Religious Education"), await subject("Islamic Religious Education")];
+    for (const subjectId of [cre, ire]) {
+      const topic = ok(await s.saveTopic(admin, ADMIN, { subjectId, grade: G, strand: "Faith", subStrand: "Faith", topic: "Faith", outcomes: [] })).id;
+      if (subjectId === cre) creTopic = topic;
+      for (const n of [1, 2]) ok(await review(ADMIN, await add(ADMIN, topic, mcq(`${subjectId === cre ? "CRE" : "IRE"} ${n}`)), "approve"));
+    }
+  });
+  test("a mixed test has neither CRE nor IRE", async () => {
+    for (const mode of ["quick", "random", "weak"] as const) assert.ok(![...(await names(S2, { mode, subjectId: null }))].some((n) => /religious/i.test(n)), mode);
+  });
+  test("choosing the subject or one of its topics gives that subject only", async () => {
+    assert.deepEqual([...(await names(S2, { subjectId: cre }))], ["Christian Religious Education"]);
+    assert.deepEqual([...(await names(S2, { subjectId: ire }))], ["Islamic Religious Education"]);
+    assert.deepEqual([...(await names(S2, { mode: "topic", subjectId: null, topicId: creTopic }))], ["Christian Religious Education"]);
+  });
+  test("Practise Again brings back only the religious subject the student has practised", async () => {
+    const { id } = ok(await start(S2, { mode: "topic", topicId: creTopic }));
+    for (const i of (await open(S2, id)).items) {
+      const key = await rightOption(id, i.position);
+      ok(await s.saveAnswer(admin, S2, id, i.position, { option: i.question.options!.find((o) => o.id !== key)!.id }));
+    }
+    ok(await s.submitAttempt(admin, S2, id));
+    const again = await names(S2, { mode: "weak", subjectId: null });
+    assert.ok(again.has("Christian Religious Education"));
+    assert.ok(!again.has("Islamic Religious Education"));
+  });
+});
+
 describe("papers", () => {
   test("a paper uses approved questions only, belongs to its author, and is seen once published", async () => {
     const { items } = await s.listQuestions(admin, T1, { status: "approved", topicId: topicB }, 3, 0);
