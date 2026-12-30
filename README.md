@@ -351,7 +351,8 @@ interaction actually left the browser tab. Specifically replaced:
   app now renders as a normal full-screen, responsive web app with a real top bar/sidebar and
   bottom tab bar (mobile) built in `components/nav/AppShell.tsx`.
 - **PWA** — added `public/manifest.json`, real icons generated from the original logo, and a
-  service worker (`public/sw.js`) so the app is installable on Android/desktop.
+  service worker (`public/sw.js`) so the app is installable on Android/iPhone/desktop. This is the only
+  install option the website shows: `/install` and the **Install the app** buttons (`lib/pwa.ts`).
 
 ## 2. What still requires external services / API keys
 

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { AndroidDownloadButton } from "@/components/AndroidDownloadButton";
+import { InstallAppButton } from "@/components/InstallAppButton";
 
 export interface NavItem {
   href: string;
@@ -74,9 +74,9 @@ export function AppShell({
         >
           Settings
         </Link>
-        <AndroidDownloadButton className="mt-1 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-soft hover:bg-surface-2">
-          📲 Android app
-        </AndroidDownloadButton>
+        <InstallAppButton className="mt-1 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-soft hover:bg-surface-2">
+          📲 Install the app
+        </InstallAppButton>
         <button
           onClick={signOut}
           className="mt-1 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-brand-red-deep hover:bg-surface-2"

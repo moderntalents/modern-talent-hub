@@ -1,11 +1,11 @@
-// The website's Android download must always point at the version that android/app/build.gradle
+// The website no longer shows the Android app (tests/pwa-install.test.ts), but phones that have it still
+// update from it. The download must always point at the version that android/app/build.gradle
 // builds, at a GitHub Release of this repository, and must never offer the old, broken APK.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import {
-  ANDROID_DOWNLOAD_PAGE,
   ANDROID_DOWNLOAD_PATH,
   ANDROID_RELEASE,
   isUpdateAvailable,
@@ -40,8 +40,7 @@ test("/download/android redirects to the current APK and is never cached", () =>
   assert.equal(res.headers.get("cache-control"), "no-store");
 });
 
-test("the website links live at fixed addresses", () => {
-  assert.equal(ANDROID_DOWNLOAD_PAGE, "/download");
+test("the download lives at a fixed address", () => {
   assert.equal(ANDROID_DOWNLOAD_PATH, "/download/android");
 });
 

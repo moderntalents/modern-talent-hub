@@ -3,6 +3,7 @@ import { Archivo, DM_Sans, DM_Mono } from "next/font/google";
 import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
 import { NativeAuthListener } from "@/components/auth/NativeAuthListener";
 import { AppUpdateNotice } from "@/components/AppUpdateNotice";
+import { INSTALL_LISTENER } from "@/lib/pwa";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -30,6 +31,8 @@ export const metadata: Metadata = {
     icon: "/icons/favicon-32.png",
     apple: "/icons/apple-touch-icon.png",
   },
+  // iPhone and iPad: open from the home screen as an app, named like on Android.
+  appleWebApp: { capable: true, title: "MTH", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
@@ -46,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${archivo.variable} ${dmSans.variable} ${dmMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-paper text-ink">
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_LISTENER }} />
         {children}
         <RegisterServiceWorker />
         {/* Android app only: finishes Google sign-in when the phone's browser returns to the app. */}
