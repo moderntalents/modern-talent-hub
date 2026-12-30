@@ -5,6 +5,9 @@ import { getSiteUrl } from "@/lib/site";
 import { CONTACT_EMAIL } from "@/lib/legal";
 import { attempt, call, type Admin, type Result } from "@/lib/hubs/service";
 
+/** The most emails one child's account can cause in a day, whatever they cancel and ask for again. */
+export const GUARDIAN_EMAIL_LIMIT = { max: 5, seconds: 86_400 } as const;
+
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /**
@@ -17,6 +20,11 @@ export const askGuardian = (admin: Admin, user: string, hub: string): Promise<Re
       console.error("[hubs] email isn't configured (SMTP_USER / SMTP_PASS missing)");
       throw new Error("hubs:We couldn't send the email to your parent or guardian right now. Please try again later.");
     }
+    // Before anything else, so that an earlier link the parent still has goes on working. The database has its own limit,
+    // but it counts the requests that still exist, and cancelling deletes them. This counts every email.
+    const { data: allowed, error } = await admin.rpc("hit_rate_limit", { p_key: `hub-guardian:${user}`, p_max: GUARDIAN_EMAIL_LIMIT.max, p_window_seconds: GUARDIAN_EMAIL_LIMIT.seconds });
+    if (error) throw new Error(error.message);
+    if (allowed !== true) throw new Error("hubs:We have already sent several emails today. Please try again tomorrow.");
     const token = newToken();
     const hash = hashToken(token);
     const email = await call<string>(admin, "hub_consent_start", { p_user: user, p_hub: hub, p_token_hash: hash });

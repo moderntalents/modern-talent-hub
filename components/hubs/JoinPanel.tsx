@@ -90,7 +90,9 @@ export function JoinPanel({ hub, paymentsOn }: { hub: HubView; paymentsOn: boole
       {(status === "declined" || status === "removed") && <p className="text-sm text-ink-soft">The organiser hasn&apos;t accepted you here. Contact Modern Talent Hub if you think this is a mistake.</p>}
 
       {(status === null || status === "left") &&
-        (hub.open ? (
+        (hub.open && hub.full ? (
+          <p className="text-sm text-ink-soft">This is full right now. Look here again later: a place may open up.</p>
+        ) : hub.open ? (
           <>
             {hub.under_18 && <p className="text-sm text-ink-soft">You&apos;re under 18, so we&apos;ll email your parent or guardian and ask for their yes first.</p>}
             {hub.join_mode === "approval" && <p className="text-sm text-ink-soft">The organiser checks everyone who asks to join{paid ? ", before you pay" : ""}.</p>}
