@@ -280,8 +280,13 @@ export const getStaffAttempt = async (admin: Admin, actor: string, attemptId: st
 export interface MarkingRow {
   id: string; marks: number; marks_awarded: number; feedback: string | null; grade_code: string; student_name: string | null;
   question: Attempt["items"][number]["question"]; answer_key: AnswerKey; response: { text: string } | null;
+  /** Why the computer wants a teacher to look; nothing for a long answer, which always comes here. */
+  why?: string;
 }
-export const getMarkingQueue = (admin: Admin, actor: string) => call<MarkingRow[]>(admin, "revision_marking_queue", { p_actor: actor, p_limit: 20 });
+export async function getMarkingQueue(admin: Admin, actor: string): Promise<MarkingRow[]> {
+  const rows = await call<MarkingRow[]>(admin, "revision_marking_queue", { p_actor: actor, p_limit: 20 });
+  return rows.map((r) => ({ ...r, why: markAnswer(r.question.kind, r.answer_key, r.response, r.marks, r.question.prompt).why }));
+}
 export async function markWrittenAnswer(admin: Admin, actor: string, itemId: string, marks: number, feedback: string): Promise<Result> {
   if (!isUuid(itemId) || !Number.isFinite(marks)) return fail("bad_marks");
   return attempt("mark answer", async () => (await call(admin, "revision_mark_answer", { p_actor: actor, p_item: itemId, p_marks: marks, p_feedback: String(feedback ?? "") }), {}));

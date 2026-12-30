@@ -21,7 +21,7 @@ export default async function ResultPage({ params }: { params: Promise<{ attempt
   if (!a) notFound();
   if (a.status !== "submitted") redirect(`${BASE}/test/${a.id}`);
   const percent = percentOf(a.marks_obtained, a.total_marks);
-  const praise = encouragement(percent);
+  const praise = a.review_count > 0 ? { title: "Well done for finishing! 👍", text: "These are first marks. Compare your written answers with the good answers below." } : encouragement(percent);
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <RevisionHeader back={{ href: `${BASE}/results`, label: "My results" }} title={a.title} text={`${dayText(a.submitted_at!)}${a.auto_submitted ? " · handed in by the clock" : ""}`} />

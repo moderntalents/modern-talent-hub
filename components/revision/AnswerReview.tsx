@@ -15,7 +15,8 @@ export function AnswerReview({ item, staff = false, children }: { item: AttemptI
   const whose = staff ? "The student's" : "Your";
   const { question: q, answer_key: key, response } = item;
   if (!key) return null;
-  const o = OUTCOME[item.outcome ?? "unanswered"];
+  // Until a teacher has looked, a doubtful answer is not called correct or wrong.
+  const o = item.needs_review ? ({ label: staff ? "Waiting for a teacher" : "First marks", tone: "info" } as const) : OUTCOME[item.outcome ?? "unanswered"];
   const chosen = response && "option" in response ? response.option : null;
   const text = response && "text" in response ? response.text : "";
   return (

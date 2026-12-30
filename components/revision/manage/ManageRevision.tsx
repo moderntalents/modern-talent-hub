@@ -271,7 +271,7 @@ async function Marking({ base, userId, admin }: Ctx) {
   const rows = await s.getMarkingQueue(admin, userId);
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <RevisionHeader back={back(base)} title="Written answers" text="Long answers already have first marks from the marking guide. Check them and add a kind word." />
+      <RevisionHeader back={back(base)} title="Written answers" text="Long answers, and short answers the computer is unsure about, already have first marks from the marking guide. Check them and add a kind word." />
       {rows.length === 0 && <EmptyState title="Nothing to check" description="New written answers will appear here." />}
       {rows.map((r) => <MarkingCard key={r.id} row={r} />)}
     </div>

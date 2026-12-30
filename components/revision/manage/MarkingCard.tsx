@@ -21,6 +21,7 @@ export function MarkingCard({ row }: { row: MarkingRow }) {
       <p className="text-base font-medium"><RichText text={row.question.prompt} /></p>
       <Figure figure={row.question.figure} />
       <div className="rounded-xl bg-surface-2 p-3"><p className="font-semibold">The student&apos;s answer</p><p className="whitespace-pre-wrap">{row.response?.text}</p></div>
+      {row.why && <p className="rounded-xl border border-line p-3"><span className="font-semibold">Why it is here: </span>{row.why}</p>}
       <div><p className="font-semibold">Marking guide</p><ul className="list-disc pl-5">{row.answer_key.points.map((p, i) => <li key={i}>{p.text} ({p.marks})</li>)}</ul></div>
       <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); run(() => markWrittenAnswer(row.id, Number(marks), feedback), "Marked. The student's result has been updated."); }}>
         <Field label={`Marks out of ${row.marks}`} htmlFor={`m-${row.id}`} hint="The number here is the computer's first estimate."><Input id={`m-${row.id}`} type="number" min={0} max={row.marks} step={0.5} required value={marks} onChange={(e) => setMarks(e.target.value)} className="max-w-28" /></Field>

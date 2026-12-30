@@ -8,7 +8,7 @@ export const SOCIAL = String.raw`
 M e | If you face north, which direction is on your right? | East | West | South | North-west | Going clockwise the points are north, east, south and west. East is on the right of north.
 F e | The sun rises in the ____. | east | The sun rises in the east and sets in the west because the earth turns.
 M i | What does the key of a map tell us? | What the symbols mean | Who drew the map | How old the map is | The price of the map | Maps use small symbols. The key explains what each one stands for.
-T i | The direction halfway between south and east is south-east. | true | The four in-between points are north-east, south-east, south-west and north-west.
+T i | The direction halfway between south and east is south-west. | false | It is south-east. The four in-between points are north-east, south-east, south-west and north-west.
 # Natural and built environments > Physical features > Physical features of Kenya
 - Identify main physical features in Kenya
 M e | Which is the highest mountain in Kenya? | Mount Kenya | Mount Elgon | Mount Longonot | Mount Marsabit | Mount Kenya is about 5,199 metres high and is the second highest in Africa.
@@ -51,7 +51,7 @@ S a | Explain two ways in which people from different communities can live in un
 M e | Which country borders Kenya to the south? | Tanzania | Uganda | Ethiopia | Somalia | Tanzania is to the south, Uganda to the west, Ethiopia to the north and Somalia to the east.
 F e | The line of latitude at 0° that passes through Kenya is called the ____. | Equator | The Equator divides the earth into the northern and southern halves. It passes near Nanyuki and Kisumu.
 M i | Which country in Eastern Africa has no coastline? | Uganda | Kenya | Tanzania | Somalia | Uganda is landlocked. Most of its sea trade passes through the ports of Mombasa and Dar es Salaam.
-T i | Lines of longitude run from the North Pole to the South Pole. | true | Longitude lines join the poles. Latitude lines run across the map, side by side with the Equator.
+T i | Lines of longitude run across the map from east to west. | false | Longitude lines run from the North Pole to the South Pole. Latitude lines run across the map, side by side with the Equator.
 # People and population > Population > Population distribution
 - Explain why people live where they do
 M e | What does "densely populated" mean? | Many people live in a small area | Few people live in a large area | Nobody lives there | Only children live there | "Dense" means close together.
@@ -77,7 +77,7 @@ S a | It is 12 noon at Greenwich, 0°. What is the time at a place on longitude 
 - Explain why Africa is seen as the cradle of humankind
 M e | Why do many scientists call Africa the "cradle of humankind"? | The oldest human remains have been found there | It is the largest continent | It has the most people | It has many lakes | Fossils found in places such as Turkana in Kenya and Olduvai in Tanzania are among the oldest.
 F i | The remains of plants and animals that lived long ago, kept in rock, are called ____. | fossils ; fossil | Scientists study fossils to learn about the past.
-T i | Early people of the Early Stone Age used simple stone tools. | true | They used tools such as hand axes for cutting, digging and hunting.
+T i | People of the Early Stone Age made their tools from iron. | false | They used simple stone tools, such as hand axes, for cutting, digging and hunting. Iron tools came much later.
 M i | How did the discovery of fire help early people? | They could cook food and keep warm | They could make plastic | They stopped hunting for ever | They built cars | Fire gave warmth, light, cooked food and protection from wild animals.
 # Political development and governance > Governance > Human rights and the Constitution
 - Explain the importance of the Constitution
