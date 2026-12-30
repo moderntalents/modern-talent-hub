@@ -9,6 +9,7 @@ import { removeUserMessaging } from "@/lib/messages/service";
 import { removeUserAvatars } from "@/lib/avatars/service";
 import { removeUserProgress } from "@/lib/progress/service";
 import { removeUserRevision } from "@/lib/revision/service";
+import { removeUserHubs } from "@/lib/hubs/service";
 
 // "Delete my account" — the in-app deletion path Google Play requires.
 //
@@ -214,6 +215,10 @@ export async function deleteMyAccount(confirmation: string): Promise<DeleteAccou
     }
 
     const keepRecords = await hasFinancialRecords(admin, user.id);
+
+    // Hubs & Communities: memberships, messages and, for an organiser, their hubs and files. One database step, before
+    // anything else, so a problem there leaves the whole account as it was.
+    await removeUserHubs(admin, user.id);
 
     // First step on the scrub path: if this fails nothing else has been touched yet.
     // (A hard delete removes the identities together with the login, so it needs no call.)

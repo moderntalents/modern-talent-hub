@@ -22,22 +22,24 @@ const STILL_CHECKING =
 const UNDER_REVIEW =
   "Your payment is being checked by our team. Please don't pay again. Contact support if you need help.";
 
-// Joining an activity, or paying for a lesson: exactly one of activityId and lessonId.
+// Joining an activity, or paying for a lesson or a hub: exactly one of activityId, lessonId and hubId.
 export function SubscribeForm({
   activityId,
   lessonId,
+  hubId,
   join,
   alreadySubscribed,
   openPayment = null,
 }: {
   activityId?: string;
   lessonId?: string;
+  hubId?: string;
   join: JoinOption;
   alreadySubscribed: boolean;
   /** An earlier payment that isn't settled yet. */
   openPayment?: { id: string; status: string } | null;
 }) {
-  const noun = lessonId ? "lesson" : "activity";
+  const noun = lessonId ? "lesson" : hubId ? "hub" : "activity";
   const router = useRouter();
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
@@ -88,7 +90,7 @@ export function SubscribeForm({
 
       if (status === "completed") {
         setPhase("confirmed");
-        setMessage(lessonId ? "Payment confirmed. Opening your lesson…" : "Payment confirmed — you're enrolled!");
+        setMessage(lessonId ? "Payment confirmed. Opening your lesson…" : hubId ? "Payment confirmed. You're in!" : "Payment confirmed — you're enrolled!");
         setError(null);
         router.refresh();
         return;
@@ -156,7 +158,7 @@ export function SubscribeForm({
       const res = await fetch("/api/mpesa/stkpush", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(lessonId ? { lessonId, phoneNumber: phone } : { activityId, phoneNumber: phone }),
+        body: JSON.stringify({ ...(lessonId ? { lessonId } : hubId ? { hubId } : { activityId }), phoneNumber: phone }),
       });
       const data = await res.json();
       if (!res.ok && data.transactionId) {

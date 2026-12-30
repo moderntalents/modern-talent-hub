@@ -81,7 +81,7 @@ export function NextStep({ path, viewer, actions, centered }: { path: string; vi
 }
 
 /** Same words whatever the reason, so a link never says whether something exists. */
-export function NotAvailable({ what }: { what: "profile" | "activity" | "lesson" }) {
+export function NotAvailable({ what }: { what: "profile" | "activity" | "lesson" | "page" }) {
   return (
     <PublicShell>
       <Card className="flex flex-col items-center gap-3 py-10 text-center">

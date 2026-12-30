@@ -31,7 +31,8 @@ export async function getActiveEnrolments(supabase: SupabaseClient, studentId: s
     .eq("student_id", studentId)
     .eq("status", "active")
     .returns<Subscription[]>();
-  const enrolments = data ?? [];
+  // Paid places in Hubs & Communities are listed by getActiveHubs (lib/hubs/service.ts), so nothing there can affect these.
+  const enrolments = (data ?? []).filter((e) => e.lesson_id || e.activity_id);
 
   const [lessons, activities] = await Promise.all([
     titles("lessons", enrolments.flatMap((e) => (e.lesson_id ? [e.lesson_id] : []))),

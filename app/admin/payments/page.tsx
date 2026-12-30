@@ -83,7 +83,7 @@ function Item({ item: i, candidates }: { item: AttentionItem; candidates: LinkCa
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="break-words text-sm font-semibold">
-            {i.kind === "payment" ? `${i.student_name}: ${i.activity_title} (${i.coach_name})` : "Confirmation without a payment"}
+            {i.kind === "payment" ? `${i.student_name}: ${i.activity_title ?? "Hub or community"} (${i.coach_name})` : "Confirmation without a payment"}
           </p>
           <p className="text-sm text-ink-soft">{reasonText(i.reason)}</p>
           {i.already_covered && (

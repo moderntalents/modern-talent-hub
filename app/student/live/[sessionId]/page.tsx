@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getSessionProfile } from "@/lib/auth";
+import { hubLiveClass, hubTitles } from "@/lib/hubs/service";
 import { effectiveLiveStatus } from "@/lib/live/status";
 import { LiveRoom } from "@/components/live/LiveRoom";
 import { LiveBadge } from "@/components/live/LiveBadge";
@@ -14,17 +17,20 @@ export default async function StudentLiveRoomPage({ params }: { params: Promise<
   const { sessionId } = await params;
   const supabase = await createClient();
 
-  const { data: live } = await supabase
+  const { data: own } = await supabase
     .from("live_sessions")
     .select("*, lessons(title), activities(title)")
     .eq("id", sessionId)
     .maybeSingle();
+  // A hub's class isn't readable with the student's own login: the server checks that they are in the hub.
+  const live = own ?? (await hubLiveClass(createAdminClient(), (await getSessionProfile())!.user.id, sessionId));
   if (!live) notFound();
+  const hub = live.hub_id ? (await hubTitles(createAdminClient(), [live.hub_id])).get(live.hub_id) : undefined;
 
   const parents = live as unknown as { lessons: { title: string } | null; activities: { title: string } | null };
-  const title = parents.lessons?.title ?? parents.activities?.title ?? "Live class";
-  const noun = live.kind === "lesson" ? "lesson" : "activity";
-  const backHref = live.kind === "lesson" ? `/student/lessons/${live.lesson_id}` : `/student/marketplace/${live.activity_id}`;
+  const title = parents.lessons?.title ?? parents.activities?.title ?? hub?.title ?? "Live class";
+  const noun = live.kind === "lesson" ? "lesson" : live.kind === "hub" ? "session" : "activity";
+  const backHref = live.kind === "hub" ? `/student/hubs/${live.hub_id}` : live.kind === "lesson" ? `/student/lessons/${live.lesson_id}` : `/student/marketplace/${live.activity_id}`;
   const status = effectiveLiveStatus(live);
 
   return (

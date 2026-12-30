@@ -360,9 +360,10 @@ export interface Database {
         Row: {
           id: string;
           student_id: string;
-          // One of the two, never both (0036_lesson_pricing.sql).
+          // Exactly one of the three (0036_lesson_pricing.sql, 0042_hubs_and_communities.sql).
           activity_id: string | null;
           lesson_id: string | null;
+          hub_id?: string | null; // 0042_hubs_and_communities.sql
           teacher_id: string;
           status: SubscriptionStatus;
           current_period_end: string | null;
@@ -403,6 +404,19 @@ export interface Database {
             referencedColumns: ["id"];
           },
         ];
+      };
+      // Server only, like every hub table: the rest are reached through functions (lib/hubs/service.ts).
+      hubs: {
+        Row: { id: string; organiser_id: string; kind: "hub" | "community"; title: string; status: string; cover_path: string | null };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      hub_materials: {
+        Row: { id: string; hub_id: string; storage_path: string | null };
+        Insert: never;
+        Update: never;
+        Relationships: [];
       };
       payment_transactions: {
         Row: {
@@ -691,9 +705,10 @@ export interface Database {
       live_sessions: {
         Row: {
           id: string;
-          kind: "lesson" | "activity";
+          kind: "lesson" | "activity" | "hub";
           lesson_id: string | null;
           activity_id: string | null;
+          hub_id: string | null;
           teacher_id: string;
           scheduled_at: string;
           duration_minutes: number;
@@ -704,7 +719,7 @@ export interface Database {
           created_at: string;
         };
         Insert: Partial<Database["public"]["Tables"]["live_sessions"]["Row"]> & {
-          kind: "lesson" | "activity";
+          kind: "lesson" | "activity" | "hub";
           teacher_id: string;
           scheduled_at: string;
           duration_minutes: number;

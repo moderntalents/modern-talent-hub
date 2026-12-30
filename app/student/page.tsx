@@ -7,6 +7,8 @@ import { ProgressNotice } from "@/components/progress/ProgressNotice";
 import { normalizeSearch } from "@/lib/directory/rules";
 import { CoachBrowser } from "@/components/directory/CoachBrowser";
 import { getActiveEnrolments } from "@/lib/active-enrolments";
+import { getActiveHubs } from "@/lib/hubs/service";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +22,8 @@ export default async function StudentHome({
   const session = await getSessionProfile();
   const supabase = await createClient();
 
-  const enrolments = await getActiveEnrolments(supabase, session!.user.id);
+  const [own, hubs] = await Promise.all([getActiveEnrolments(supabase, session!.user.id), getActiveHubs(createAdminClient(), session!.user.id)]);
+  const enrolments = [...own, ...hubs];
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
@@ -33,7 +36,7 @@ export default async function StudentHome({
 
       <ProgressNotice role="student" userId={session!.user.id} />
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         <Link href="/student/subjects">
           <Card className="flex flex-col gap-1">
             <span className="text-2xl">📘</span>
@@ -48,7 +51,16 @@ export default async function StudentHome({
             <p className="text-xs text-ink-faint">Sports, arts, music &amp; more</p>
           </Card>
         </Link>
-        <Link href="/student/progress" className="col-span-2">
+        <Link href="/student/hubs" className="col-span-2 md:col-span-1">
+          <Card className="flex h-full items-center gap-3 md:flex-col md:items-start md:gap-1">
+            <span aria-hidden="true" className="text-2xl">🤝</span>
+            <div className="min-w-0">
+              <p className="font-semibold">Hubs &amp; Communities</p>
+              <p className="text-xs text-ink-faint">Short courses, clubs, books and videos</p>
+            </div>
+          </Card>
+        </Link>
+        <Link href="/student/progress" className="col-span-2 md:col-span-3">
           <Card className="flex items-center gap-3">
             <span className="text-2xl">📈</span>
             <div className="min-w-0">
