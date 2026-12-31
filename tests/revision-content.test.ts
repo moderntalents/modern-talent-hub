@@ -22,7 +22,7 @@ describe("starter questions", () => {
       const g = `${q.grade} ${q.subject}`;
       groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
     }
-    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 12 + 4);
+    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 12 + 7);
     // PP1 and PP2 have one religious subject, with three CRE and three IRE topics.
     const times = (g: string) => (g.endsWith("Religious Education Activities") || /^G1[01] /.test(g) ? 2 : 1);
     for (const [g, topics] of groups) assert.equal(topics.size, 3 * times(g), g);
@@ -324,10 +324,10 @@ describe("Senior School", () => {
   });
   const eleven = starterQuestions().filter((q) => q.grade === "G11");
   test("Grade 11 has six topics of four questions in each subject", () => {
-    assert.deepEqual([...new Set(eleven.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics"]);
+    assert.deepEqual([...new Set(eleven.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics", "Biology", "Chemistry", "Physics"]);
     const topics = new Map<string, number>();
     for (const q of eleven) topics.set(`${q.subject} ${q.topic}`, (topics.get(`${q.subject} ${q.topic}`) ?? 0) + 1);
-    assert.equal(topics.size, 24);
+    assert.equal(topics.size, 42);
     assert.ok([...topics.values()].every((n) => n === 4));
   });
   test("Grade 11 answers are marked fairly", () => {
@@ -354,6 +354,45 @@ describe("Senior School", () => {
       [m + "customs-duty-and-vat-2", "50,000", 1], [m + "customs-duty-and-vat-4", "250,000 and 125,000", 2], [m + "customs-duty-and-vat-4", "250,000 and 100,000", 1],
       [m + "scale-drawing-and-bearings-2", "200,000", 1], [m + "scale-drawing-and-bearings-2", "2000", 0], [m + "grouped-data-and-probability-2", "15 minutes", 1],
       [m + "grouped-data-and-probability-4", "0.7 and 0.6", 2], [m + "grouped-data-and-probability-4", "70% and 3/5", 2],
+      ["biology-classification-of-living-things-4","Genus begins with a capital letter; it should be underlined",2],
+      ["biology-classification-of-living-things-4","It must be long",0],
+      ["biology-ecology-4","It has spines instead of leaves and a fleshy stem to store water",2],
+      ["biology-ecology-4","It likes the sun",0],
+      ["biology-ecology-4","It has long roots",1],
+      ["biology-cell-division-4","Mitosis gives 2 cells but meiosis gives 4. Meiosis halves the chromosomes",2],
+      ["biology-cell-division-4","They are both in cells",0],
+      ["biology-reproduction-in-plants-and-animals-4","They mature quickly but they can all get the same disease",2],
+      ["biology-reproduction-in-plants-and-animals-4","It is cheap",0],
+      ["biology-growth-and-development-2","Pupa",1],
+      ["biology-growth-and-development-4","The seed is alive but cannot germinate. Soak it in warm water",2],
+      ["biology-growth-and-development-4","rub them with sand paper",1],
+      ["biology-excretion-and-homeostasis-4","We sweat and the blood vessels dilate",2],
+      ["biology-excretion-and-homeostasis-4","The hairs stand up",1],
+      ["chemistry-the-mole-2","0.10",1],
+      ["chemistry-the-mole-4","moles = 4/40 = 0.1, conc = 0.2M",2],
+      ["chemistry-the-mole-4","0.1 mol, 0.2 mol/dm³",2],
+      ["chemistry-the-mole-4","40 and 8",0],
+      ["chemistry-oxygen-nitrogen-and-hydrogen-4","Nitrogen, its boiling point is lower",2],
+      ["chemistry-oxygen-nitrogen-and-hydrogen-4","Oxygen because it is lighter",0],
+      ["chemistry-oxygen-nitrogen-and-hydrogen-4","Nitrogen because it boils at a lower temperature",2],
+      ["chemistry-gas-laws-2","400cm³",1],
+      ["chemistry-gas-laws-4","Particles gain kinetic energy and the pressure increases",2],
+      ["chemistry-gas-laws-4","The can melts",0],
+      ["chemistry-hydrocarbons-2","Butane",1],
+      ["chemistry-hydrocarbons-4","ethene has C=C double bond while ethane has only single bonds",2],
+      ["physics-linear-and-projectile-motion-2","30m/s",1],
+      ["physics-linear-and-projectile-motion-4","h = 20m, distance = 16m",2],
+      ["physics-linear-and-projectile-motion-4","16 metres",1],
+      ["physics-heat-transmission-4","No conduction or convection in a vacuum, and shiny surfaces reflect heat",2],
+      ["physics-heat-transmission-4","It is closed tightly",0],
+      ["physics-refraction-of-light-2","1.50",1],
+      ["physics-refraction-of-light-4","from glass to air, a less dense medium, and the angle is bigger than the critical angle",2],
+      ["physics-electromagnetic-waves-and-x-rays-2","3m",1],
+      ["physics-electromagnetic-waves-and-x-rays-4","Wear lead aprons and go to another room",2],
+      ["physics-electromagnetic-waves-and-x-rays-4","Wash hands",0],
+      ["physics-capacitors-and-diodes-2","6µF",1],
+      ["physics-magnetic-effect-of-electric-current-4","Iron is demagnetised but steel remains a magnet",2],
+      ["physics-magnetic-effect-of-electric-current-4","Iron is cheaper",0],
     ];
     const wrong = answers.flatMap(([k, text, marks]) => {
       const x = eleven.find((q) => q.key === `g11-${k}`);
