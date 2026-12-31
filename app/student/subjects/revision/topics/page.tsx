@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GradeTabs, LevelBadge, NotReady, RevisionHeader, pill, subjectIcon } from "@/components/revision/shared";
+import { ChangeFaith, FaithChoice } from "@/components/revision/FaithChoice";
 import { StartButton } from "@/components/revision/StartButton";
 import { LinkButton } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -7,8 +8,9 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { gradeLabel } from "@/lib/education";
 import { isUuid } from "@/lib/messages/rules";
 import { getCatalogue, getTopics } from "@/lib/revision/service";
+import { isReligious, topicsFor } from "@/lib/revision/faith";
 import { LITTLE_COUNT, isLittleGrade } from "@/lib/revision/speech";
-import { one, revisionContext, studentGrade, whenReady, type Search } from "@/lib/revision/pages";
+import { chosenFaith, one, revisionContext, studentGrade, whenReady, type Search } from "@/lib/revision/pages";
 import type { TopicRow } from "@/lib/revision/rules";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +26,9 @@ export default async function TopicsPage({ searchParams }: { searchParams: Searc
   const wanted = one(sp.subject);
   const data = await whenReady(() => Promise.all([getCatalogue(admin, grade), getTopics(admin, userId, grade, isUuid(wanted) ? wanted! : null)]));
   if (!data) return <NotReady title="Topics" />;
-  const [catalogue, topics] = data;
+  const faith = little ? await chosenFaith() : null;
+  const [catalogue, found] = data;
+  const topics = little ? topicsFor(found, faith) : found;
   const subjects = catalogue.filter((s) => s.questions > 0);
   const subject = subjects.find((s) => s.id === wanted);
   const strands = new Map<string, TopicRow[]>();
@@ -48,7 +52,8 @@ export default async function TopicsPage({ searchParams }: { searchParams: Searc
           <LinkButton variant="outline" href={`${BASE}/start?mode=exam&grade=${grade}&subject=${subject.id}`}>📝 Practice exam</LinkButton>
         </div>
       )}
-      {topics.length === 0 && <EmptyState title="No topics here yet" description="Questions for this choice are coming soon." />}
+      {little && isReligious(subject?.name) && (faith ? <ChangeFaith /> : <Card><FaithChoice /></Card>)}
+      {topics.length === 0 && !(little && isReligious(subject?.name) && !faith) && <EmptyState title="No topics here yet" description="Questions for this choice are coming soon." />}
       {[...strands].map(([strand, rows]) => (
         <section key={strand} className="flex flex-col gap-2">
           <h2 className="font-head text-base font-extrabold">{strand}</h2>

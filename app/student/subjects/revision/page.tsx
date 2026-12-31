@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GradePicker } from "../GradePicker";
+import { ChangeFaith, FaithChoice } from "@/components/revision/FaithChoice";
 import { StartButton } from "@/components/revision/StartButton";
 import { GradeTabs, NotReady, PercentBar, RevisionHeader, dayText, subjectColour, subjectIcon } from "@/components/revision/shared";
 import { LinkButton } from "@/components/ui/Button";
@@ -7,8 +8,9 @@ import { Badge, Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { gradeLabel } from "@/lib/education";
 import { getCatalogue, getMyAssignments, getMyProgress } from "@/lib/revision/service";
+import { FAITHS, isReligious } from "@/lib/revision/faith";
 import { LITTLE_COUNT, isLittleGrade } from "@/lib/revision/speech";
-import { one, revisionContext, studentGrade, whenReady, type Search } from "@/lib/revision/pages";
+import { chosenFaith, one, revisionContext, studentGrade, whenReady, type Search } from "@/lib/revision/pages";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Revision & Practice" };
@@ -22,7 +24,9 @@ export default async function RevisionHome({ searchParams }: { searchParams: Sea
   const data = await whenReady(() => Promise.all([grade ? getCatalogue(admin, grade) : [], getMyProgress(admin, userId), getMyAssignments(admin, userId)]));
   if (!data) return <NotReady />;
   const [subjects, progress, set] = data;
+  const chosen = await chosenFaith();
   const g = `grade=${grade}`;
+  const faith = isLittleGrade(grade) ? FAITHS.find((f) => f.id === chosen) : undefined;
   const ready = subjects.filter((s) => s.questions > 0);
   const weak = progress.topics.filter((t) => t.grade === grade && t.percent < 80);
   const unfinished = progress.unfinished[0];
@@ -90,12 +94,17 @@ export default async function RevisionHome({ searchParams }: { searchParams: Sea
               <Card key={s.id} className="flex h-full flex-col gap-3">
                 <div className="flex items-center gap-3">
                   <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-3xl" style={{ background: `color-mix(in srgb, ${subjectColour(s.color)} 20%, transparent)` }}>{subjectIcon(s.name)}</span>
-                  <p className="min-w-0 font-semibold leading-tight">{s.name}</p>
+                  <p className="min-w-0 font-semibold leading-tight">{isReligious(s.name) && faith ? faith.name : s.name}</p>
                 </div>
-                <div className="mt-auto flex flex-col gap-2">
+                {isReligious(s.name) ? (faith ? (
+                  <div className="mt-auto flex flex-col gap-2">
+                    <LinkButton href={`${BASE}/topics?${g}&subject=${s.id}`} ariaLabel={`Play ${faith.name}`}>▶️ Choose and play</LinkButton>
+                    <ChangeFaith />
+                  </div>
+                ) : <FaithChoice />) : <div className="mt-auto flex flex-col gap-2">
                   <StartButton choice={{ mode: "quick", grade, subjectId: s.id, count: LITTLE_COUNT }} className="w-full">▶️ Play</StartButton>
                   <LinkButton variant="outline" compact href={`${BASE}/topics?${g}&subject=${s.id}`} ariaLabel={`Topics in ${s.name}`}>Choose a topic</LinkButton>
-                </div>
+                </div>}
               </Card>
             ))}
           </div>
