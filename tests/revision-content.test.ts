@@ -22,7 +22,7 @@ describe("starter questions", () => {
       const g = `${q.grade} ${q.subject}`;
       groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
     }
-    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 12 + 12 + 7);
+    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 12 + 12 + 12);
     // PP1 and PP2 have one religious subject, with three CRE and three IRE topics.
     const times = (g: string) => (g.endsWith("Religious Education Activities") || /^G1[0-2] /.test(g) ? 2 : 1);
     for (const [g, topics] of groups) assert.equal(topics.size, 3 * times(g), g);
@@ -471,10 +471,10 @@ describe("Senior School", () => {
 
   const twelve = starterQuestions().filter((q) => q.grade === "G12");
   test("Grade 12 has six topics of four questions in each subject", () => {
-    assert.deepEqual([...new Set(twelve.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics", "Biology", "Chemistry", "Physics"]);
+    assert.deepEqual([...new Set(twelve.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics", "Biology", "Chemistry", "Physics", "History and Citizenship", "Geography", "Business Studies", "Christian Religious Education", "Islamic Religious Education"]);
     const topics = new Map<string, number>();
     for (const q of twelve) topics.set(`${q.subject} ${q.topic}`, (topics.get(`${q.subject} ${q.topic}`) ?? 0) + 1);
-    assert.equal(topics.size, 42);
+    assert.equal(topics.size, 72);
     assert.ok([...topics.values()].every((n) => n === 4));
   });
   test("Grade 12 answers are marked fairly", () => {
@@ -567,6 +567,52 @@ describe("Senior School", () => {
       ["physics-thin-lenses-4","40 and 80",0],
       ["physics-electromagnetic-induction-and-mains-electricity-2","6 kWh",1],
       ["physics-electromagnetic-induction-and-mains-electricity-4","The current is low so there are fewer power losses",2],
+      ["history-and-citizenship-the-national-government-and-the-constitution-4","Power is shared by three arms so that nobody becomes a dictator",2],
+      ["history-and-citizenship-the-national-government-and-the-constitution-4","It is a kind of election",0],
+      ["history-and-citizenship-kenya-s-economy-since-independence-4","Unemployment and debt",2],
+      ["history-and-citizenship-external-security-in-kenya-4","Alshabaab, because they were kidnapping tourists",2],
+      ["history-and-citizenship-the-russian-revolution-2","II",1],
+      ["history-and-citizenship-the-russian-revolution-4","Hunger and the cruel Tsar",2],
+      ["history-and-citizenship-the-african-union-united-nations-and-brics-plus-2","Health",1],
+      ["history-and-citizenship-the-african-union-united-nations-and-brics-plus-4","Bigger markets and new technology",2],
+      ["history-and-citizenship-the-computer-age-and-kenyan-innovations-4","We communicate faster but there are hackers",2],
+      ["geography-map-sections-surveying-and-gis-2","20",1],
+      ["geography-map-sections-surveying-and-gis-4","The borders of the plot. A chain",2],
+      ["geography-map-sections-surveying-and-gis-4","The rainfall. A thermometer",0],
+      ["geography-wind-and-water-in-dry-areas-4","Planting trees and building fences",2],
+      ["geography-lakes-oceans-and-coasts-4","Fish and tourism",2],
+      ["geography-underground-water-and-karst-scenery-2","stalagmite",0],
+      ["geography-underground-water-and-karst-scenery-4","The rain becomes acidic and it dissolves the rock",2],
+      ["geography-glaciation-4","Global warming. Farmers get less water",2],
+      ["geography-fishing-trade-and-towns-2","deficit",1],
+      ["geography-fishing-trade-and-towns-4","Slums and crime",2],
+      ["business-studies-marketing-and-business-plans-4","The price people can pay and her competitors",2],
+      ["business-studies-income-statement-2","30,000",1],
+      ["business-studies-income-statement-4","KSh 120,000 and KSh 80,000",2],
+      ["business-studies-income-statement-4","150,000 and 50,000",0],
+      ["business-studies-statement-of-financial-position-2","KSh 320,000",1],
+      ["business-studies-statement-of-financial-position-4","A debt that the business has, like money for suppliers",2],
+      ["business-studies-insurance-4","Report to the police and call an assessor",2],
+      ["business-studies-foreign-exchange-and-money-markets-2","26,000",1],
+      ["business-studies-foreign-exchange-and-money-markets-4","You can lose money and there are scammers",2],
+      ["business-studies-inflation-and-national-income-2","10%",1],
+      ["business-studies-inflation-and-national-income-4","200 dollars, but a few rich people have most of it",2],
+      ["christian-religious-education-king-david-and-king-solomon-2","wisdom",1],
+      ["christian-religious-education-king-david-and-king-solomon-4","He worshipped idols and had many wives",2],
+      ["christian-religious-education-the-divided-kingdom-and-prophet-hosea-4","He was harsh. Leaders must be humble",2],
+      ["christian-religious-education-nehemiah-4","He was a man of prayer and courage",2],
+      ["christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4","It was a den of robbers. We should respect the church",2],
+      ["christian-religious-education-letters-of-james-and-1-peter-4","Praying and visiting them",2],
+      ["christian-religious-education-church-and-state-law-and-justice-4","Schools and clinics",2],
+      ["islamic-religious-education-tafsir-and-surah-yusuf-2","Mufassir",1],
+      ["islamic-religious-education-tafsir-and-surah-yusuf-4","Patience and forgiveness",2],
+      ["islamic-religious-education-fabricated-and-selected-hadith-4","Giving food and not making noise",2],
+      ["islamic-religious-education-inheritance-and-bequests-2","half",0],
+      ["islamic-religious-education-inheritance-and-bequests-4","Funeral costs and debts",2],
+      ["islamic-religious-education-rah-n-takaful-and-settling-disagreements-2","rahn",1],
+      ["islamic-religious-education-rah-n-takaful-and-settling-disagreements-4","Listen and go to the Kadhi",2],
+      ["islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4","Obey them and make dua for them",2],
+      ["islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4","Studying and hard work",2],
     ];
     const wrong = answers.flatMap(([k, text, marks]) => {
       const x = twelve.find((q) => q.key === `g12-${k}`);
