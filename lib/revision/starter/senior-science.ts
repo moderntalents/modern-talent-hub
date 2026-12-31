@@ -61,7 +61,7 @@ S a | In a sample of chlorine, 75% of the atoms have a mass of 35 and 25% have a
 - Predict the ion that an element forms
 M e | An element has the electron arrangement 2.8.2. Where is it in the periodic table? | Group 2, Period 3 | Group 3, Period 2 | Group 2, Period 2 | Group 8, Period 2 | It has 2 electrons in its outer energy level, so it is in Group 2. It has 3 energy levels in use, so it is in Period 3. | Mixing up the group with the period.
 F i | The elements in Group 1, such as sodium and potassium, are called the ____ metals. | alkali | They react with water to form solutions that are alkaline.
-M i | An atom of element X has the electron arrangement 2.8.6. Which ion does it usually form? | X²⁻ | X²⁺ | X⁶⁺ | X⁻ | It gains 2 electrons to fill its outer energy level, 2.8.8. Two extra electrons give it a charge of 2−. | Thinking that gaining electrons makes an ion positive.
+M i | An atom of element X has the electron arrangement 2.8.6. What is the charge on the ion that it usually forms? | 2− | 2+ | 6+ | 1− | It gains 2 electrons to fill its outer energy level, 2.8.8. Two extra electrons give it a charge of 2−. | Thinking that gaining electrons makes an ion positive.
 T i | Sodium and potassium are in the same group because each has one electron in its outer energy level. | true | Sodium is 2.8.1 and potassium is 2.8.8.1. The same number of outer electrons also gives them similar reactions.
 # Inorganic Chemistry > Chemical Bonding > Chemical bonding
 - Tell ionic, covalent and metallic bonds apart
