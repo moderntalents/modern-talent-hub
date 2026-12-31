@@ -181,11 +181,12 @@ export function TestPlayer({ attempt, secondsLeft }: { attempt: Attempt; seconds
               const chosen = current !== null && "option" in current && current.option === o.id;
               const word = sayPicture(pictures[i]!);
               return (
-                <label key={o.id} className={`relative flex cursor-pointer items-center justify-center rounded-2xl border-4 bg-white p-2 focus-within:ring-4 focus-within:ring-brand-cyan-deep ${chosen ? "border-[var(--success)]" : "border-line hover:border-brand-cyan-deep"}`}>
+                <label key={o.id} className={`relative flex cursor-pointer items-center justify-center rounded-2xl border-4 bg-white p-2 focus-within:ring-4 focus-within:ring-brand-cyan-deep ${chosen ? "border-brand-cyan-deep" : "border-line hover:border-brand-cyan-deep"}`}>
                   <input type="radio" name={`q-${item.position}`} checked={chosen} disabled={locked} className="sr-only"
                     onClick={() => word && speak([word], speechLanguage(q.subject))} onChange={() => answer(item.position, { option: o.id }, false)} />
-                  <Picture token={pictures[i]!} className="aspect-square w-full max-w-36" />
-                  {chosen && <span aria-hidden="true" className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--success)] text-xl font-bold text-white">✓</span>}
+                  <Picture token={pictures[i]!} className={`aspect-square w-full ${q.figure ? "max-w-28" : "max-w-36"}`} />
+                  {/* Not a tick: that would tell a child a wrong answer is right. */}
+                  {chosen && <span aria-hidden="true" className="absolute right-1 top-1 h-7 w-7 rounded-full border-4 border-white bg-brand-cyan-deep" />}
                 </label>
               );
             })}

@@ -15,8 +15,8 @@ M i | Which one is not an animal? | chair | cow | goat | hen | A cow, a goat and
 # Numbers > Counting Concrete Objects > Counting things
 - Count a small number of things
 - Know the number for a small group
-M e | How many mangoes can you see? | 2 | 1 | 3 | 4 | Count them: one, two. There are 2 mangoes.
-fig {"type":"objects","item":"mango","groups":[2]}
+M e | How many eggs can you see? | 2 | 1 | 3 | 4 | Count them: one, two. There are 2 eggs.
+fig {"type":"objects","item":"egg","groups":[2]}
 M e | How many balls can you see? | 3 | 2 | 5 | 4 | Count them: one, two, three. There are 3 balls.
 fig {"type":"objects","item":"ball","groups":[3]}
 M i | Find the picture with four eggs. | 4 eggs | 2 eggs | 1 egg | 3 eggs | Count the eggs: one, two, three, four.
@@ -103,8 +103,8 @@ M e | Which picture has the most stars? | 5 stars | 2 stars | 3 stars | 1 star |
 # Numbers > Number Recognition and Sequencing > Numbers and counting
 - Count up to ten things
 - Put numbers in order
-M e | How many mangoes can you see? | 7 | 6 | 8 | 5 | Count them slowly. There are 7 mangoes.
-fig {"type":"objects","item":"mango","groups":[7]}
+M e | How many stars can you see? | 7 | 6 | 8 | 5 | Count them slowly. There are 7 stars.
+fig {"type":"objects","item":"star","groups":[7]}
 M i | How many balls can you see? | 9 | 8 | 10 | 6 | Count them slowly. There are 9 balls.
 fig {"type":"objects","item":"ball","groups":[9]}
 M e | Which one is the number eight? | 8 | 3 | 6 | 9 | This is how we write eight.
@@ -114,8 +114,8 @@ fig {"type":"row","items":["6","7","?","9"]}
 # Numbers > Putting Together and Taking Away > Putting together and taking away
 - Put two small groups together and count
 - Take some away and count what is left
-M e | Put the mangoes together. How many are there? | 3 | 2 | 4 | 1 | Two mangoes and one more make 3.
-fig {"type":"objects","item":"mango","groups":[2,1]}
+M e | Put the balls together. How many are there? | 3 | 2 | 4 | 1 | Two balls and one more make 3.
+fig {"type":"objects","item":"ball","groups":[2,1]}
 M i | Put the eggs together. How many are there? | 5 | 4 | 3 | 6 | Three eggs and two eggs make 5.
 fig {"type":"objects","item":"egg","groups":[3,2]}
 M e | There were four balls. One is taken away. How many are left? | 3 | 4 | 1 | 5 | Four take away one leaves 3.
