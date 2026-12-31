@@ -113,6 +113,14 @@ export async function bringInDecisions() {
     return service.carryDecisions(admin, id, DECISIONS);
   });
 }
+/** Gives approved starter questions their stricter marking words. The browser sends nothing here either. */
+export async function updateMarkingWords() {
+  return asStaff("update marking", async (admin, id) => {
+    if (!(await service.getManageHome(admin, id)).admin) return fail("You don't have permission to do that.");
+    const [{ starterQuestions }, { DECISIONS }, { updateMarking }] = await Promise.all([import("@/lib/revision/starter"), import("@/lib/revision/starter/decisions"), import("@/lib/revision/marking-update")]);
+    return updateMarking(admin, id, starterQuestions(), DECISIONS);
+  });
+}
 export async function writeAiQuestions(input: { topicId: string; kind: QuestionKind; difficulty: Difficulty; count: number }) {
   return asStaff<{ added: number; skipped: number; approved: number }>("AI questions", async (admin, id) => {
     const { writeQuestions } = await import("@/lib/revision/ai");
