@@ -22,7 +22,7 @@ describe("starter questions", () => {
       const g = `${q.grade} ${q.subject}`;
       groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
     }
-    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 12 + 12 + 4);
+    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 12 + 12 + 7);
     // PP1 and PP2 have one religious subject, with three CRE and three IRE topics.
     const times = (g: string) => (g.endsWith("Religious Education Activities") || /^G1[0-2] /.test(g) ? 2 : 1);
     for (const [g, topics] of groups) assert.equal(topics.size, 3 * times(g), g);
@@ -471,10 +471,10 @@ describe("Senior School", () => {
 
   const twelve = starterQuestions().filter((q) => q.grade === "G12");
   test("Grade 12 has six topics of four questions in each subject", () => {
-    assert.deepEqual([...new Set(twelve.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics"]);
+    assert.deepEqual([...new Set(twelve.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics", "Biology", "Chemistry", "Physics"]);
     const topics = new Map<string, number>();
     for (const q of twelve) topics.set(`${q.subject} ${q.topic}`, (topics.get(`${q.subject} ${q.topic}`) ?? 0) + 1);
-    assert.equal(topics.size, 24);
+    assert.equal(topics.size, 42);
     assert.ok([...topics.values()].every((n) => n === 4));
   });
   test("Grade 12 answers are marked fairly", () => {
@@ -528,6 +528,45 @@ describe("Senior School", () => {
       ["essential-mathematics-interest-depreciation-and-hire-purchase-4","23,200 and 4,700",2],
       ["essential-mathematics-interest-depreciation-and-hire-purchase-4","19,200 and 700",0],
       ["essential-mathematics-quartiles-standard-deviation-and-probability-4","IQR 24, QD 12",2],
+      ["biology-genetics-2","Thymine",1],
+      ["biology-genetics-4","SS 25% and AS 50%",2],
+      ["biology-genetics-4","3/4 and 1/8",0],
+      ["biology-evolution-4","Some germs were resistant and reproduced",2],
+      ["biology-evolution-4","The medicine expired",0],
+      ["biology-response-in-plants-2","auxin",1],
+      ["biology-response-in-plants-4","The dark side, where cells elongate",2],
+      ["biology-response-in-plants-4","The bright side, it kills them",0],
+      ["biology-support-in-plants-4","Water was lost by transpiration, later cells became turgid",2],
+      ["biology-support-in-plants-4","It was tired",0],
+      ["biology-response-and-coordination-in-animals-2","synaptic gap",1],
+      ["biology-response-and-coordination-in-animals-4","fast heartbeat and fast breathing",2],
+      ["biology-support-and-movement-in-animals-2","ligament",0],
+      ["biology-support-and-movement-in-animals-4","fins and slimy scales",2],
+      ["chemistry-carbon-metals-and-industrial-chemicals-4","Graphite has delocalised electrons while diamond has all of its electrons in bonds",2],
+      ["chemistry-energy-changes-3","4,200 J",1],
+      ["chemistry-energy-changes-4","Endothermic, it absorbs heat",2],
+      ["chemistry-energy-changes-4","Exothermic",0],
+      ["chemistry-electrochemistry-2","+7",1],
+      ["chemistry-electrochemistry-4","Zinc, 1.1 V",2],
+      ["chemistry-electrochemistry-4","Copper, 0.42 V",0],
+      ["chemistry-nuclear-chemistry-2","10 g",1],
+      ["chemistry-nuclear-chemistry-4","They break up. They join together",2],
+      ["chemistry-alkanols-and-alkanoic-acids-2","CO2",1],
+      ["chemistry-alkanols-and-alkanoic-acids-4","Liver disease and road accidents",2],
+      ["chemistry-detergents-and-polymers-2","ethane",0],
+      ["chemistry-detergents-and-polymers-4","The hydrophilic one and the hydrophobic one which holds grease",2],
+      ["physics-newton-s-laws-and-momentum-4","a = 3 m/s², F = 3,000 N",2],
+      ["physics-newton-s-laws-and-momentum-4","300 and 10,000",0],
+      ["physics-circular-motion-and-satellites-2","0.5 s",1],
+      ["physics-circular-motion-and-satellites-4","9 m/s² and 18 N",2],
+      ["physics-floating-and-sinking-4","3 kg, 30 N",2],
+      ["physics-heat-capacity-and-latent-heat-2","42,000 J",1],
+      ["physics-heat-capacity-and-latent-heat-4","Water evaporates and takes heat from the skin",2],
+      ["physics-thin-lenses-2","15 cm",1],
+      ["physics-thin-lenses-4","m = 3, f = 15 cm",2],
+      ["physics-thin-lenses-4","40 and 80",0],
+      ["physics-electromagnetic-induction-and-mains-electricity-2","6 kWh",1],
+      ["physics-electromagnetic-induction-and-mains-electricity-4","The current is low so there are fewer power losses",2],
     ];
     const wrong = answers.flatMap(([k, text, marks]) => {
       const x = twelve.find((q) => q.key === `g12-${k}`);
