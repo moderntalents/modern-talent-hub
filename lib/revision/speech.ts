@@ -6,6 +6,10 @@ import type { QuestionView } from "@/lib/revision/rules";
 /** Grades whose tests have larger writing and the "Read to me" button. */
 export const isYoungGrade = (grade: string): boolean => ["PG", "PP1", "PP2", "G1", "G2", "G3"].includes(grade);
 
+/** Children who can't read yet: pictures to tap, a voice that starts by itself, five questions and no clock. */
+export const isLittleGrade = (grade: string | null | undefined): boolean => ["PG", "PP1", "PP2"].includes(grade ?? "");
+export const LITTLE_COUNT = 5;
+
 export const speechLanguage = (subject: string): "sw" | "en" => (subject === "Kiswahili" ? "sw" : "en");
 
 /** Text the way a teacher would read it out: "3 + ____ = 5" becomes "3 plus blank equals 5". */
@@ -27,9 +31,11 @@ export function spokenText(text: string, language: "sw" | "en" = "en"): string {
     .trim();
 }
 
-/** The whole question: its words, then each choice with its letter. The picture's description is left to screen readers. */
-export function spokenQuestion(q: Pick<QuestionView, "prompt" | "options" | "kind" | "subject">): string[] {
+/** The whole question: its words, then each choice with its letter. The picture's description is left to screen readers.
+ *  Small children hear the question only, and tap a picture to hear its name. */
+export function spokenQuestion(q: Pick<QuestionView, "prompt" | "options" | "kind" | "subject">, little = false): string[] {
   const language = speechLanguage(q.subject);
+  if (little) return [spokenText(q.prompt, language)];
   const choices = (q.options ?? []).map((o, i) => (q.kind === "multiple_choice" ? `${"ABCD"[i]}. ` : "") + spokenText(o.text, language));
   return [spokenText(q.prompt, language), ...choices];
 }

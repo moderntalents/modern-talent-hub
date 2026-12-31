@@ -1,6 +1,7 @@
 import { Badge, Card } from "@/components/ui/Card";
 import { ORIGIN_LABEL, markText, type AttemptItem, type Outcome } from "@/lib/revision/rules";
 import { Figure } from "./Figure";
+import { OptionText } from "./OptionText";
 import { RichText } from "./RichText";
 
 const OUTCOME: Record<Outcome, { label: string; tone: "success" | "info" | "danger" | "warning" }> = {
@@ -11,7 +12,7 @@ const OUTCOME: Record<Outcome, { label: string; tone: "success" | "info" | "dang
 };
 
 /** One marked question: the student's answer, the right answer and why. Only ever used after a test is submitted. */
-export function AnswerReview({ item, staff = false, children }: { item: AttemptItem; staff?: boolean; children?: React.ReactNode }) {
+export function AnswerReview({ item, grade, staff = false, children }: { item: AttemptItem; grade?: string | null; staff?: boolean; children?: React.ReactNode }) {
   const whose = staff ? "The student's" : "Your";
   const { question: q, answer_key: key, response } = item;
   if (!key) return null;
@@ -34,7 +35,7 @@ export function AnswerReview({ item, staff = false, children }: { item: AttemptI
             const mine = x.id === chosen;
             return (
               <li key={x.id} className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm ${right ? "border-[var(--success)] bg-success-tint text-[var(--success-text)]" : mine ? "border-[var(--red-deep)] bg-[var(--danger-tint)] text-[var(--danger-text)]" : "border-line"}`}>
-                <span className="min-w-0"><RichText text={x.text} /></span>
+                <span className="min-w-0"><OptionText text={x.text} grade={grade} /></span>
                 {(right || mine) && <span className="keep-words text-xs font-semibold">{right ? (mine ? `✓ ${whose} answer, correct` : "✓ Correct answer") : `✗ ${whose} answer`}</span>}
               </li>
             );

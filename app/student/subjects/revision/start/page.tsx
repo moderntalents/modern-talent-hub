@@ -4,6 +4,7 @@ import { NotReady, RevisionHeader } from "@/components/revision/shared";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { gradeLabel } from "@/lib/education";
 import { getCatalogue, getTopics } from "@/lib/revision/service";
+import { isLittleGrade } from "@/lib/revision/speech";
 import { one, revisionContext, studentGrade, whenReady, type Search } from "@/lib/revision/pages";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export default async function StartPage({ searchParams }: { searchParams: Search
   if (!Object.hasOwn(MODES, mode ?? "")) notFound();
   const { userId, admin } = await revisionContext();
   const { grade } = await studentGrade(userId, one(sp.grade));
-  if (!grade) notFound();
+  if (!grade || (isLittleGrade(grade) && (mode === "timed" || mode === "exam"))) notFound();
   const data = await whenReady(() => Promise.all([getCatalogue(admin, grade), mode === "topic" ? getTopics(admin, userId, grade) : []]));
   if (!data) return <NotReady title="Start a test" />;
   const subjects = data[0].filter((s) => s.questions > 0);

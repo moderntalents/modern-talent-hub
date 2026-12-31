@@ -53,7 +53,7 @@ export function ReviewList({ items, base, userId, admin, similar }: { items: Man
                 {pickable.length > 1 && canPick(q) && <input type="checkbox" aria-label={`Select: ${q.prompt.slice(0, 80)}`} className="mt-1 h-5 w-5 shrink-0" checked={picked.has(q.id)} onChange={(e) => setPicked((p) => { const n = new Set(p); if (e.target.checked) n.add(q.id); else n.delete(q.id); return n; })} />}
                 <div className="flex min-w-0 flex-col gap-1.5"><p className="text-xs text-ink-faint">{gradeLabel(q.grade_code)} · {q.subject} · {q.topic}</p><QuestionTags q={q} /></div>
               </div>
-              <QuestionBody q={q} />
+              <QuestionBody q={q} grade={q.grade_code} />
               {q.ai_check && <p className={`rounded-xl px-3 py-2 text-xs ${q.ai_check.ok ? "bg-surface-2" : "bg-warning-tint text-[var(--warning-text)]"}`}><span className="font-semibold">Automatic check: {q.ai_check.ok ? "no problem found" : "please look closely"}. </span>{q.ai_check.note}</p>}
               {q.auto?.result === "approved" && <p className="rounded-xl bg-surface-2 px-3 py-2 text-xs"><span className="font-semibold">Approved automatically. </span>It passed the app&apos;s checks. No person has read it yet.</p>}
               {q.auto?.result === "held" && (

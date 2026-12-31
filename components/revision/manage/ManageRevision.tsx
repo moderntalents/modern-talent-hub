@@ -39,7 +39,7 @@ const query = (base: string, values: Record<string, string | number | null | und
 };
 
 async function getSubjects(): Promise<SubjectChoice[]> {
-  const { data } = await (await createClient()).from("subjects").select("id, name, level").eq("active", true).neq("level", "pre_primary").order("level").order("order_index");
+  const { data } = await (await createClient()).from("subjects").select("id, name, level").eq("active", true).order("level").order("order_index");
   return data ?? [];
 }
 
@@ -315,7 +315,7 @@ async function StudentTest({ base, userId, admin, home, id, attemptId }: Ctx & {
         const change = a.changes.find((c) => c.position === i.position);
         const choice = i.question.kind === "multiple_choice" || i.question.kind === "true_false";
         return (
-          <AnswerReview key={i.position} item={i} staff>
+          <AnswerReview key={i.position} item={i} grade={a.grade_code} staff>
             {change && <p className="text-xs text-ink-faint">Marked by {change.by ?? "a teacher"} on {dayText(change.at)}{change.first_marks !== null ? `. The computer first gave ${markText(change.first_marks)}` : ""}.</p>}
             {i.outcome !== "unanswered" && (home.admin || !choice) && <ChangeMarks key={`${i.id}-${i.marks_awarded}`} id={i.id!} marks={i.marks} given={Number(i.marks_awarded)} feedback={i.feedback ?? null} />}
           </AnswerReview>

@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/Card";
 import { ORIGIN_SHORT, STATUSES, difficultyLabel, kindLabel, type ManagedQuestion, type QuestionData } from "@/lib/revision/rules";
 import { Figure } from "../Figure";
+import { OptionText } from "../OptionText";
 import { RichText } from "../RichText";
 
 export function StatusBadge({ status }: { status: string }) {
@@ -9,7 +10,7 @@ export function StatusBadge({ status }: { status: string }) {
 }
 
 /** A question with its answers, as reviewers see it. */
-export function QuestionBody({ q }: { q: QuestionData }) {
+export function QuestionBody({ q, grade }: { q: QuestionData; grade?: string | null }) {
   return (
     <div className="flex min-w-0 flex-col gap-2 text-sm">
       <p className="text-base font-medium"><RichText text={q.prompt} /></p>
@@ -17,7 +18,7 @@ export function QuestionBody({ q }: { q: QuestionData }) {
       {(q.options?.length ?? 0) > 0 && (
         <ul className="flex flex-col gap-1">
           {q.options!.map((o, i) => (
-            <li key={i} className={`rounded-lg px-3 py-1.5 ${o.correct ? "bg-success-tint font-semibold text-[var(--success-text)]" : "bg-surface-2"}`}>{o.correct ? "✓ " : ""}<RichText text={o.text} />{o.correct && <span className="sr-only"> (correct answer)</span>}</li>
+            <li key={i} className={`rounded-lg px-3 py-1.5 ${o.correct ? "bg-success-tint font-semibold text-[var(--success-text)]" : "bg-surface-2"}`}>{o.correct ? "✓ " : ""}<OptionText text={o.text} grade={grade} />{o.correct && <span className="sr-only"> (correct answer)</span>}</li>
           ))}
         </ul>
       )}
