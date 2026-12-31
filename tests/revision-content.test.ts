@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import { starterQuestions } from "@/lib/revision/starter";
 import { hasKeyword, markAnswer, normalise } from "@/lib/revision/marking";
 import { parseMath, parseRich, speakMath } from "@/lib/revision/math";
-import { isFigure } from "@/lib/revision/figures";
+import { describeFigure, isFigure } from "@/lib/revision/figures";
+import { isYoungGrade, spokenQuestion, spokenText } from "@/lib/revision/speech";
 import { cleanQuestion } from "@/lib/revision/service";
 import { durationText, percentOf, type AnswerKey } from "@/lib/revision/rules";
 
@@ -13,13 +14,13 @@ const key = (k: Partial<AnswerKey>): AnswerKey => ({ option: null, accepted: [],
 
 describe("starter questions", () => {
   const all = starterQuestions();
-  test("cover every main subject of Grades 4 to 9, with three topics each", () => {
+  test("cover the main subjects of Grades 1 to 9, with three topics each", () => {
     const groups = new Map<string, Set<string>>();
     for (const q of all) {
       const g = `${q.grade} ${q.subject}`;
       groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
     }
-    assert.equal(groups.size, 3 * 6 + 3 * 7 + 6 * 3);
+    assert.equal(groups.size, 3 * 3 + 3 * 6 + 3 * 7 + 6 * 3);
     for (const [g, topics] of groups) assert.equal(topics.size, 3, g);
     for (const g of groups.keys()) assert.equal(all.filter((q) => `${q.grade} ${q.subject}` === g).length, 12, g);
     assert.equal(new Set(all.map((q) => q.key)).size, all.length, "keys are unique");
@@ -186,5 +187,48 @@ describe("maths and figures", () => {
   test("numbers in words", () => {
     assert.deepEqual([durationText(0), durationText(65), durationText(3600), durationText(3725)], ["0 s", "1 min 5 s", "1 h", "1 h 2 min"]);
     assert.deepEqual([percentOf(1, 3), percentOf(0, 0), percentOf(null, 5)], [33, 0, 0]);
+  });
+});
+
+describe("Grades 1 to 3", () => {
+  const young = starterQuestions().filter((q) => ["G1", "G2", "G3"].includes(q.grade));
+  test("nothing long to write, and few words to read", () => {
+    assert.equal(young.length, 108);
+    for (const q of young) {
+      assert.ok(["multiple_choice", "true_false", "fill_blank"].includes(q.kind), q.key);
+      for (const s of [q.prompt, q.explanation].flatMap((t) => t.split(/(?<=[.?!:])\s+/))) assert.ok(s.split(/\s+/).length <= 20, `${q.key}: ${s}`);
+    }
+  });
+  test("true is not the usual answer", () => {
+    const right = young.filter((q) => q.kind === "true_false").map((q) => q.options![0].correct);
+    assert.ok(Math.abs(right.filter(Boolean).length / right.length - 0.5) <= 0.1);
+  });
+  test("the answer to every counting, clock and money picture is the answer marked right", () => {
+    const right = (q: (typeof young)[number]) => q.options?.find((o) => o.correct)?.text ?? q.accepted![0];
+    const seen: Record<string, string> = {};
+    for (const q of young) {
+      const f = q.figure;
+      if (f?.type === "objects") {
+        const n = f.groups.reduce((a, b) => a + b, 0) - (f.crossed ?? 0);
+        assert.equal(right(q), String(n), q.key);
+      }
+      if (f?.type === "money" && q.kind === "fill_blank") assert.equal(right(q), String(f.amounts.reduce((a, b) => a + b, 0)), q.key);
+      if (f?.type === "clock") seen[`${f.hour}:${f.minute}`] = right(q);
+    }
+    assert.deepEqual(seen, { "3:0": "3 o'clock", "4:30": "Half past 4", "9:15": "Quarter past 9" });
+  });
+  test("a picture's words let a blind child work it out, without giving the answer away", () => {
+    assert.equal(describeFigure({ type: "objects", item: "egg", groups: [3], crossed: 1 }), "Picture to count. egg, egg, crossed out egg");
+    assert.equal(describeFigure({ type: "clock", hour: 12, minute: 30 }), "Clock. The short hand is between 12 and 1. The long hand is at 6");
+    for (const q of young) if (q.figure?.type === "shapes") assert.doesNotMatch(describeFigure(q.figure), /circle|triangle|rectangle|oval|square/i);
+    for (const f of [{ type: "objects", item: "bomb", groups: [1] }, { type: "objects", item: "egg", groups: [11] }, { type: "objects", item: "egg", groups: [2], crossed: 3 }, { type: "objects", item: "egg", groups: [] },
+      { type: "clock", hour: 13, minute: 0 }, { type: "clock", hour: 1, minute: 60 }, { type: "money", amounts: [40] }, { type: "shapes", shapes: ["star"] }]) assert.equal(isFigure(f), false, JSON.stringify(f));
+  });
+  test("Read to me says signs and gaps as words", () => {
+    assert.equal(spokenText("58 − 23 = ____"), "58 take away 23 equals blank");
+    assert.equal(spokenText("4 × 5 = ____"), "4 times 5 equals blank");
+    assert.equal(spokenText("A well-known boy, 3 - 1."), "A well-known boy, 3 take away 1.");
+    assert.deepEqual(spokenQuestion({ kind: "multiple_choice", subject: "English", prompt: "I ____ a girl.", options: [{ id: "x", text: "am" }, { id: "y", text: "is" }] }), ["I blank a girl.", "A. am", "B. is"]);
+    assert.ok(isYoungGrade("G3") && !isYoungGrade("G4"));
   });
 });

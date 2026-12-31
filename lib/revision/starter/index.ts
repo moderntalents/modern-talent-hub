@@ -8,6 +8,7 @@ import { PRACTICAL } from "./practical";
 import { CRE } from "./cre";
 import { IRE } from "./ire";
 import { CREATIVE } from "./creative";
+import { LOWER_PRIMARY } from "./lower-primary";
 
-/** Every starter question, Grades 4 to 9. Used once, when an administrator adds them to the review queue. */
-export const starterQuestions = (): StarterQuestion[] => [MATHS, ENGLISH, KISWAHILI, SCIENCE, SOCIAL, PRACTICAL, CRE, IRE, CREATIVE].flatMap(parseStarter);
+/** Every starter question, Grades 1 to 9. Used once, when an administrator adds them to the review queue. */
+export const starterQuestions = (): StarterQuestion[] => [MATHS, ENGLISH, KISWAHILI, SCIENCE, SOCIAL, PRACTICAL, CRE, IRE, CREATIVE, LOWER_PRIMARY].flatMap(parseStarter);
