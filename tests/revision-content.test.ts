@@ -22,9 +22,9 @@ describe("starter questions", () => {
       const g = `${q.grade} ${q.subject}`;
       groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
     }
-    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 12 + 12);
+    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 12 + 12 + 4);
     // PP1 and PP2 have one religious subject, with three CRE and three IRE topics.
-    const times = (g: string) => (g.endsWith("Religious Education Activities") || /^G1[01] /.test(g) ? 2 : 1);
+    const times = (g: string) => (g.endsWith("Religious Education Activities") || /^G1[0-2] /.test(g) ? 2 : 1);
     for (const [g, topics] of groups) assert.equal(topics.size, 3 * times(g), g);
     for (const g of groups.keys()) assert.equal(all.filter((q) => `${q.grade} ${q.subject}` === g).length, 12 * times(g), g);
     assert.equal(new Set(all.map((q) => q.key)).size, all.length, "keys are unique");
@@ -462,6 +462,75 @@ describe("Senior School", () => {
     ];
     const wrong = answers.flatMap(([k, text, marks]) => {
       const x = eleven.find((q) => q.key === `g11-${k}`);
+      if (!x) return [`no question ${k}`];
+      const got = markAnswer(x.kind, key({ accepted: x.accepted, points: x.points, model_answer: x.model_answer }), { text }, x.marks, x.prompt).marks;
+      return got === marks ? [] : [`${k}: ${text} = ${got}, not ${marks}`];
+    });
+    assert.deepEqual(wrong, []);
+  });
+
+  const twelve = starterQuestions().filter((q) => q.grade === "G12");
+  test("Grade 12 has six topics of four questions in each subject", () => {
+    assert.deepEqual([...new Set(twelve.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics"]);
+    const topics = new Map<string, number>();
+    for (const q of twelve) topics.set(`${q.subject} ${q.topic}`, (topics.get(`${q.subject} ${q.topic}`) ?? 0) + 1);
+    assert.equal(topics.size, 24);
+    assert.ok([...topics.values()].every((n) => n === 4));
+  });
+  test("Grade 12 answers are marked fairly", () => {
+    const answers: [string, string, number][] = [
+      ["english-word-formation-and-reciprocal-pronouns-2","Other",1],
+      ["english-word-formation-and-reciprocal-pronouns-4","arrival, decision",2],
+      ["english-word-formation-and-reciprocal-pronouns-4","arriving, decided",0],
+      ["english-phrasal-verbs-and-verb-usage-2","for",0],
+      ["english-phrasal-verbs-and-verb-usage-4","postponed, cancelled",2],
+      ["english-adjectives-and-determiners-4","A boring speaker makes people sleepy but a bored one feels tired of it",2],
+      ["english-adjectives-and-determiners-4","They are the same",0],
+      ["english-noun-clauses-and-adverbial-clauses-4","The box was so heavy that no one could lift it.",2],
+      ["english-noun-clauses-and-adverbial-clauses-4","The box was heavy so nobody could lift it.",0],
+      ["english-inversion-and-reported-speech-2","have I seen",1],
+      ["english-inversion-and-reported-speech-2","I have seen",0],
+      ["english-inversion-and-reported-speech-4","Mr Kiptoo said he would visit the school the following day.",2],
+      ["english-inversion-and-reported-speech-4","Mr Kiptoo said that he will visit the school tomorrow.",0],
+      ["english-punctuation-linking-words-and-clear-writing-4","Either Akinyi won or Nekesa won",2],
+      ["english-punctuation-linking-words-and-clear-writing-4","She won",0],
+      ["kiswahili-viwakilishi-viunganishi-vihusishi-na-vihisishi-4","Lo, yeye",2],
+      ["kiswahili-viwakilishi-viunganishi-vihusishi-na-vihisishi-4","ameanguka",0],
+      ["kiswahili-ngeli-za-nomino-2","yameenea",1],
+      ["kiswahili-ngeli-za-nomino-2","zimeenea",0],
+      ["kiswahili-hali-ya-masharti-na-ukanushaji-2","Usiposoma",1],
+      ["kiswahili-hali-ya-masharti-na-ukanushaji-4","La, haikunyesha. Mimea haikustawi",2],
+      ["kiswahili-hali-ya-masharti-na-ukanushaji-4","Ndiyo, ilinyesha na ilistawi",0],
+      ["kiswahili-uundaji-wa-maneno-na-vitawe-4","Kupanda mbegu na kupanda mlima",2],
+      ["kiswahili-uundaji-wa-maneno-na-vitawe-4","Ni neno",0],
+      ["kiswahili-virai-na-vishazi-4","Mtoto mdogo",1],
+      ["core-mathematics-sets-4","Both = 17, Biology only = 15",2],
+      ["core-mathematics-sets-4","7 and 25",0],
+      ["core-mathematics-binomial-expansion-4","1 + 5x + 10x^2 and 1.104",2],
+      ["core-mathematics-binomial-expansion-4","1+5x+10x², 1.10",1],
+      ["core-mathematics-rates-of-work-and-mixtures-2","2 hours",1],
+      ["core-mathematics-rates-of-work-and-mixtures-4","360 hours, 9 days",2],
+      ["core-mathematics-vectors-in-three-dimensions-4","(4, 6, 12) and 14",2],
+      ["core-mathematics-vectors-in-three-dimensions-4","AB=4i+6j+12k, |AB|=14",2],
+      ["core-mathematics-vectors-in-three-dimensions-4","(6, 10, 18)",0],
+      ["core-mathematics-standard-deviation-and-quartiles-4","mean = 10, SD = 5",2],
+      ["core-mathematics-standard-deviation-and-quartiles-4","10 and 25",1],
+      ["core-mathematics-stationary-points-and-integration-4","3 s and 45 m",2],
+      ["core-mathematics-stationary-points-and-integration-4","6 s, 0 m",0],
+      ["essential-mathematics-sets-4","20 and 6",2],
+      ["essential-mathematics-proportion-rates-of-work-and-mixtures-4","1,950/= and 130/=",2],
+      ["essential-mathematics-proportion-rates-of-work-and-mixtures-4","1,950 and 135",1],
+      ["essential-mathematics-linear-inequalities-4","12 pens, KSh 20 left",2],
+      ["essential-mathematics-latitude-longitude-and-time-4","10:00 a.m., 1,800 nm",2],
+      ["essential-mathematics-latitude-longitude-and-time-4","10 am and 1800",2],
+      ["essential-mathematics-latitude-longitude-and-time-4","2 pm",0],
+      ["essential-mathematics-interest-depreciation-and-hire-purchase-2","12,100",1],
+      ["essential-mathematics-interest-depreciation-and-hire-purchase-4","23,200 and 4,700",2],
+      ["essential-mathematics-interest-depreciation-and-hire-purchase-4","19,200 and 700",0],
+      ["essential-mathematics-quartiles-standard-deviation-and-probability-4","IQR 24, QD 12",2],
+    ];
+    const wrong = answers.flatMap(([k, text, marks]) => {
+      const x = twelve.find((q) => q.key === `g12-${k}`);
       if (!x) return [`no question ${k}`];
       const got = markAnswer(x.kind, key({ accepted: x.accepted, points: x.points, model_answer: x.model_answer }), { text }, x.marks, x.prompt).marks;
       return got === marks ? [] : [`${k}: ${text} = ${got}, not ${marks}`];

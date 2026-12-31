@@ -18,6 +18,7 @@ import { SENIOR_SOCIAL } from "./senior-social";
 import { SENIOR_11 } from "./senior-11";
 import { SENIOR_11_SCIENCE } from "./senior-11-science";
 import { SENIOR_11_SOCIAL } from "./senior-11-social";
+import { SENIOR_12 } from "./senior-12";
 
-/** Every starter question, PP1 to Grade 11. Used once, when an administrator adds them to the review queue. */
-export const starterQuestions = (): StarterQuestion[] => [MATHS, ENGLISH, KISWAHILI, SCIENCE, SOCIAL, PRACTICAL, CRE, IRE, CREATIVE, LOWER_PRIMARY, LOWER_PRIMARY_2, PRE_PRIMARY, PRE_PRIMARY_2, SENIOR, SENIOR_SCIENCE, SENIOR_SOCIAL, SENIOR_11, SENIOR_11_SCIENCE, SENIOR_11_SOCIAL].flatMap(parseStarter);
+/** Every starter question, PP1 to Grade 12. Used once, when an administrator adds them to the review queue. */
+export const starterQuestions = (): StarterQuestion[] => [MATHS, ENGLISH, KISWAHILI, SCIENCE, SOCIAL, PRACTICAL, CRE, IRE, CREATIVE, LOWER_PRIMARY, LOWER_PRIMARY_2, PRE_PRIMARY, PRE_PRIMARY_2, SENIOR, SENIOR_SCIENCE, SENIOR_SOCIAL, SENIOR_11, SENIOR_11_SCIENCE, SENIOR_11_SOCIAL, SENIOR_12].flatMap(parseStarter);

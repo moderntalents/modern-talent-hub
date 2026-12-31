@@ -16,7 +16,7 @@ export function StarterButton() {
     <Card className="flex flex-col gap-3">
       <div>
         <h2 className="font-head text-base font-bold">Starter questions</h2>
-        <p className="text-sm text-ink-soft">Adds the ready-written questions for PP1 to Grade 11 to the review list. They were written by AI, so students see none of them until an administrator has read and approved them. Pressing it again adds only what is missing.</p>
+        <p className="text-sm text-ink-soft">Adds the ready-written questions for PP1 to Grade 12 to the review list. They were written by AI, so students see none of them until an administrator has read and approved them. Pressing it again adds only what is missing.</p>
       </div>
       <Button type="button" loading={pending} className="self-start" onClick={() => run(addStarterQuestions, (r) => `${r.added} questions added to the review list${r.skipped ? `. ${r.skipped} were left out: already there, or MTH does not have that subject` : ""}.`)}>Add starter questions</Button>
       <Notice message={message} />
