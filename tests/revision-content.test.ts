@@ -22,7 +22,7 @@ describe("starter questions", () => {
       const g = `${q.grade} ${q.subject}`;
       groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
     }
-    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 7);
+    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 12);
     // PP1 and PP2 have one religious subject, with three CRE and three IRE topics.
     const times = (g: string) => (g.endsWith("Religious Education Activities") || g.startsWith("G10 ") ? 2 : 1);
     for (const [g, topics] of groups) assert.equal(topics.size, 3 * times(g), g);
@@ -244,10 +244,11 @@ describe("Grades 1 to 3", () => {
 describe("Senior School", () => {
   const senior = starterQuestions().filter((q) => q.grade === "G10");
   test("six topics of four questions in each subject", () => {
-    assert.deepEqual([...new Set(senior.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics", "Biology", "Chemistry", "Physics"]);
+    assert.deepEqual([...new Set(senior.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics", "Biology", "Chemistry", "Physics",
+      "History and Citizenship", "Geography", "Business Studies", "Christian Religious Education", "Islamic Religious Education"]);
     const topics = new Map<string, number>();
     for (const q of senior) topics.set(`${q.subject} ${q.topic}`, (topics.get(`${q.subject} ${q.topic}`) ?? 0) + 1);
-    assert.equal(topics.size, 42);
+    assert.equal(topics.size, 72);
     assert.ok([...topics.values()].every((n) => n === 4));
   });
   test("every reasonable way to write a right answer is accepted", () => {
@@ -282,6 +283,44 @@ describe("Senior School", () => {
       ["physics-electrostatics-and-current-electricity-2", "5Ω", 1], ["physics-electrostatics-and-current-electricity-4", "R = 12 ohms, I = 1.5A", 2],
     ];
     assert.deepEqual(science.filter(([k, a, marks]) => mark(`g10-${k}`, a) !== marks).map(([k, a]) => `${k}: ${a} = ${mark(`g10-${k}`, a)}`), []);
+  });
+  test("written answers in the humanities are marked fairly", () => {
+    const h = "history-and-citizenship-", g = "geography-", b = "business-studies-", c = "christian-religious-education-", i = "islamic-religious-education-";
+    const answers: [string, string, number][] = [
+      [h + "peoples-of-kenya-4", "They fought over land and they intermarried", 2], [h + "peoples-of-kenya-4", "They were many", 0],
+      [h + "early-humans-and-african-civilisations-4", "People stopped moving from place to place and there was more food", 2],
+      [h + "colonial-rule-in-kenya-and-africa-4", "To get raw materials and a market for goods", 2], [h + "colonial-rule-in-kenya-and-africa-4", "To stop slave trade", 1],
+      [h + "african-nationalism-and-the-global-wars-4", "African soldiers learned to use guns, and Britain became weak", 2],
+      [h + "public-participation-and-elections-4", "attending a baraza and writing to the MCA", 2], [h + "public-participation-and-elections-4", "By fighting", 0],
+      [h + "industrial-revolution-and-the-commonwealth-4", "Africans were colonised and their resources like cotton were taken", 2],
+      [g + "map-reading-2", "3km", 1], [g + "map-reading-4", "2km, gradient 1 in 10", 2], [g + "map-reading-4", "2,000 m and 1:10", 2], [g + "map-reading-4", "200,000 cm, 1:1000", 0],
+      [g + "statistical-methods-2", "125mm", 1], [g + "statistical-methods-4", "farmers who cannot read, and some will not send it back", 2],
+      [g + "rocks-4", "building houses and making cement", 1], [g + "rocks-4", "Building stones; tourist attraction", 2],
+      [g + "folding-volcanoes-and-earthquakes-4", "Have drills and build strong houses", 2], [g + "folding-volcanoes-and-earthquakes-4", "Pray and run", 0],
+      [g + "agriculture-4", "Use irrigation and add manure", 2], [g + "mining-energy-and-industry-4", "To reduce transport costs. It causes air pollution", 2], [g + "mining-energy-and-industry-4", "It causes air pollution", 1],
+      [b + "money-and-banking-4", "Do not share your PIN with anyone and do not open strange links", 2],
+      [b + "business-goals-and-budgeting-2", "7,000", 1], [b + "business-goals-and-budgeting-4", "Reduce expenses and get a loan", 2],
+      [b + "business-activities-and-ownership-2", "Ksh 60,000", 0], [b + "business-activities-and-ownership-3", "KSh 10,000", 1], [b + "business-activities-and-ownership-4", "they get loans and better prices", 2],
+      [b + "entrepreneurship-and-production-3", "16,000/=", 1], [b + "entrepreneurship-and-production-4", "It saves time but the worker gets bored", 2],
+      [b + "public-finance-and-international-trade-4", "building roads and buying medicines", 2],
+      [b + "business-transactions-and-records-3", "180,000", 1], [b + "business-transactions-and-records-4", "Bank reduces by 20,000 and creditors reduce by 20,000", 2],
+      [b + "business-transactions-and-records-4", "The bank balance decreases and the debt becomes less", 2], [b + "business-transactions-and-records-4", "The bank goes up", 0],
+      [c + "the-holy-bible-4", "The writers were led by the Holy Spirit so it is true", 2], [c + "the-exodus-and-the-sinai-covenant-4", "He gave them quails and water", 2],
+      [c + "elijah-and-amos-4", "bribery in the courts and idolatry", 2], [c + "early-life-of-jesus-and-the-galilean-ministry-4", "turn the other cheek and love your enemies", 2],
+      [c + "the-holy-spirit-and-spiritual-gifts-4", "He would teach and comfort them", 2], [c + "christian-ethics-and-family-life-4", "praying with them and counselling", 2],
+      [i + "compilation-of-the-qur-an-4", "Because people were reading it differently. He sent copies to different provinces", 2],
+      [i + "study-of-hadith-2", "Matn", 1], [i + "study-of-hadith-4", "good memory and honesty", 2],
+      [i + "special-prayers-and-funeral-rites-4", "If a few people do it the others are excused, and if no one does it everyone gets a sin", 2],
+      [i + "zakat-2", "20,000", 1], [i + "zakat-4", "It reduces poverty and removes greed", 2],
+      [i + "virtues-and-prohibitions-4", "Using correct scales and telling the truth", 2], [i + "the-umayyad-dynasty-and-muslim-scholars-4", "Built the Dome of the Rock and minted coins", 2],
+    ];
+    const wrong = answers.flatMap(([k, text, marks]) => {
+      const x = senior.find((q) => q.key === `g10-${k}`);
+      if (!x) return [`no question ${k}`];
+      const got = markAnswer(x.kind, key({ accepted: x.accepted, points: x.points, model_answer: x.model_answer }), { text }, x.marks, x.prompt).marks;
+      return got === marks ? [] : [`${k}: ${text} = ${got}, not ${marks}`];
+    });
+    assert.deepEqual(wrong, []);
   });
   test("subjects are grouped by pathway, and each Mathematics says who it is for", () => {
     const s = (name: string, pathway: string | null) => ({ name, pathway });
