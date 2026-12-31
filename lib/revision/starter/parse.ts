@@ -17,6 +17,7 @@
 // Signs for stricter marking, used only where a question has them (see holds and misplaced in ../marking.ts):
 //   heart*&fast*   both in the same part of a sentence;  tree*&!cut*  the first without the second;  build*&not  with a "not"
 //   !more current  no marks for this point;  ^no  the answer begins with it;  @total  a name of the part this result belongs to
+//   @*  results without a name may come in any order
 // For "any two", give one point ":: 2" and write each idea as same|same, with commas between ideas: 1 mark for each.
 
 import type { Figure } from "@/lib/revision/figures";

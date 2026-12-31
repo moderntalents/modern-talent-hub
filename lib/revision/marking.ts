@@ -56,7 +56,7 @@ const clauses = (answer: string) => answer.toLowerCase().split(/[.,;:!?](?=\s|$)
 /** What the marking words of one point say: words to find, words that rule the answer out, and names of this part. */
 function sorted(point: MarkingPoint) {
   const pick = (sign: string) => point.keywords.filter((k) => k.startsWith(sign)).map((k) => k.slice(1).trim());
-  return { find: point.keywords.filter((k) => !/^[@!]/.test(k)), never: pick("!"), names: pick("@") };
+  return { find: point.keywords.filter((k) => !/^[@!]/.test(k)), never: pick("!"), names: pick("@").filter((n) => n !== "*"), anyOrder: point.keywords.includes("@*") };
 }
 
 /**
@@ -128,7 +128,7 @@ function places(text: string, keyword: string): number[] {
 /**
  * For a question with two results, "@total" among the marking words is a name of the part this point answers. A result
  * that the student gives only under the name of another part is in the wrong place. Results without any names must come
- * in the order of the question. Returns, for each point, whether its result is in the wrong place.
+ * in the order of the question, unless a point has "@*", for results that speak for themselves in any order. Returns, for each point, whether its result is in the wrong place.
  */
 function misplaced(points: MarkingPoint[], answer: string): boolean[] {
   const parts = points.map(sorted);
@@ -168,7 +168,7 @@ function misplaced(points: MarkingPoint[], answer: string): boolean[] {
   const lost = points.map((_, i) => wrong[i] && !right[i] && plainAt[i] === Infinity);
   const bare = points.map((_, i) => !right[i] && plainAt[i] < Infinity);
   const order = bare.flatMap((b, i) => (b ? [plainAt[i]] : []));
-  const reversed = order.some((at, i) => i > 0 && at < order[i - 1]);
+  const reversed = !parts.some((p) => p.anyOrder) && order.some((at, i) => i > 0 && at < order[i - 1]);
   return points.map((_, i) => lost[i] || (bare[i] && (reversed || lost.some((l, j) => l && j !== i))));
 }
 

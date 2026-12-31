@@ -8,11 +8,12 @@ import { RichText } from "../RichText";
 function lookingFor(keywords: string[]): string {
   const say = (k: string) => k.replace(/^\^/, "begins with ").replace(/&!/g, " but not ").replace(/&/g, " with ");
   const pick = (sign: string) => keywords.filter((k) => k.startsWith(sign)).map((k) => say(k.slice(1)));
-  const find = keywords.filter((k) => !/^[@!]/.test(k)).map(say), never = pick("!"), names = pick("@");
+  const find = keywords.filter((k) => !/^[@!]/.test(k)).map(say), never = pick("!"), names = pick("@").filter((n) => n !== "*");
   return [
     find.some((k) => k.includes("|")) ? `1 mark for each idea: ${find.map((k) => k.replaceAll("|", " or ")).join("; ")}` : `looks for: ${find.join(", ")}`,
     never.length ? `no marks for: ${never.join(", ")}` : "",
     names.length ? `names of this part: ${names.join(", ")}` : "",
+    keywords.includes("@*") ? "answers without a name may come in any order" : "",
   ].filter(Boolean).join(". ");
 }
 

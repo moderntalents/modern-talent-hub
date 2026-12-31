@@ -115,7 +115,7 @@ S i | State two conditions that make Hajj obligatory for a person. | Two conditi
 M i | What does adalah mean? | Justice | Patience | Wastefulness | Fasting | A just person treats people fairly, even when they are not friends.
 M i | Which of these is an example of israf? | Leaving a tap running for no reason | Saving money for school | Sharing food with a neighbour | Repairing old shoes | Israf means wasting what Allah has given us.
 T i | In Islam, it is acceptable to break a promise if nobody finds out. | false | Allah knows everything. Keeping promises is part of good character.
-S i | Give two ways in which a learner can practise honesty at school. | Two ways, such as telling the truth, returning lost things, doing one's own work and admitting mistakes :: truth*|lie|lies, return*|lost|owner, own work|cheat*|copy*|exam*, admit*|mistake* :: 2 | The learner tells the truth and returns lost things to the owner. | Honesty makes other people trust you, and it pleases Allah.
+S i | Give two ways in which a learner can practise honesty at school. | Two ways, such as telling the truth, returning lost things, doing one's own work and admitting mistakes :: truth*|lie&not|lies&not|lies&avoid*|lies&stop*|lying&not|lying&avoid*, return*|lost|owner, own work|cheat*&not|cheat*&avoid*|cheat*&stop*|copy*&not|copy*&avoid*|copy*&stop*|exam*&!cheat*&!copy*, admit*|mistake* :: 2 | The learner tells the truth and returns lost things to the owner. | Honesty makes other people trust you, and it pleases Allah.
 
 @ Islamic Religious Education | G9
 # Hadith > Ulumul Hadith > The parts and collection of Hadith
