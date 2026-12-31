@@ -8,7 +8,7 @@ import { ErrorBanner } from "@/components/ui/EmptyState";
 import { saveTestAnswer, submitTest } from "@/lib/revision/actions";
 import { MAX_ANSWER, ORIGIN_LABEL, difficultyLabel, type Attempt, type Response } from "@/lib/revision/rules";
 import { pictureOf, sayPicture } from "@/lib/revision/pictures";
-import { isLittleGrade, isYoungGrade, speechLanguage, spokenQuestion } from "@/lib/revision/speech";
+import { choiceBadge, isLittleGrade, isYoungGrade, speechLanguage, spokenQuestion } from "@/lib/revision/speech";
 import { Figure } from "./Figure";
 import { Picture } from "./Picture";
 import { ReadAloud, speak } from "./ReadAloud";
@@ -198,7 +198,7 @@ export function TestPlayer({ attempt, secondsLeft }: { attempt: Attempt; seconds
               return (
                 <label key={o.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-2.5 ${young ? "min-h-16 text-lg" : "min-h-12 text-sm"} focus-within:ring-2 focus-within:ring-brand-cyan-deep ${chosen ? "border-selected bg-selected font-semibold text-on-selected" : "border-line bg-surface hover:border-brand-cyan-deep"}`}>
                   <input type="radio" name={`q-${item.position}`} checked={chosen} disabled={locked} onChange={() => answer(item.position, { option: o.id }, false)} className="sr-only" />
-                  {q.kind === "multiple_choice" && <span aria-hidden="true" className="keep-words flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-current text-xs font-bold">{"ABCD"[i]}</span>}
+                  {choiceBadge(q, i) && <span aria-hidden="true" className="keep-words flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-current text-xs font-bold">{choiceBadge(q, i)}</span>}
                   <span className="min-w-0"><RichText text={o.text} /></span>
                 </label>
               );
