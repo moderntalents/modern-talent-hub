@@ -7,7 +7,7 @@ import { hasKeyword, markAnswer, normalise } from "@/lib/revision/marking";
 import { parseMath, parseRich, speakMath } from "@/lib/revision/math";
 import { describeFigure, isFigure } from "@/lib/revision/figures";
 import { describePicture, pictureOf, sayPicture } from "@/lib/revision/pictures";
-import { isLittleGrade, isYoungGrade, spokenQuestion, spokenText } from "@/lib/revision/speech";
+import { choiceBadge, isLittleGrade, isYoungGrade, spokenQuestion, spokenText } from "@/lib/revision/speech";
 import { FAITHS, faithOf, isReligious, topicsFor } from "@/lib/revision/faith";
 import { cleanQuestion } from "@/lib/revision/service";
 import { byPathway, durationText, littleResult, mathsFor, percentOf, type AnswerKey } from "@/lib/revision/rules";
@@ -234,6 +234,10 @@ describe("Grades 1 to 3", () => {
     assert.equal(spokenText("A well-known boy, 3 - 1."), "A well-known boy, 3 take away 1.");
     assert.deepEqual(spokenQuestion({ kind: "multiple_choice", subject: "English", prompt: "I ____ a girl.", options: [{ id: "x", text: "am" }, { id: "y", text: "is" }] }), ["I blank a girl.", "A. am", "B. is"]);
     assert.ok(isYoungGrade("G3") && !isYoungGrade("G4"));
+    // Letters marked on a drawing stand alone, so "A" is never shown or read beside "B".
+    const parts = { kind: "multiple_choice", options: ["B", "A", "None of them"].map((text) => ({ id: text, text })) } as const;
+    assert.deepEqual([0, 1, 2].map((i) => choiceBadge({ ...parts, options: [...parts.options] }, i)), [null, null, null]);
+    assert.equal(choiceBadge({ kind: "multiple_choice", options: [{ id: "x", text: "am" }, { id: "y", text: "I am" }] }, 1), "B");
   });
 });
 
