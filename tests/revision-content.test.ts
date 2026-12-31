@@ -22,7 +22,7 @@ describe("starter questions", () => {
       const g = `${q.grade} ${q.subject}`;
       groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
     }
-    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 4);
+    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 7);
     // PP1 and PP2 have one religious subject, with three CRE and three IRE topics.
     const times = (g: string) => (g.endsWith("Religious Education Activities") || g.startsWith("G10 ") ? 2 : 1);
     for (const [g, topics] of groups) assert.equal(topics.size, 3 * times(g), g);
@@ -240,10 +240,10 @@ describe("Grades 1 to 3", () => {
 describe("Senior School", () => {
   const senior = starterQuestions().filter((q) => q.grade === "G10");
   test("six topics of four questions in each subject", () => {
-    assert.deepEqual([...new Set(senior.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics"]);
+    assert.deepEqual([...new Set(senior.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics", "Biology", "Chemistry", "Physics"]);
     const topics = new Map<string, number>();
     for (const q of senior) topics.set(`${q.subject} ${q.topic}`, (topics.get(`${q.subject} ${q.topic}`) ?? 0) + 1);
-    assert.equal(topics.size, 24);
+    assert.equal(topics.size, 42);
     assert.ok([...topics.values()].every((n) => n === 4));
   });
   test("every reasonable way to write a right answer is accepted", () => {
@@ -262,6 +262,22 @@ describe("Senior School", () => {
     assert.equal(mark(`${maths}trigonometry-2`, "60°"), 1);
     for (const a of ["toka, fupi", "ondoka, mfupi"]) assert.equal(mark(vinyume, a), 2, a);
     assert.equal(mark("g10-english-verbs-tense-and-aspect-2", "has taught"), 1);
+    const science: [string, string, number][] = [
+      ["biology-cell-structure-2", "×800", 1], ["biology-cell-structure-4", "It is long so it has a big surface area, and it has a thin wall", 2],
+      ["biology-cell-structure-4", "its cell sap is more concentrated", 1],
+      ["biology-chemicals-of-life-4", "It is inactive at 5°C. Boiling denatures it", 2], ["biology-chemicals-of-life-4", "It is slow and then it stops", 0],
+      ["biology-nutrition-in-plants-and-animals-4", "there are many capillaries and the walls are one cell thick", 2],
+      ["biology-transport-in-animals-2", "5,040", 1], ["biology-transport-in-animals-4", "It has to pump blood to all parts of the body, so it needs higher pressure", 2],
+      ["chemistry-the-atom-4", "75/100 x 35 + 25/100 x 37 = 35.5", 2], ["chemistry-the-atom-4", "0.75 × 35 + 0.25 × 37 = 35.5", 2], ["chemistry-the-atom-4", "36", 0],
+      ["chemistry-chemical-bonding-4", "Graphite has delocalised electrons. Diamond uses all its electrons in bonding", 2],
+      ["chemistry-periodicity-4", "Its atom is larger so it loses the electron more easily", 2],
+      ["chemistry-introduction-to-salts-4", "Barium nitrate and sodium sulphate. Filter, then rinse and dry", 3], ["chemistry-introduction-to-salts-4", "barium chloride + sulphuric acid, filter it", 2],
+      ["physics-pressure-2", "400 N/m²", 1], ["physics-pressure-4", "20 N/cm2 and 4,000N", 2], ["physics-temperature-and-expansion-1", "300K", 1],
+      ["physics-temperature-and-expansion-4", "They shrink at night and may snap", 2], ["physics-moments-and-equilibrium-2", "12Nm", 1],
+      ["physics-energy-work-power-and-machines-4", "M.A = 3.2, efficiency = 80 %", 2], ["physics-waves-2", "20m/s", 1],
+      ["physics-electrostatics-and-current-electricity-2", "5Ω", 1], ["physics-electrostatics-and-current-electricity-4", "R = 12 ohms, I = 1.5A", 2],
+    ];
+    assert.deepEqual(science.filter(([k, a, marks]) => mark(`g10-${k}`, a) !== marks).map(([k, a]) => `${k}: ${a} = ${mark(`g10-${k}`, a)}`), []);
   });
   test("subjects are grouped by pathway, and each Mathematics says who it is for", () => {
     const s = (name: string, pathway: string | null) => ({ name, pathway });
