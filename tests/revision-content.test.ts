@@ -20,7 +20,7 @@ describe("starter questions", () => {
       const g = `${q.grade} ${q.subject}`;
       groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
     }
-    assert.equal(groups.size, 3 * 3 + 3 * 6 + 3 * 7 + 6 * 3);
+    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3);
     for (const [g, topics] of groups) assert.equal(topics.size, 3, g);
     for (const g of groups.keys()) assert.equal(all.filter((q) => `${q.grade} ${q.subject}` === g).length, 12, g);
     assert.equal(new Set(all.map((q) => q.key)).size, all.length, "keys are unique");
@@ -193,7 +193,7 @@ describe("maths and figures", () => {
 describe("Grades 1 to 3", () => {
   const young = starterQuestions().filter((q) => ["G1", "G2", "G3"].includes(q.grade));
   test("nothing long to write, and few words to read", () => {
-    assert.equal(young.length, 108);
+    assert.equal(young.length, 252);
     for (const q of young) {
       assert.ok(["multiple_choice", "true_false", "fill_blank"].includes(q.kind), q.key);
       for (const s of [q.prompt, q.explanation].flatMap((t) => t.split(/(?<=[.?!:])\s+/))) assert.ok(s.split(/\s+/).length <= 20, `${q.key}: ${s}`);
