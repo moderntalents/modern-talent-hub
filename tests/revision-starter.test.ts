@@ -18,7 +18,7 @@ describe("starter questions", () => {
     db = await createTestDb();
     await seedWorld(db);
     admin = fakeAdmin(db) as unknown as s.Admin;
-    await db.exec("insert into subjects (name, level) values ('English','primary'),('Kiswahili','primary'),('Science & Technology','primary'),('Social Studies','primary'),('Christian Religious Education','primary'),('Creative Arts','primary'),('Environmental Activities','primary')");
+    await db.exec("insert into subjects (name, level) values ('English','primary'),('Kiswahili','primary'),('Science & Technology','primary'),('Social Studies','primary'),('Christian Religious Education','primary'),('Creative Arts','primary')");
   });
 
   test("they all wait for an administrator, a subject MTH doesn't have is skipped, and a second press adds only what is missing", async () => {
