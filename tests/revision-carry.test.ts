@@ -20,7 +20,7 @@ async function site(items: StarterQuestion[]): Promise<{ db: PGlite; admin: s.Ad
   const db = await createTestDb();
   await seedWorld(db);
   const names = [...new Set(all.map((q) => q.subject))];
-  for (const name of names) for (const level of ["primary", "junior"]) {
+  for (const name of names) for (const level of ["pre_primary", "primary", "junior"]) {
     await db.query("insert into subjects (name, level) select $1, $2::text where not exists (select 1 from subjects where name = $1 and level = $2::text)", [name, level]);
   }
   const admin = fakeAdmin(db) as unknown as s.Admin;
@@ -126,7 +126,12 @@ describe("carrying decisions to another site", () => {
 test("every decision that ships with the app matches a starter question that ships with the app", async () => {
   assert.equal(new Set(DECISIONS.map((d) => d.key)).size, DECISIONS.length);
   if (DECISIONS.length === 0) return;
-  const { admin } = await site(all);
+  const { db, admin } = await site(all);
   const wrong = (await s.lookAtDecisions(admin, ID.ADMIN, DECISIONS)).items.filter((i) => i.state !== "ready");
   assert.deepEqual(wrong, []);
+  // More than the 1,000 the database takes at once: every one still arrives, and only once.
+  assert.ok(DECISIONS.length > 1000);
+  assert.deepEqual(await s.carryDecisions(admin, ID.ADMIN, DECISIONS), { ok: true, done: DECISIONS.length });
+  assert.equal(await approvedCount(db), DECISIONS.filter((d) => d.decision === "approved").length);
+  assert.deepEqual(await s.carryDecisions(admin, ID.ADMIN, DECISIONS), { ok: true, done: 0 });
 });

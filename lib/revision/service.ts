@@ -327,10 +327,20 @@ export const setEditor = (admin: Admin, actor: string, teacherId: string, on: bo
 export interface Decision { key: string; decision: "approved" | "rejected"; fingerprint: string; at: string; by: string; note: string | null }
 export interface CarriedRow { key: string; decision: Decision["decision"]; state: "ready" | "decided" | "different" | "missing"; id: string | null; prompt: string | null; grade_code: string | null; subject: string | null; topic: string | null }
 /** Decisions made on the practice site. Looking changes nothing. */
-export const lookAtDecisions = (admin: Admin, actor: string, decisions: Decision[]) =>
-  call<{ done: number; items: CarriedRow[] }>(admin, "revision_carry_decisions", { p_admin: actor, p_items: decisions, p_apply: false });
+// The database takes at most 1,000 decisions in one go, so they are sent in parts. Bringing one in twice changes nothing.
+const DECISIONS_AT_ONCE = 500;
+async function sendDecisions(admin: Admin, actor: string, decisions: Decision[], apply: boolean): Promise<{ done: number; items: CarriedRow[] }> {
+  const all: { done: number; items: CarriedRow[] } = { done: 0, items: [] };
+  for (let i = 0; i === 0 || i < decisions.length; i += DECISIONS_AT_ONCE) {
+    const r = await call<{ done: number; items: CarriedRow[] }>(admin, "revision_carry_decisions", { p_admin: actor, p_items: decisions.slice(i, i + DECISIONS_AT_ONCE), p_apply: apply });
+    all.done += r.done;
+    all.items.push(...(r.items ?? []));
+  }
+  return all;
+}
+export const lookAtDecisions = (admin: Admin, actor: string, decisions: Decision[]) => sendDecisions(admin, actor, decisions, false);
 export const carryDecisions = (admin: Admin, actor: string, decisions: Decision[]): Promise<Result<{ done: number }>> =>
-  attempt("carry decisions", async () => ({ done: (await call<{ done: number }>(admin, "revision_carry_decisions", { p_admin: actor, p_items: decisions, p_apply: true })).done }));
+  attempt("carry decisions", async () => ({ done: (await sendDecisions(admin, actor, decisions, true)).done }));
 
 /** Puts questions in the review queue. None of them is approved here. */
 export const importQuestions = (admin: Admin, actor: string, items: object[]): Promise<Result<{ added: number; skipped: number }>> =>
