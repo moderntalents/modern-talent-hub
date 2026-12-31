@@ -4,6 +4,18 @@ import { Figure } from "../Figure";
 import { OptionText } from "../OptionText";
 import { RichText } from "../RichText";
 
+/** The marking words in plain English. The signs are explained at the top of lib/revision/starter/parse.ts. */
+function lookingFor(keywords: string[]): string {
+  const say = (k: string) => k.replace(/^\^/, "begins with ").replace(/&!/g, " but not ").replace(/&/g, " with ");
+  const pick = (sign: string) => keywords.filter((k) => k.startsWith(sign)).map((k) => say(k.slice(1)));
+  const find = keywords.filter((k) => !/^[@!]/.test(k)).map(say), never = pick("!"), names = pick("@");
+  return [
+    find.some((k) => k.includes("|")) ? `1 mark for each idea: ${find.map((k) => k.replaceAll("|", " or ")).join("; ")}` : `looks for: ${find.join(", ")}`,
+    never.length ? `no marks for: ${never.join(", ")}` : "",
+    names.length ? `names of this part: ${names.join(", ")}` : "",
+  ].filter(Boolean).join(". ");
+}
+
 export function StatusBadge({ status }: { status: string }) {
   const s = STATUSES.find((x) => x.id === status);
   return s ? <Badge tone={s.tone}>{s.label}</Badge> : null;
@@ -26,7 +38,7 @@ export function QuestionBody({ q, grade }: { q: QuestionData; grade?: string | n
       {(q.points?.length ?? 0) > 0 && (
         <div>
           <p className="font-semibold">Marking guide</p>
-          <ul className="list-disc pl-5">{q.points!.map((p, i) => <li key={i}>{p.text} ({p.marks}) <span className="text-xs text-ink-faint">{p.keywords.some((k) => k.includes("|")) ? `1 mark for each idea: ${p.keywords.map((k) => k.replaceAll("|", " or ")).join("; ")}` : `looks for: ${p.keywords.join(", ")}`}</span></li>)}</ul>
+          <ul className="list-disc pl-5">{q.points!.map((p, i) => <li key={i}>{p.text} ({p.marks}) <span className="text-xs text-ink-faint">{lookingFor(p.keywords)}</span></li>)}</ul>
         </div>
       )}
       {q.model_answer && <p><span className="font-semibold">Good answer: </span><RichText text={q.model_answer} /></p>}

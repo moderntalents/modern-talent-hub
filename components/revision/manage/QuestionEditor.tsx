@@ -130,7 +130,7 @@ export function QuestionEditor({ question, topics, base, admin, topicId }: { que
         {written && (
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-1 text-sm font-semibold">Marking guide</legend>
-            <p className="text-xs text-ink-faint">For each point, list words that show the learner has it, with commas between them. A * at the end matches any ending: evaporat* also finds evaporation. For &quot;give any two&quot;, put | between words for the same idea and commas between ideas: each idea earns 1 mark, as in fish*|fishing, boat*|transport.</p>
+            <p className="text-xs text-ink-faint">For each point, list words that show the learner has it, with commas between them. A * at the end matches any ending: evaporat* also finds evaporation. For &quot;give any two&quot;, put | between words for the same idea and commas between ideas: each idea earns 1 mark, as in fish*|fishing, boat*|transport. If the question has two results, @total names the part that this result belongs to. A word after ! earns no marks, and heart*&amp;fast* needs both words in the same part of a sentence.</p>
             {points.map((p, i) => {
               const set = (change: Partial<Point>) => setPoints(points.map((x, j) => (j === i ? { ...x, ...change } : x)));
               return (

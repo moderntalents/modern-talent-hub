@@ -349,7 +349,7 @@ describe("Senior School", () => {
       [c + "sequences-and-series-4", "1,600/= and total 3100", 2], [c + "sequences-and-series-4", "3,200 and 6,300", 0],
       [c + "angles-in-a-circle-2", "140°", 1], [c + "angles-in-a-circle-4", "PRQ = 90° and PQR = 55°", 2], [c + "angles-in-a-circle-4", "90 degrees, 55 degrees", 2],
       [c + "permutations-combinations-and-probability-4", "3/8 x 2/7 = 6/56 and 5/8 x 4/7 = 20/56", 2], [c + "permutations-combinations-and-probability-4", "9/64 and 25/64", 0],
-      [c + "functions-and-differentiation-4", "v=3t^2-2, 10m/s", 2], [c + "functions-and-differentiation-4", "ds/dt = 3t² − 2 = 10 m/s", 2], [c + "functions-and-differentiation-4", "4 m", 0],
+      [c + "functions-and-differentiation-4", "v=3t^2+2, 14m/s", 2], [c + "functions-and-differentiation-4", "ds/dt = 3t² + 2 = 14 m/s", 2], [c + "functions-and-differentiation-4", "4 m", 0],
       [m + "variation-4", "k=30, cost = 12,000", 2], [m + "arithmetic-sequences-and-series-2", "−4", 1], [m + "arithmetic-sequences-and-series-2", "4", 0],
       [m + "arithmetic-sequences-and-series-4", "Sh 230 and Sh 1,400", 2], [m + "speed-and-relative-motion-2", "2 hours", 1],
       [m + "customs-duty-and-vat-2", "50,000", 1], [m + "customs-duty-and-vat-4", "250,000 and 125,000", 2], [m + "customs-duty-and-vat-4", "250,000 and 100,000", 1],
@@ -619,6 +619,75 @@ describe("Senior School", () => {
       if (!x) return [`no question ${k}`];
       const got = markAnswer(x.kind, key({ accepted: x.accepted, points: x.points, model_answer: x.model_answer }), { text }, x.marks, x.prompt).marks;
       return got === marks ? [] : [`${k}: ${text} = ${got}, not ${marks}`];
+    });
+    assert.deepEqual(wrong, []);
+  });
+  test("the faults that the quality review found stay corrected", () => {
+    // [question, answer, marks, whether a teacher should look (left out when it doesn't matter)]
+    const answers: [string, string, number, boolean?][] = [
+      ["g11-core-mathematics-sequences-and-series-4", "3,100 and 1,600", 0, true], ["g11-core-mathematics-sequences-and-series-4", "The total is 1,600 and the 5th week is 3,100", 0, true],
+      ["g11-core-mathematics-sequences-and-series-4", "The total is 3,100 and the 5th week is 1,600", 2, false], ["g11-core-mathematics-sequences-and-series-4", "5th week 1600 total 3100", 2, false],
+      ["g11-core-mathematics-angles-in-a-circle-4", "55 and 90", 0, true], ["g11-core-mathematics-angles-in-a-circle-4", "PQR = 55, PRQ = 90", 2, false], ["g11-core-mathematics-angles-in-a-circle-4", "PQR = 90, PRQ = 55", 0, true],
+      ["g11-core-mathematics-permutations-combinations-and-probability-4", "5/14 and 3/28", 0, true], ["g11-core-mathematics-permutations-combinations-and-probability-4", "blue 5/14, red 3/28", 2, false],
+      ["g11-core-mathematics-functions-and-differentiation-4", "3t squared + 2, 14", 2, false], ["g11-core-mathematics-functions-and-differentiation-4", "14 and 3t² + 2", 0, true],
+      ["g11-essential-mathematics-variation-4", "12,000 and 30", 0, true], ["g11-essential-mathematics-variation-4", "The cost is 12,000 and the constant is 30", 2, false],
+      ["g11-essential-mathematics-arithmetic-sequences-and-series-4", "1,400 and 230", 0, true], ["g11-essential-mathematics-arithmetic-sequences-and-series-4", "T10 = 50 + 180 = 230. S10 = 1400", 2, false],
+      ["g11-essential-mathematics-customs-duty-and-vat-4", "Import duty is 125,000 and excise duty is 250,000", 0, true], ["g11-essential-mathematics-customs-duty-and-vat-4", "Excise duty = 10% x (1,000,000 + import duty 250,000) = 125,000. Import duty = 250,000", 2, false],
+      ["g11-essential-mathematics-grouped-data-and-probability-4", "Red or green is 6/10 and not red is 7/10", 0, true], ["g11-essential-mathematics-grouped-data-and-probability-4", "Not red is 6/10. Red or green is 7/10", 2, false],
+      ["g11-chemistry-the-mole-4", "0.2 and 0.1", 0, true], ["g11-chemistry-the-mole-4", "The concentration is 0.2 moles per litre and the number of moles is 0.1", 2, false],
+      ["g11-physics-linear-and-projectile-motion-4", "16 m and 20 m", 0, true], ["g11-physics-linear-and-projectile-motion-4", "It lands 16 m away. The height is 20 m", 2, false], ["g11-physics-linear-and-projectile-motion-4", "The height is 16 m and it lands 20 m away", 0, true],
+      ["g12-core-mathematics-sets-4", "15 and 17", 0, true], ["g12-core-mathematics-sets-4", "Biology only: 32 − 17 = 15. Both: 17", 2, false],
+      ["g12-core-mathematics-binomial-expansion-4", "1.104 and 1 + 5x + 10x²", 0, true],
+      ["g12-core-mathematics-rates-of-work-and-mixtures-4", "9 and 360", 0, true], ["g12-core-mathematics-rates-of-work-and-mixtures-4", "9 days, 360 worker-hours", 2, false],
+      ["g12-core-mathematics-vectors-in-three-dimensions-4", "14 and (4, 6, 12)", 0, true], ["g12-core-mathematics-vectors-in-three-dimensions-4", "The magnitude of the vector is 14 and AB = 4i + 6j + 12k", 2, false],
+      ["g12-core-mathematics-standard-deviation-and-quartiles-4", "The mean is 5 and the standard deviation is 10", 0, true], ["g12-core-mathematics-standard-deviation-and-quartiles-4", "The standard deviation is 5 and the mean is 10", 2, false],
+      ["g12-core-mathematics-stationary-points-and-integration-4", "45 s and 3 m", 0, true], ["g12-core-mathematics-stationary-points-and-integration-4", "The greatest height is 45 m at t = 3", 2, false],
+      ["g12-essential-mathematics-sets-4", "6 and 20", 0, true], ["g12-essential-mathematics-sets-4", "6 drink neither and 20 drink tea only", 2, false],
+      ["g12-essential-mathematics-proportion-rates-of-work-and-mixtures-4", "130 and 1,950", 0, true], ["g12-essential-mathematics-proportion-rates-of-work-and-mixtures-4", "1 kg costs 130 and the total is 1,950", 2, false],
+      ["g12-essential-mathematics-linear-inequalities-4", "20 pens and KSh 12 left", 0, true], ["g12-essential-mathematics-linear-inequalities-4", "KSh 20 is left after buying 12 pens", 2, false],
+      ["g12-essential-mathematics-latitude-longitude-and-time-4", "1,800 and 10 am", 0, true], ["g12-essential-mathematics-latitude-longitude-and-time-4", "The distance is 1,800 nautical miles and the time is 10 a.m.", 2, false],
+      ["g12-essential-mathematics-interest-depreciation-and-hire-purchase-4", "4,700 and 23,200", 0, true], ["g12-essential-mathematics-interest-depreciation-and-hire-purchase-4", "It is 4,700 more. The total is 23,200", 2, false],
+      ["g12-essential-mathematics-quartiles-standard-deviation-and-probability-4", "12 and 24", 0, true], ["g12-essential-mathematics-quartiles-standard-deviation-and-probability-4", "Interquartile range 12, quartile deviation 24", 0, true],
+      ["g12-biology-genetics-4", "AS is 1/4 and SS is 1/2", 0, true], ["g12-biology-genetics-4", "AS is 1/2 and SS is 1/4", 2, false], ["g12-biology-genetics-4", "1/4 as one box in four is SS, and 1/2 for AS", 2, false],
+      ["g12-physics-newton-s-laws-and-momentum-4", "3,000 and 3", 0, true], ["g12-physics-newton-s-laws-and-momentum-4", "30/10 = 3, then force = 1,000 × 3 = 3,000 N", 2, false],
+      ["g12-physics-circular-motion-and-satellites-4", "18 and 9", 0, true], ["g12-physics-floating-and-sinking-4", "30 and 3", 0, true], ["g12-physics-floating-and-sinking-4", "Upthrust = 3 × 10 = 30 N, mass = 3 kg", 2, false],
+      ["g12-physics-thin-lenses-4", "15 and 3", 0, true], ["g12-business-studies-income-statement-4", "Cost of sales 80,000 and gross profit 120,000", 0, true],
+      ["g12-business-studies-income-statement-4", "Gross profit = 200,000 − 120,000 = 80,000 and cost of sales = 120,000", 2, false],
+      ["g12-business-studies-inflation-and-national-income-4", "200 dollars. Everyone is rich", 1], ["g12-business-studies-inflation-and-national-income-4", "Some are poor. It is 200 dollars", 2, false],
+      ["g11-english-nouns-adjectives-and-prepositions-4", "In spite of the fact that it rained, the game went on.", 2, false], ["g11-english-adverbs-and-phrases-4", "The main noun is under the mango tree and the phrase is chairs", 0, true],
+      ["g11-english-close-reading-and-clear-sentences-4", "Wanjiru does not like it because of the puddle", 2], ["g12-english-adjectives-and-determiners-4", "A boring speaker bores people but a bored speaker is tired of listening", 2],
+      ["g12-english-noun-clauses-and-adverbial-clauses-4", "The box was so heavy that no person could lift it.", 2, false], ["g12-english-noun-clauses-and-adverbial-clauses-4", "The box was so heavy that it could not be lifted.", 2, false],
+      ["g12-english-phrasal-verbs-and-verb-usage-4", "Put off means cancelled, called off means postponed", 0, true], ["g12-english-punctuation-linking-words-and-clear-writing-4", "Either Akinyi or Nekesa may have won", 2, false],
+      ["g11-kiswahili-aina-za-maneno-4", "Kitenzi kisaidizi ni maktabani na kielezi ni walikuwa", 0, true], ["g11-kiswahili-sehemu-za-sentensi-na-uakifishaji-4", "Kiima ni wameshinda kombe. Kiarifu ni wachezaji wetu", 0, true],
+      ["g11-kiswahili-uundaji-wa-maneno-na-visawe-4", "soma - mpishi, pika - msomaji", 0, true], ["g11-kiswahili-uundaji-wa-maneno-na-visawe-4", "Kutokana na pika: mpishi. Kutokana na soma: somo", 2, false],
+      ["g12-kiswahili-viwakilishi-viunganishi-vihusishi-na-vihisishi-4", "Kihisishi ni yeye. Kiwakilishi ni lo", 0, true], ["g12-kiswahili-hali-ya-masharti-na-ukanushaji-4", "Mvua haikustawi. Mimea haikunyesha", 0, true],
+      ["g11-biology-classification-of-living-things-4", "The first name starts with a small letter and the second with a capital letter. Do not underline it", 0], ["g11-biology-classification-of-living-things-4", "First name capital, second name small. Underline both", 2, false],
+      ["g11-biology-ecology-4", "Broad leaves and a thin stem", 0], ["g11-biology-growth-and-development-4", "A seed is not able to grow although there is water. Soak it", 2, false],
+      ["g12-biology-evolution-4", "Some had a change, so they did not die. They multiplied", 2, false],
+      ["g12-biology-support-in-plants-4", "It droops because the cells become turgid. After watering they are flaccid", 0, true], ["g12-biology-response-and-coordination-in-animals-4", "Her heart beats slower and her pupils become smaller", 0],
+      ["g12-biology-response-and-coordination-in-animals-4", "Her heart beats faster and her pupils become wider", 2, false], ["g12-biology-response-and-coordination-in-animals-4", "The heart rate increases and she breathes quickly", 2, false],
+      ["g11-chemistry-oxygen-nitrogen-and-hydrogen-4", "Oxygen boils off first because nitrogen has a lower boiling point", 0], ["g11-chemistry-oxygen-nitrogen-and-hydrogen-4", "Oxygen boils at a higher temperature, so nitrogen boils off first. It has a lower boiling point", 2, false],
+      ["g11-chemistry-hydrocarbons-4", "Ethane has a double bond and ethene has a single bond", 0, true], ["g12-chemistry-electrochemistry-4", "Copper loses electrons to zinc", 0], ["g12-chemistry-electrochemistry-4", "Zn, 1.1 V", 2, false],
+      ["g12-chemistry-nuclear-chemistry-4", "In fission nuclei join, and in fusion a nucleus splits", 0, true], ["g12-chemistry-nuclear-chemistry-4", "Fusion is when nuclei join and fission is when a nucleus splits", 2, false],
+      ["g11-physics-heat-transmission-4", "The vacuum reflects heat and the shiny walls stop conduction", 0, true], ["g11-physics-refraction-of-light-4", "Light goes from a less dense to a denser material and the angle is smaller than the critical angle", 0],
+      ["g11-physics-magnetic-effect-of-electric-current-4", "Steel loses its magnetism and soft iron keeps it", 0, true], ["g11-physics-magnetic-effect-of-electric-current-4", "Steel keeps its magnetism but soft iron loses it", 2, false],
+      ["g11-physics-electromagnetic-waves-and-x-rays-4", "Do not stay in the room and wear an apron", 2], ["g12-physics-heat-capacity-and-latent-heat-4", "Water on the skin evaporates using body heat", 2, false],
+      ["g12-physics-electromagnetic-induction-and-mains-electricity-4", "A high voltage gives more current and less heat", 1],
+      ["g11-history-and-citizenship-kenyan-responses-to-colonialism-4", "Poor weapons, and they fought alone without uniting", 2], ["g11-history-and-citizenship-kenyan-responses-to-colonialism-4", "They had better weapons than the British", 0],
+      ["g11-history-and-citizenship-human-rights-and-peace-building-2", "arbiter", 0], ["g12-history-and-citizenship-the-national-government-and-the-constitution-4", "Each arm does its own work, so no one has too much power", 2],
+      ["g11-geography-weathering-mass-wasting-and-soils-4", "Cut the trees and build more houses on the slope", 0], ["g11-geography-weathering-mass-wasting-and-soils-4", "Do not cut trees and do not build on slopes", 2],
+      ["g11-geography-the-water-cycle-and-rivers-4", "Soft rock lies over hard rock. The river erodes the hard rock faster", 0], ["g11-geography-transport-and-communication-4", "Calling relatives and sending money", 2, false], ["g11-geography-transport-and-communication-4", "Calling for help", 1],
+      ["g12-geography-wind-and-water-in-dry-areas-4", "Cut down the trees and keep more goats", 0], ["g12-geography-wind-and-water-in-dry-areas-4", "Plant trees and reduce the number of animals", 2, false], ["g12-geography-glaciation-4", "Volcanic heat", 0],
+      ["g11-business-studies-the-ledger-and-trial-balance-4", "Yes, it proves there are no mistakes", 0], ["g12-business-studies-statement-of-financial-position-4", "Money that customers owe the business", 0],
+      ["g12-business-studies-foreign-exchange-and-money-markets-4", "You can be conned and you can lose money", 2], ["g11-christian-religious-education-parables-of-jesus-4", "God hates sinners", 0],
+      ["g11-christian-religious-education-christian-views-on-work-money-and-leisure-4", "Make them work without rest and pay them little", 0], ["g12-islamic-religious-education-fabricated-and-selected-hadith-4", "Do not greet them, and make noise", 0],
+    ];
+    const both = [...eleven, ...twelve];
+    const wrong = answers.flatMap(([k, text, marks, look]) => {
+      const x = both.find((q) => q.key === k);
+      if (!x) return [`no question ${k}`];
+      const got = markAnswer(x.kind, key({ accepted: x.accepted, points: x.points, model_answer: x.model_answer }), { text }, x.marks, x.prompt);
+      return got.marks === marks && (look === undefined || got.review === look) ? [] : [`${k}: ${text} = ${got.marks}${got.review ? " (teacher)" : ""}, not ${marks}`];
     });
     assert.deepEqual(wrong, []);
   });
