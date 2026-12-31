@@ -302,7 +302,9 @@ export function littleResult(correct: number, total: number, subject: string | n
   const tip = /math/i.test(subject ?? "") ? "Count things together today: spoons, steps or mangoes. Let your child touch each one as you count."
     : /language/i.test(subject ?? "") ? "Point at things at home and say their names slowly together. Listen for the first sound of each word."
       : /environment/i.test(subject ?? "") ? "Talk about what you see around the home. Ask your child, \"What is it for?\""
-        : "Ask your child to tell you about one picture they liked.";
+        : /creative/i.test(subject ?? "") ? "Sing a song together, clap to it and move like an animal. Look for something red, blue or green at home."
+          : /religious/i.test(subject ?? "") ? "Talk about one kind thing you can do for someone today, and do it together."
+            : "Ask your child to tell you about one picture they liked.";
   return { stars: correct + 1, title, tip };
 }
 

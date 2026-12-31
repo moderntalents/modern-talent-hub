@@ -107,7 +107,7 @@ export default function PrivacyPolicyPage() {
           security records (for example, to limit repeated sign-up or password-reset requests) for up to a day.
         </li>
         <li>
-          A cookie or similar storage on your device that keeps you signed in, and one that remembers that you closed a notice.
+          A cookie or similar storage on your device that keeps you signed in, one that remembers that you closed a notice, and one that remembers if you chose CRE or IRE for a child in PP1 or PP2 (we do not save that choice with the child&apos;s account).
           We do not use advertising or tracking cookies.
         </li>
       </UL>

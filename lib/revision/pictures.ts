@@ -7,10 +7,15 @@ export const PICTURES = [
   "apple", "banana", "bed", "book", "bus", "cat", "chair", "cloud", "comb", "cow", "cup", "dog", "ear", "eye", "fire", "fish", "flower", "foot", "goat",
   "good morning", "good night", "goodbye", "hand", "hat", "hen", "key", "knife", "leaf", "moon", "mouth", "nose", "pencil", "plate", "pot", "rain", "roots",
   "shoe", "soap", "spoon", "stem", "sun", "table", "teeth", "thank you", "tongue", "toothbrush", "towel", "umbrella", "water", "wind",
+  "bell", "bend", "bible", "bin", "bird", "boat", "church", "clap", "crawl", "dates", "drum", "eating", "gift", "jump", "kaaba", "manger", "meeting a friend",
+  "mosque", "pray", "prayer mat", "qur'an", "rabbit", "rainbow", "run", "sheep", "shirt", "sit", "sleeping", "snake", "sneezing", "stone",
 ] as const;
 export type PictureName = (typeof PICTURES)[number];
-export const COLOURS = ["red", "blue", "green", "yellow"] as const;
+export const COLOURS = ["red", "blue", "green", "yellow", "orange", "black"] as const;
 export type Colour = (typeof COLOURS)[number];
+
+/** The first letters of the Arabic alphabet, and their names. */
+const ARABIC: Record<string, string> = { "ا": "alif", "ب": "ba", "ت": "ta", "ث": "tha", "ج": "jim", "ح": "ha", "خ": "kha", "د": "dal" };
 
 export type Token =
   | { t: "picture"; name: PictureName }
@@ -30,6 +35,7 @@ export function pictureOf(text: string): Token | null {
   const word = /^\*\*([a-z]{2,8})\*\*$/i.exec(s);
   if (word) return { t: "word", text: word[1] };
   if (/^(?:\d{1,2}|[a-z]{1,2}|[+?])$/i.test(s)) return { t: "sign", text: s };
+  if (Object.hasOwn(ARABIC, s)) return { t: "sign", text: s };
   const name = s.toLowerCase();
   if (has(PICTURES, name)) return { t: "picture", name };
   if (has(SHAPES, name)) return { t: "shape", name };
@@ -58,7 +64,7 @@ export function sayPicture(token: Token): string | null {
 /** The picture in words, for screen readers. */
 export function describePicture(token: Token): string {
   switch (token.t) {
-    case "sign": return token.text === "?" ? "an empty box" : token.text === "+" ? "and" : /^\d+$/.test(token.text) ? token.text : token.text.length > 1 ? `letters ${token.text.split("").join(" ")}` : `${token.text === token.text.toUpperCase() ? "big" : "small"} letter ${token.text}`;
+    case "sign": return Object.hasOwn(ARABIC, token.text) ? `the Arabic letter ${ARABIC[token.text]}` : token.text === "?" ? "an empty box" : token.text === "+" ? "and" : /^\d+$/.test(token.text) ? token.text : token.text.length > 1 ? `letters ${token.text.split("").join(" ")}` : `${token.text === token.text.toUpperCase() ? "big" : "small"} letter ${token.text}`;
     case "word": return `the word ${token.text}`;
     case "object": return Array.from({ length: token.count }, () => token.name).join(", ");
     default: return token.name;

@@ -1,5 +1,7 @@
 import "server-only";
 import { getSessionProfile } from "@/lib/auth";
+import { cookies } from "next/headers";
+import { FAITH_COOKIE, isFaith, type Faith } from "@/lib/revision/faith";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isGradeCode, type GradeCode } from "@/lib/education";
@@ -22,6 +24,12 @@ export async function studentGrade(userId: string, picked: string | undefined): 
   const { data } = await supabase.from("student_profiles").select("grade_code").eq("profile_id", userId).maybeSingle();
   const mine = isGradeCode(data?.grade_code) ? data.grade_code : null;
   return { grade: isGradeCode(picked) ? picked : mine, mine };
+}
+
+/** CRE or IRE for PP1 and PP2, as a grown-up chose it on this phone. */
+export async function chosenFaith(): Promise<Faith | null> {
+  const v = (await cookies()).get(FAITH_COOKIE)?.value;
+  return isFaith(v) ? v : null;
 }
 
 /** Null when the database doesn't have the Revision Centre yet, so the page can say so instead of failing. */

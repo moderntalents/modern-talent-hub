@@ -9,7 +9,9 @@ import type { createAdminClient } from "@/lib/supabase/admin";
 import { isGradeCode } from "@/lib/education";
 import { isUuid } from "@/lib/messages/rules";
 import { IMAGE_BUCKET, isFigure, isImagePath } from "@/lib/revision/figures";
+import { isReligious } from "@/lib/revision/faith";
 import { markAnswer } from "@/lib/revision/marking";
+import { isLittleGrade } from "@/lib/revision/speech";
 import {
   ASSESSMENT_KINDS, DIFFICULTIES, EXAM, KINDS, MINUTES_PER_QUESTION, endOfDay, friendlyRevisionError, isRevisionMissing, reasonOf,
   type AnswerKey, type Attempt, type CatalogueSubject, type Difficulty, type ManagedQuestion, type ManagedTopic, type Mode, type MyProgress,
@@ -88,6 +90,12 @@ export async function startAttempt(admin: Admin, studentId: string, input: Start
   if (!id(input?.requestId)) return fail("bad_mode");
   const { mode } = input;
   if (mode === "topic" ? !id(input.topicId) : mode === "assessment" ? !id(input.assessmentId) : !isGradeCode(input.grade)) return fail("bad_mode");
+  // PP1 and PP2 keep Christian and Islamic questions in one subject, so there only one topic, or a paper a teacher made, may be started.
+  if (mode !== "topic" && mode !== "assessment" && isLittleGrade(input.grade) && id(input.subjectId)) {
+    const found = await attempt("find subject", async () => ({ subject: (await getCatalogue(admin, input.grade!)).find((x) => x.id === input.subjectId) }));
+    if (!found.ok) return found;
+    if (isReligious(found.subject?.name)) return { ok: false, message: "Please choose CRE or IRE, and then a topic." };
+  }
   const count = mode === "exam" ? EXAM.questions : Math.min(50, Math.max(5, Math.round(Number(input.count)) || 10));
   const { data: allowed, error } = await admin.rpc("hit_rate_limit", {
     p_key: `revision:${studentId}`, p_max: START_LIMIT.max, p_window_seconds: START_LIMIT.seconds,

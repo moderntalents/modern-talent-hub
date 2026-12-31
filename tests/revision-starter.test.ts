@@ -46,6 +46,17 @@ describe("starter questions", () => {
     assert.deepEqual(rows, [{ n: 5, minutes: 8 }]); // a quarter of the 30 minutes for 20 questions, rounded up
   });
 
+  test("PP1 religious questions start by topic only, so CRE and IRE never mix", async () => {
+    const { rows: [q] } = await db.query<{ id: string; version: number; topic_id: string; subject_id: string }>(
+      "select q.id, q.version, q.topic_id, q.subject_id from revision_questions q join subjects s on s.id = q.subject_id where q.grade_code = 'PP1' and s.name = 'Religious Education Activities' limit 1");
+    assert.ok((await s.reviewQuestions(admin, ID.ADMIN, [{ id: q.id, version: q.version }], "approve", "")).ok);
+    for (const mode of ["quick", "exam", "timed"] as const) {
+      const r = await s.startAttempt(admin, ID.S1, { requestId: randomUUID(), mode, grade: "PP1", subjectId: q.subject_id, count: 5 });
+      assert.deepEqual(r, { ok: false, message: "Please choose CRE or IRE, and then a topic." }, mode);
+    }
+    assert.ok((await s.startAttempt(admin, ID.S1, { requestId: randomUUID(), mode: "topic", grade: "PP1", topicId: q.topic_id, count: 5 })).ok);
+  });
+
   test("a doubtful short answer waits for a teacher with the reason, and the teacher's mark counts", async () => {
     const q = (await db.query<{ id: string; version: number; topic_id: string }>("select id, version, topic_id from revision_questions where seed_key = 'g8-kiswahili-ushairi-4'")).rows[0];
     assert.ok((await s.reviewQuestions(admin, ID.ADMIN, [{ id: q.id, version: q.version }], "approve", "")).ok);

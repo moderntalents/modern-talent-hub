@@ -8,6 +8,7 @@ import { parseMath, parseRich, speakMath } from "@/lib/revision/math";
 import { describeFigure, isFigure } from "@/lib/revision/figures";
 import { describePicture, pictureOf, sayPicture } from "@/lib/revision/pictures";
 import { isLittleGrade, isYoungGrade, spokenQuestion, spokenText } from "@/lib/revision/speech";
+import { FAITHS, faithOf, isReligious, topicsFor } from "@/lib/revision/faith";
 import { cleanQuestion } from "@/lib/revision/service";
 import { durationText, littleResult, percentOf, type AnswerKey } from "@/lib/revision/rules";
 
@@ -21,9 +22,11 @@ describe("starter questions", () => {
       const g = `${q.grade} ${q.subject}`;
       groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
     }
-    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3);
-    for (const [g, topics] of groups) assert.equal(topics.size, 3, g);
-    for (const g of groups.keys()) assert.equal(all.filter((q) => `${q.grade} ${q.subject}` === g).length, 12, g);
+    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2);
+    // PP1 and PP2 have one religious subject, with three CRE and three IRE topics.
+    const times = (g: string) => (g.endsWith("Religious Education Activities") ? 2 : 1);
+    for (const [g, topics] of groups) assert.equal(topics.size, 3 * times(g), g);
+    for (const g of groups.keys()) assert.equal(all.filter((q) => `${q.grade} ${q.subject}` === g).length, 12 * times(g), g);
     assert.equal(new Set(all.map((q) => q.key)).size, all.length, "keys are unique");
     assert.equal(new Set(all.map((q) => `${q.grade}${q.topic}${q.prompt}${JSON.stringify(q.figure ?? null)}`)).size, all.length, "no question twice");
   });
@@ -238,7 +241,7 @@ describe("PP1 and PP2", () => {
   const little = starterQuestions().filter((q) => isLittleGrade(q.grade));
   const right = (q: (typeof little)[number]) => q.options!.find((o) => o.correct)!.text;
   test("every answer is a picture, and every question is short enough to listen to", () => {
-    assert.equal(little.length, 72);
+    assert.equal(little.length, 144);
     for (const q of little) {
       assert.equal(q.kind, "multiple_choice", q.key);
       for (const o of q.options!) assert.ok(pictureOf(o.text), `${q.key}: ${o.text}`);
@@ -250,7 +253,7 @@ describe("PP1 and PP2", () => {
     for (const q of little) {
       const f = q.figure;
       if (f?.type === "objects") assert.equal(right(q), String(f.groups.reduce((a, b) => a + b, 0) - (f.crossed ?? 0)), q.key);
-      if (f?.type === "row" && f.items.includes("+")) assert.equal(right(q), f.items[0] + f.items[2], q.key);
+      if (f?.type === "row" && f.items.includes("+") && f.items[0].length === 1) assert.equal(right(q), f.items[0] + f.items[2], q.key);
       if (f?.type === "row" && /different/.test(q.prompt)) assert.equal(f.items.filter((x) => x === right(q)).length, 1, q.key);
       if (/same one\.$/.test(q.prompt)) assert.deepEqual(f, { type: "row", items: [right(q)] }, q.key);
       if (/start with\?$/.test(q.prompt)) assert.ok(f?.type === "row" && f.items[0].startsWith(right(q)), q.key);
@@ -261,9 +264,22 @@ describe("PP1 and PP2", () => {
     assert.deepEqual(["cow", "good night", "7", "4 eggs", "1 egg", "3 mangoes", "b", "ba", "**cat**", "red"].map(say), ["cow", "good night", "7", "eggs", "eggs", "mangoes", null, null, null, "red"]);
     assert.equal(describePicture(pictureOf("2 eggs")!), "egg, egg");
     assert.equal(describePicture(pictureOf("G")!), "big letter G");
+    assert.equal(describePicture(pictureOf("ب")!), "the Arabic letter ba");
+    assert.equal(sayPicture(pictureOf("ب")!), null);
     for (const s of ["crocodile", "11 eggs", "0 eggs", "2 egg", "It is cold", "", "constructor"]) assert.equal(pictureOf(s), null, s);
     assert.ok(isFigure({ type: "row", items: ["cow", "?"] }));
     for (const items of [[], ["nothing"], Array(8).fill("cow"), "cow"]) assert.equal(isFigure({ type: "row", items }), false);
+  });
+  test("CRE and IRE are kept apart", () => {
+    const religious = little.filter((q) => isReligious(q.subject));
+    for (const f of FAITHS) assert.equal(religious.filter((q) => faithOf(q.strand) === f.id).length, 24, f.id);
+    const cre = topicsFor(little, "cre"), ire = topicsFor(little, "ire");
+    assert.deepEqual([cre.length, ire.length, topicsFor(little, null).length], [120, 120, 96]);
+    assert.ok(cre.every((q) => faithOf(q.strand) !== "ire") && ire.every((q) => faithOf(q.strand) !== "cre"));
+    // Nor does one ever appear inside the other's questions, even as a wrong answer.
+    const words = (q: (typeof little)[number]) => JSON.stringify([q.prompt, q.explanation, q.options, q.outcomes, q.topic]);
+    for (const q of religious) assert.doesNotMatch(words(q), faithOf(q.strand) === "cre" ? /allah|muslim|mosque|qur|kaaba|prayer mat|\beid\b|muhammad/i : /\bgod\b|christ|jesus|church|bible|manger|noah/i, q.key);
+    assert.deepEqual([faithOf("Creation"), faithOf("IREland"), topicsFor([{ subject: "Religious Education Activities", strand: "Creation" }], "cre").length], [null, null, 0]);
   });
   test("finishing always earns a star", () => {
     assert.deepEqual([littleResult(0, 5, null).stars, littleResult(5, 5, "Mathematical Activities").stars], [1, 6]);

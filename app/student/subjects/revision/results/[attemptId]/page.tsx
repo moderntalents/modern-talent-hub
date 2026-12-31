@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { getAttempt } from "@/lib/revision/service";
 import { revisionContext, whenReady } from "@/lib/revision/pages";
 import { durationText, encouragement, littleResult, markText, percentOf } from "@/lib/revision/rules";
+import { isReligious } from "@/lib/revision/faith";
 import { LITTLE_COUNT, isLittleGrade } from "@/lib/revision/speech";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,8 @@ export default async function ResultPage({ params }: { params: Promise<{ attempt
   if (a.status !== "submitted") redirect(`${BASE}/test/${a.id}`);
   if (isLittleGrade(a.grade_code)) {
     const r = littleResult(Number(a.correct_count), a.items.length, a.items[0]?.question.subject);
+    // CRE and IRE share a subject here, so playing again stays on the same topic.
+    const religious = a.items.some((i) => isReligious(i.question.subject));
     return (
       <div className="flex min-w-0 flex-col gap-5">
         <RevisionHeader back={{ href: `${BASE}?grade=${a.grade_code}`, label: "Revision & Practice" }} title={r.title} />
@@ -32,7 +35,7 @@ export default async function ResultPage({ params }: { params: Promise<{ attempt
           <p className="text-sm text-ink-soft">One star for each right answer, and one for finishing.</p>
         </Card>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
-          <StartButton choice={{ mode: "quick", grade: a.grade_code, subjectId: a.subject_id, count: LITTLE_COUNT }} className="w-full sm:w-auto">▶️ Play again</StartButton>
+          {(!religious || a.topic_id) && <StartButton choice={religious ? { mode: "topic", grade: a.grade_code, topicId: a.topic_id, count: LITTLE_COUNT } : { mode: "quick", grade: a.grade_code, subjectId: a.subject_id, count: LITTLE_COUNT }} className="w-full sm:w-auto">▶️ Play again</StartButton>}
           <LinkButton variant="outline" href={`${BASE}?grade=${a.grade_code}`}>Choose something else</LinkButton>
         </div>
         <Card className="flex flex-col gap-1"><h2 className="text-sm font-semibold">For the grown-up</h2><p className="text-sm text-ink-soft">{r.tip}</p></Card>
