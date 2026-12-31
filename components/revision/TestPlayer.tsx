@@ -7,9 +7,11 @@ import { Badge, Card, Input, Textarea } from "@/components/ui/Card";
 import { ErrorBanner } from "@/components/ui/EmptyState";
 import { saveTestAnswer, submitTest } from "@/lib/revision/actions";
 import { MAX_ANSWER, ORIGIN_LABEL, difficultyLabel, type Attempt, type Response } from "@/lib/revision/rules";
-import { isYoungGrade, speechLanguage, spokenQuestion } from "@/lib/revision/speech";
+import { pictureOf, sayPicture } from "@/lib/revision/pictures";
+import { isLittleGrade, isYoungGrade, speechLanguage, spokenQuestion } from "@/lib/revision/speech";
 import { Figure } from "./Figure";
-import { ReadAloud } from "./ReadAloud";
+import { Picture } from "./Picture";
+import { ReadAloud, speak } from "./ReadAloud";
 import { RichText } from "./RichText";
 
 const isAnswered = (r: Response) => r !== null && ("option" in r || r.text.trim() !== "");
@@ -144,6 +146,10 @@ export function TestPlayer({ attempt, secondsLeft }: { attempt: Attempt; seconds
   const last = index === items.length - 1;
   const locked = submitting || timeUp;
   const young = isYoungGrade(attempt.grade_code);
+  const little = isLittleGrade(attempt.grade_code);
+  // Every answer needs a picture; if one hasn't, the question is shown the ordinary way.
+  const pictures = little && q.options ? q.options.map((o) => pictureOf(o.text)) : [];
+  const tapping = pictures.length > 0 && pictures.every((p) => p !== null);
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -163,13 +169,28 @@ export function TestPlayer({ attempt, secondsLeft }: { attempt: Attempt; seconds
       <Card className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 ref={heading} tabIndex={-1} className="scroll-mt-28 font-head text-sm font-bold outline-none">Question {index + 1} of {items.length}</h2>
-          <div className="flex gap-1.5"><Badge>{difficultyLabel(q.difficulty)}</Badge><Badge>{item.marks} mark{item.marks === 1 ? "" : "s"}</Badge></div>
+          {!little && <div className="flex gap-1.5"><Badge>{difficultyLabel(q.difficulty)}</Badge><Badge>{item.marks} mark{item.marks === 1 ? "" : "s"}</Badge></div>}
         </div>
-        {young && <ReadAloud key={item.position} parts={spokenQuestion(q)} language={speechLanguage(q.subject)} />}
+        {young && <ReadAloud key={item.position} parts={spokenQuestion(q, little)} language={speechLanguage(q.subject)} little={little} />}
         <p id="prompt" className={`${young ? "text-xl" : "text-base"} font-medium leading-relaxed`}><RichText text={q.prompt} /></p>
         <Figure figure={q.figure} />
 
-        {q.options ? (
+        {q.options && tapping ? (
+          <div role="radiogroup" aria-labelledby="prompt" className="grid max-w-md grid-cols-2 gap-3">
+            {q.options.map((o, i) => {
+              const chosen = current !== null && "option" in current && current.option === o.id;
+              const word = sayPicture(pictures[i]!);
+              return (
+                <label key={o.id} className={`relative flex cursor-pointer items-center justify-center rounded-2xl border-4 bg-white p-2 focus-within:ring-4 focus-within:ring-brand-cyan-deep ${chosen ? "border-[var(--success)]" : "border-line hover:border-brand-cyan-deep"}`}>
+                  <input type="radio" name={`q-${item.position}`} checked={chosen} disabled={locked} className="sr-only"
+                    onClick={() => word && speak([word], speechLanguage(q.subject))} onChange={() => answer(item.position, { option: o.id }, false)} />
+                  <Picture token={pictures[i]!} className="aspect-square w-full max-w-36" />
+                  {chosen && <span aria-hidden="true" className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--success)] text-xl font-bold text-white">✓</span>}
+                </label>
+              );
+            })}
+          </div>
+        ) : q.options ? (
           <div role="radiogroup" aria-labelledby="prompt" className="flex flex-col gap-2">
             {q.options.map((o, i) => {
               const chosen = current !== null && "option" in current && current.option === o.id;
@@ -192,10 +213,10 @@ export function TestPlayer({ attempt, secondsLeft }: { attempt: Attempt; seconds
             {q.kind === "long_answer" && <p className="text-xs text-ink-faint">You get first marks straight away. A teacher may check this answer later.</p>}
           </div>
         )}
-        {isAnswered(current) && q.options && !locked && (
+        {isAnswered(current) && q.options && !locked && !little && (
           <button type="button" onClick={() => answer(item.position, null, false)} className="min-h-11 self-start text-xs font-semibold text-brand-cyan-deep">Clear my answer</button>
         )}
-        <p className="text-xs text-ink-faint">{q.subject} · {q.topic} · {ORIGIN_LABEL[q.origin]}{q.source ? `: ${q.source}` : ""}</p>
+        <p className={little ? "sr-only" : "text-xs text-ink-faint"}>{q.subject} · {q.topic} · {ORIGIN_LABEL[q.origin]}{q.source ? `: ${q.source}` : ""}</p>
       </Card>
 
       <div aria-live="polite" className="min-h-4 text-xs">
@@ -210,13 +231,13 @@ export function TestPlayer({ attempt, secondsLeft }: { attempt: Attempt; seconds
       <div className="grid grid-cols-2 gap-3">
         <Button type="button" variant="outline" disabled={index === 0 || locked} onClick={() => go(index - 1)}>← Previous</Button>
         {last ? (
-          <Button type="button" loading={submitting} disabled={timeUp} onClick={() => dialog.current?.showModal()}>Finish test</Button>
+          <Button type="button" loading={submitting} disabled={timeUp} onClick={() => (little && answered === items.length ? void submit() : dialog.current?.showModal())}>{little ? "Finish ⭐" : "Finish test"}</Button>
         ) : (
           <Button type="button" disabled={locked} onClick={() => go(index + 1)}>Next →</Button>
         )}
       </div>
 
-      <Card className="flex flex-col gap-3">
+      {!little && <Card className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold">All questions</h2>
         <div className="flex flex-wrap gap-2">
           {items.map((i, n) => {
@@ -230,7 +251,7 @@ export function TestPlayer({ attempt, secondsLeft }: { attempt: Attempt; seconds
           })}
         </div>
         {!last && <Button type="button" variant="outline" loading={submitting} disabled={timeUp} onClick={() => dialog.current?.showModal()}>Finish test</Button>}
-      </Card>
+      </Card>}
 
       <dialog ref={dialog} aria-labelledby="finish-title" className="m-auto w-[min(92vw,26rem)] rounded-[var(--radius-brand)] border border-line bg-surface p-5 text-ink backdrop:bg-black/50">
         <h2 id="finish-title" className="font-head text-lg font-extrabold">Hand in your test?</h2>

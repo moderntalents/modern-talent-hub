@@ -1,13 +1,12 @@
 // Diagrams, tables and pictures that can go with a question. Drawn by components/revision/Figure.tsx.
 // Everything is described as plain data, so a diagram can never carry code into a page.
 
+import { describePicture, pictureOf } from "@/lib/revision/pictures";
+import { OBJECTS, SHAPES, type ObjectName, type Shape } from "@/lib/revision/shapes";
+
 export const DRAWINGS = ["plant", "circuit", "lever", "cell"] as const;
 export type Drawing = (typeof DRAWINGS)[number];
-// Simple pictures for the youngest classes.
-export const OBJECTS = ["mango", "ball", "egg", "star", "stick"] as const;
-export type ObjectName = (typeof OBJECTS)[number];
-export const SHAPES = ["circle", "square", "rectangle", "triangle", "oval"] as const;
-export type Shape = (typeof SHAPES)[number];
+export { OBJECTS, SHAPES, type ObjectName, type Shape } from "@/lib/revision/shapes";
 export const COINS = [1, 5, 10, 20] as const;
 export const NOTES = [50, 100, 200, 500, 1000] as const;
 
@@ -29,6 +28,8 @@ export type Figure =
   | { type: "clock"; hour: number; minute: number }
   /** Kenyan money, drawn simply: 1, 5, 10 and 20 are coins, larger amounts are notes. */
   | { type: "money"; amounts: number[] }
+  /** Pictures, letters or numbers side by side, named as in lib/revision/pictures.ts. "?" is an empty box. */
+  | { type: "row"; items: string[] }
   | { type: "image"; path: string; alt: string };
 
 const str = (v: unknown, max = 60): v is string => typeof v === "string" && v.trim() !== "" && v.length <= max;
@@ -80,6 +81,8 @@ export function isFigure(v: unknown): v is Figure {
       return whole(f.hour, 1, 12) && whole(f.minute, 0, 59);
     case "money":
       return Array.isArray(f.amounts) && f.amounts.length >= 1 && f.amounts.length <= 8 && f.amounts.every((n) => ([...COINS, ...NOTES] as unknown[]).includes(n));
+    case "row":
+      return strings(f.items, 1, 7, 20) && f.items.every((s) => pictureOf(s) !== null);
     case "image":
       return isImagePath(f.path) && str(f.alt, 300);
     default:
@@ -115,6 +118,7 @@ export function describeFigure(f: Figure): string {
     case "shapes": return `Picture of ${f.shapes.map((s) => SHAPE_WORDS[s]).join(", then ")}`;
     case "clock": return `Clock. The short hand is ${handAt(f.hour, f.minute)}. The long hand is ${f.minute % 5 === 0 ? `at ${f.minute / 5 || 12}` : `${f.minute} small marks after 12`}`;
     case "money": return `Kenyan money: ${f.amounts.map((n) => `${n} shilling ${n < 50 ? "coin" : "note"}`).join(", ")}`;
+    case "row": return `${f.items.length > 1 ? "Pictures in a row" : "Picture"}: ${f.items.map((s) => describePicture(pictureOf(s)!)).join("; ")}`;
     case "image": return f.alt;
   }
 }

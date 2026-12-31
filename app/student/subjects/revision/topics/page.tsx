@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { GradeTabs, LevelBadge, NotReady, RevisionHeader, pill, subjectIcon } from "@/components/revision/shared";
+import { StartButton } from "@/components/revision/StartButton";
 import { LinkButton } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { gradeLabel } from "@/lib/education";
 import { isUuid } from "@/lib/messages/rules";
 import { getCatalogue, getTopics } from "@/lib/revision/service";
+import { LITTLE_COUNT, isLittleGrade } from "@/lib/revision/speech";
 import { one, revisionContext, studentGrade, whenReady, type Search } from "@/lib/revision/pages";
 import type { TopicRow } from "@/lib/revision/rules";
 
@@ -18,6 +20,7 @@ export default async function TopicsPage({ searchParams }: { searchParams: Searc
   const { userId, admin } = await revisionContext();
   const { grade, mine } = await studentGrade(userId, one(sp.grade));
   if (!grade) return <div className="flex flex-col gap-4"><RevisionHeader back={{ href: BASE, label: "Revision & Practice" }} title="Topics" /><GradeTabs grade={null} href={(g) => `${BASE}/topics?grade=${g}`} /></div>;
+  const little = isLittleGrade(grade);
   const wanted = one(sp.subject);
   const data = await whenReady(() => Promise.all([getCatalogue(admin, grade), getTopics(admin, userId, grade, isUuid(wanted) ? wanted! : null)]));
   if (!data) return <NotReady title="Topics" />;
@@ -38,7 +41,7 @@ export default async function TopicsPage({ searchParams }: { searchParams: Searc
         <Link href={`${BASE}/topics?grade=${grade}`} aria-current={!subject ? "page" : undefined} className={pill(!subject)}>All subjects</Link>
         {subjects.map((s) => <Link key={s.id} href={`${BASE}/topics?grade=${grade}&subject=${s.id}`} aria-current={s === subject ? "page" : undefined} className={pill(s === subject)}>{s.name}</Link>)}
       </nav>
-      {subject && (
+      {subject && !little && (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <LinkButton href={`${BASE}/start?mode=quick&grade=${grade}&subject=${subject.id}`}>⚡ Quick practice</LinkButton>
           <LinkButton variant="outline" href={`${BASE}/start?mode=timed&grade=${grade}&subject=${subject.id}`}>⏱️ Timed test</LinkButton>
@@ -54,11 +57,11 @@ export default async function TopicsPage({ searchParams }: { searchParams: Searc
               <li key={t.id}>
                 <Card className="flex h-full flex-col gap-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0"><p className="font-semibold">{t.name}</p><p className="text-xs text-ink-faint">{t.sub_strand} · {t.questions} question{t.questions === 1 ? "" : "s"}{t.percent === null ? "" : ` · your score ${t.percent}%`}</p></div>
-                    <LevelBadge level={t.level} />
+                    <div className="min-w-0"><p className="font-semibold">{t.name}</p><p className="text-xs text-ink-faint">{t.sub_strand} · {t.questions} question{t.questions === 1 ? "" : "s"}{t.percent === null || little ? "" : ` · your score ${t.percent}%`}</p></div>
+                    {!little && <LevelBadge level={t.level} />}
                   </div>
                   {t.outcomes.length > 0 && <ul className="list-disc pl-5 text-xs text-ink-soft">{t.outcomes.map((o) => <li key={o}>{o}</li>)}</ul>}
-                  <div className="mt-auto"><LinkButton variant="outline" compact href={`${BASE}/start?mode=topic&grade=${grade}&topic=${t.id}`} ariaLabel={`Practise ${t.name}`}>Practise</LinkButton></div>
+                  <div className="mt-auto">{little ? <StartButton variant="outline" choice={{ mode: "topic", grade, topicId: t.id, count: LITTLE_COUNT }}>▶️ Play</StartButton> : <LinkButton variant="outline" compact href={`${BASE}/start?mode=topic&grade=${grade}&topic=${t.id}`} ariaLabel={`Practise ${t.name}`}>Practise</LinkButton>}</div>
                 </Card>
               </li>
             ))}

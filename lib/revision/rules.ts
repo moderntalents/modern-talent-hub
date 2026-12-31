@@ -296,6 +296,16 @@ export function encouragement(percent: number): { title: string; text: string } 
   return { title: "Every try helps you learn 🌱", text: "Read each explanation slowly, then use Practise Again. Many students improve on the next try." };
 }
 
+/** For PP1 and PP2: a star for each right answer and one for finishing, kind words, and something to do together. */
+export function littleResult(correct: number, total: number, subject: string | null | undefined): { stars: number; title: string; tip: string } {
+  const title = correct === total ? "Wow! You got them all!" : correct * 2 >= total ? "Well done!" : "Good try! Let's play again.";
+  const tip = /math/i.test(subject ?? "") ? "Count things together today: spoons, steps or mangoes. Let your child touch each one as you count."
+    : /language/i.test(subject ?? "") ? "Point at things at home and say their names slowly together. Listen for the first sound of each word."
+      : /environment/i.test(subject ?? "") ? "Talk about what you see around the home. Ask your child, \"What is it for?\""
+        : "Ask your child to tell you about one picture they liked.";
+  return { stars: correct + 1, title, tip };
+}
+
 const MESSAGES: Record<string, string> = {
   not_allowed: "You don't have permission to do that.",
   not_teacher: "Only an approved teacher can be given question access.",

@@ -29,7 +29,7 @@ export function NotReady({ title = "Revision & Practice" }: { title?: string }) 
   );
 }
 
-const SCHOOL_GRADES = GRADE_OPTIONS.filter((g) => g.code.startsWith("G"));
+const SCHOOL_GRADES = GRADE_OPTIONS.filter((g) => g.code !== "PG");
 
 export function GradeTabs({ grade, mine, href }: { grade: GradeCode | null; mine?: GradeCode | null; href: (grade: string) => string }) {
   return (

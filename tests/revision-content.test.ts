@@ -6,21 +6,22 @@ import { starterQuestions } from "@/lib/revision/starter";
 import { hasKeyword, markAnswer, normalise } from "@/lib/revision/marking";
 import { parseMath, parseRich, speakMath } from "@/lib/revision/math";
 import { describeFigure, isFigure } from "@/lib/revision/figures";
-import { isYoungGrade, spokenQuestion, spokenText } from "@/lib/revision/speech";
+import { describePicture, pictureOf, sayPicture } from "@/lib/revision/pictures";
+import { isLittleGrade, isYoungGrade, spokenQuestion, spokenText } from "@/lib/revision/speech";
 import { cleanQuestion } from "@/lib/revision/service";
-import { durationText, percentOf, type AnswerKey } from "@/lib/revision/rules";
+import { durationText, littleResult, percentOf, type AnswerKey } from "@/lib/revision/rules";
 
 const key = (k: Partial<AnswerKey>): AnswerKey => ({ option: null, accepted: [], points: [], model_answer: null, explanation: "", common_mistake: null, ...k });
 
 describe("starter questions", () => {
   const all = starterQuestions();
-  test("cover the main subjects of Grades 1 to 9, with three topics each", () => {
+  test("cover the main subjects of PP1 to Grade 9, with three topics each", () => {
     const groups = new Map<string, Set<string>>();
     for (const q of all) {
       const g = `${q.grade} ${q.subject}`;
       groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
     }
-    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3);
+    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3);
     for (const [g, topics] of groups) assert.equal(topics.size, 3, g);
     for (const g of groups.keys()) assert.equal(all.filter((q) => `${q.grade} ${q.subject}` === g).length, 12, g);
     assert.equal(new Set(all.map((q) => q.key)).size, all.length, "keys are unique");
@@ -230,5 +231,42 @@ describe("Grades 1 to 3", () => {
     assert.equal(spokenText("A well-known boy, 3 - 1."), "A well-known boy, 3 take away 1.");
     assert.deepEqual(spokenQuestion({ kind: "multiple_choice", subject: "English", prompt: "I ____ a girl.", options: [{ id: "x", text: "am" }, { id: "y", text: "is" }] }), ["I blank a girl.", "A. am", "B. is"]);
     assert.ok(isYoungGrade("G3") && !isYoungGrade("G4"));
+  });
+});
+
+describe("PP1 and PP2", () => {
+  const little = starterQuestions().filter((q) => isLittleGrade(q.grade));
+  const right = (q: (typeof little)[number]) => q.options!.find((o) => o.correct)!.text;
+  test("every answer is a picture, and every question is short enough to listen to", () => {
+    assert.equal(little.length, 72);
+    for (const q of little) {
+      assert.equal(q.kind, "multiple_choice", q.key);
+      for (const o of q.options!) assert.ok(pictureOf(o.text), `${q.key}: ${o.text}`);
+      for (const s of q.prompt.split(/(?<=[.?!:])\s+/)) assert.ok(s.split(/\s+/).length <= 13, `${q.key}: ${s}`);
+      assert.equal(spokenQuestion({ kind: q.kind, subject: q.subject, prompt: q.prompt, options: [] }, true).length, 1);
+    }
+  });
+  test("counting pictures, and sorting out the row, have the right answer", () => {
+    for (const q of little) {
+      const f = q.figure;
+      if (f?.type === "objects") assert.equal(right(q), String(f.groups.reduce((a, b) => a + b, 0) - (f.crossed ?? 0)), q.key);
+      if (f?.type === "row" && f.items.includes("+")) assert.equal(right(q), f.items[0] + f.items[2], q.key);
+      if (f?.type === "row" && /different/.test(q.prompt)) assert.equal(f.items.filter((x) => x === right(q)).length, 1, q.key);
+      if (/same one\.$/.test(q.prompt)) assert.deepEqual(f, { type: "row", items: [right(q)] }, q.key);
+      if (/start with\?$/.test(q.prompt)) assert.ok(f?.type === "row" && f.items[0].startsWith(right(q)), q.key);
+    }
+  });
+  test("a tap says a picture's name, but never counts or spells for the child", () => {
+    const say = (s: string) => sayPicture(pictureOf(s)!);
+    assert.deepEqual(["cow", "good night", "7", "4 eggs", "1 egg", "3 mangoes", "b", "ba", "**cat**", "red"].map(say), ["cow", "good night", "7", "eggs", "eggs", "mangoes", null, null, null, "red"]);
+    assert.equal(describePicture(pictureOf("2 eggs")!), "egg, egg");
+    assert.equal(describePicture(pictureOf("G")!), "big letter G");
+    for (const s of ["crocodile", "11 eggs", "0 eggs", "2 egg", "It is cold", "", "constructor"]) assert.equal(pictureOf(s), null, s);
+    assert.ok(isFigure({ type: "row", items: ["cow", "?"] }));
+    for (const items of [[], ["nothing"], Array(8).fill("cow"), "cow"]) assert.equal(isFigure({ type: "row", items }), false);
+  });
+  test("finishing always earns a star", () => {
+    assert.deepEqual([littleResult(0, 5, null).stars, littleResult(5, 5, "Mathematical Activities").stars], [1, 6]);
+    assert.ok(isLittleGrade("PP2") && !isLittleGrade("G1") && !isLittleGrade(null));
   });
 });

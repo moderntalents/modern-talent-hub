@@ -156,7 +156,7 @@ export function QuestionEditor({ question, topics, base, admin, topicId }: { que
         {official && <Field label="Which paper, and what permission does MTH have?" htmlFor="source"><Input id="source" required value={source} maxLength={500} onChange={(e) => setSource(e.target.value)} /></Field>}
       </Card>
       <div className="flex min-w-0 flex-col gap-4">
-        <Card className="flex flex-col gap-3 lg:sticky lg:top-4"><h2 className="font-head text-base font-bold">How it will look</h2>{prompt ? <QuestionBody q={data} /> : <p className="text-sm text-ink-faint">Start typing the question.</p>}</Card>
+        <Card className="flex flex-col gap-3 lg:sticky lg:top-4"><h2 className="font-head text-base font-bold">How it will look</h2>{prompt ? <QuestionBody q={data} grade={topics.find((t) => t.id === topic)?.grade_code} /> : <p className="text-sm text-ink-faint">Start typing the question.</p>}</Card>
         <Notice message={message} />
         <Button type="submit" loading={pending} disabled={figureProblem !== null}>Save and send for approval</Button>
         {question?.status === "approved" && <p className="text-xs text-ink-faint">Students stop getting this question until the change is approved.</p>}

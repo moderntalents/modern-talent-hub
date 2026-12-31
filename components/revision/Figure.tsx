@@ -1,4 +1,5 @@
-import { IMAGE_BUCKET, describeFigure, isFigure, type Drawing, type Figure as FigureData, type ObjectName, type Shape } from "@/lib/revision/figures";
+import { IMAGE_BUCKET, describeFigure, isFigure, type Drawing, type Figure as FigureData } from "@/lib/revision/figures";
+import { FlatShape, PictureRow, Thing } from "./Picture";
 
 // Draws the diagram, table or picture that goes with a question. Colours come from the brand tokens, so
 // drawings work in light and dark mode.
@@ -93,29 +94,6 @@ function Artwork({ name }: { name: Drawing }) {
 
 const SIZE: Record<Drawing, [number, number]> = { plant: [270, 205], circuit: [290, 190], lever: [285, 145], cell: [300, 185] };
 
-/** One thing to count, in a 30 by 30 square. */
-function Thing({ item }: { item: ObjectName }) {
-  const edge = { stroke: "var(--ink)", strokeWidth: 1.5 } as const;
-  switch (item) {
-    case "mango": return <><path d="M15 6 q-1 -4 3 -5" fill="none" {...edge} /><path d="M15 6 C25 4 28 14 24 21 C20 28 9 28 5 21 C2 14 6 6 15 6 Z" fill="var(--orange)" {...edge} /><path d="M16 5 q7 -5 10 0 q-5 4 -10 0 Z" fill="var(--success)" /></>;
-    case "ball": return <><circle cx="15" cy="15" r="12" fill="var(--cyan)" {...edge} /><path d="M3 15 H27 M15 3 q-9 12 0 24 M15 3 q9 12 0 24" fill="none" {...edge} /></>;
-    case "egg": return <path d="M15 3 C22 3 26 13 26 18 C26 24 21 28 15 28 C9 28 4 24 4 18 C4 13 8 3 15 3 Z" fill="var(--warning-tint)" {...edge} />;
-    case "star": return <path d="M15 2 L18.8 11 L28 11.6 L21 17.8 L23.2 27 L15 22 L6.8 27 L9 17.8 L2 11.6 L11.2 11 Z" fill="var(--selected)" {...edge} />;
-    case "stick": return <rect x="12" y="2" width="6" height="26" rx="3" fill="var(--orange-deep)" {...edge} />;
-  }
-}
-
-/** One flat shape, in a 60 by 60 square. */
-function FlatShape({ shape }: { shape: Shape }) {
-  const look = { fill: "var(--info-tint)", stroke: "var(--ink)", strokeWidth: 2.5 } as const;
-  switch (shape) {
-    case "circle": return <circle cx="30" cy="30" r="24" {...look} />;
-    case "square": return <rect x="8" y="8" width="44" height="44" {...look} />;
-    case "rectangle": return <rect x="3" y="15" width="54" height="30" {...look} />;
-    case "triangle": return <path d="M30 6 L55 52 H5 Z" {...look} />;
-    case "oval": return <ellipse cx="30" cy="30" rx="27" ry="16" {...look} />;
-  }
-}
 
 function draw(f: FigureData) {
   const title = describeFigure(f);
@@ -288,6 +266,8 @@ function draw(f: FigureData) {
           ))}
         </div>
       );
+    case "row":
+      return <PictureRow items={f.items} title={title} />;
     case "image":
       // eslint-disable-next-line @next/next/no-img-element -- already small; checked and stored by us
       return <img src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${IMAGE_BUCKET}/${f.path}`} alt={f.alt} loading="lazy" className="max-h-80 max-w-full rounded-xl" />;

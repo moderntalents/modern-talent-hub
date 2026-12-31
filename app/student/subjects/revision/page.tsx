@@ -7,6 +7,7 @@ import { Badge, Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { gradeLabel } from "@/lib/education";
 import { getCatalogue, getMyAssignments, getMyProgress } from "@/lib/revision/service";
+import { LITTLE_COUNT, isLittleGrade } from "@/lib/revision/speech";
 import { one, revisionContext, studentGrade, whenReady, type Search } from "@/lib/revision/pages";
 
 export const dynamic = "force-dynamic";
@@ -79,6 +80,27 @@ export default async function RevisionHome({ searchParams }: { searchParams: Sea
 
       {!grade ? (
         <EmptyState title="Which grade are you in?" description="Pick a grade above to start practising." />
+      ) : isLittleGrade(grade) ? (
+        <section aria-labelledby="play-title" className="flex flex-col gap-3">
+          <h2 id="play-title" className="font-head text-lg font-extrabold">{gradeLabel(grade)}: tap and learn</h2>
+          <p className="rounded-xl bg-surface-2 px-4 py-3 text-sm text-ink-soft"><span className="font-semibold">For the grown-up:</span> sit together and turn the sound up. The phone reads each question and your child taps a picture. There are only {LITTLE_COUNT} questions and no clock.</p>
+          {ready.length === 0 && <EmptyState title={`${gradeLabel(grade)} questions are coming soon`} description="We are adding questions for more grades. Try another grade above for now." />}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {ready.map((s) => (
+              <Card key={s.id} className="flex h-full flex-col gap-3">
+                <div className="flex items-center gap-3">
+                  <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-3xl" style={{ background: `color-mix(in srgb, ${subjectColour(s.color)} 20%, transparent)` }}>{subjectIcon(s.name)}</span>
+                  <p className="min-w-0 font-semibold leading-tight">{s.name}</p>
+                </div>
+                <div className="mt-auto flex flex-col gap-2">
+                  <StartButton choice={{ mode: "quick", grade, subjectId: s.id, count: LITTLE_COUNT }} className="w-full">▶️ Play</StartButton>
+                  <LinkButton variant="outline" compact href={`${BASE}/topics?${g}&subject=${s.id}`} ariaLabel={`Topics in ${s.name}`}>Choose a topic</LinkButton>
+                </div>
+              </Card>
+            ))}
+          </div>
+          <LinkButton variant="outline" href={`${BASE}/results`}>🏆 What we have done</LinkButton>
+        </section>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
