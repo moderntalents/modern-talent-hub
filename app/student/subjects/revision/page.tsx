@@ -8,6 +8,7 @@ import { Badge, Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { gradeLabel } from "@/lib/education";
 import { getCatalogue, getMyAssignments, getMyProgress } from "@/lib/revision/service";
+import { byPathway, mathsFor } from "@/lib/revision/rules";
 import { FAITHS, isReligious } from "@/lib/revision/faith";
 import { LITTLE_COUNT, isLittleGrade } from "@/lib/revision/speech";
 import { chosenFaith, one, revisionContext, studentGrade, whenReady, type Search } from "@/lib/revision/pages";
@@ -27,9 +28,28 @@ export default async function RevisionHome({ searchParams }: { searchParams: Sea
   const chosen = await chosenFaith();
   const g = `grade=${grade}`;
   const faith = isLittleGrade(grade) ? FAITHS.find((f) => f.id === chosen) : undefined;
+  const senior = grade === "G10" || grade === "G11" || grade === "G12";
   const ready = subjects.filter((s) => s.questions > 0);
   const weak = progress.topics.filter((t) => t.grade === grade && t.percent < 80);
   const unfinished = progress.unfinished[0];
+
+  const subjectCard = (s: (typeof subjects)[number]) => {
+    const p = progress.subjects.find((x) => x.id === s.id);
+    const card = (
+      <Card className={`flex h-full flex-col gap-3 ${s.questions ? "hover:border-brand-cyan-deep" : "bg-surface-2"}`}>
+        <div className="flex items-center gap-3">
+          <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl" style={{ background: `color-mix(in srgb, ${subjectColour(s.color)} 20%, transparent)` }}>{subjectIcon(s.name)}</span>
+          <div className="min-w-0">
+            <p className="font-semibold leading-tight">{s.name}</p>
+            <p className="text-xs text-ink-faint">{s.questions ? `${s.topics} topic${s.topics === 1 ? "" : "s"} · ${s.questions} question${s.questions === 1 ? "" : "s"}` : "Coming soon"}</p>
+            {mathsFor(s.name) && <p className="text-xs text-ink-soft">{mathsFor(s.name)}</p>}
+          </div>
+        </div>
+        {p && <div className="flex items-center gap-2"><PercentBar percent={p.percent} colour={subjectColour(s.color)} label={s.name} /><span className="keep-words text-xs font-semibold">{p.percent}%</span></div>}
+      </Card>
+    );
+    return s.questions ? <Link key={s.id} href={`${BASE}/topics?${g}&subject=${s.id}`} className="block">{card}</Link> : <div key={s.id}>{card}</div>;
+  };
 
   const tiles = [
     { href: "#subjects", icon: "📚", title: "Browse Subjects", text: "Pick a subject", colour: "var(--cyan)" },
@@ -134,24 +154,17 @@ export default async function RevisionHome({ searchParams }: { searchParams: Sea
           <section id="subjects" aria-labelledby="subjects-title" className="flex scroll-mt-20 flex-col gap-3">
             <h2 id="subjects-title" className="font-head text-lg font-extrabold">{gradeLabel(grade)} subjects</h2>
             {ready.length === 0 && <EmptyState title={`${gradeLabel(grade)} questions are coming soon`} description="We are adding questions for more grades. Try another grade above for now." />}
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {subjects.map((s) => {
-                const p = progress.subjects.find((x) => x.id === s.id);
-                const card = (
-                  <Card className={`flex h-full flex-col gap-3 ${s.questions ? "hover:border-brand-cyan-deep" : "bg-surface-2"}`}>
-                    <div className="flex items-center gap-3">
-                      <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl" style={{ background: `color-mix(in srgb, ${subjectColour(s.color)} 20%, transparent)` }}>{subjectIcon(s.name)}</span>
-                      <div className="min-w-0">
-                        <p className="font-semibold leading-tight">{s.name}</p>
-                        <p className="text-xs text-ink-faint">{s.questions ? `${s.topics} topic${s.topics === 1 ? "" : "s"} · ${s.questions} question${s.questions === 1 ? "" : "s"}` : "Coming soon"}</p>
-                      </div>
-                    </div>
-                    {p && <div className="flex items-center gap-2"><PercentBar percent={p.percent} colour={subjectColour(s.color)} label={s.name} /><span className="keep-words text-xs font-semibold">{p.percent}%</span></div>}
-                  </Card>
-                );
-                return s.questions ? <Link key={s.id} href={`${BASE}/topics?${g}&subject=${s.id}`} className="block">{card}</Link> : <div key={s.id}>{card}</div>;
-              })}
-            </div>
+            {senior ? (
+              <>
+                {byPathway(ready).map((group) => (
+                  <section key={group.name} aria-label={group.name} className="flex flex-col gap-2">
+                    <h3 className="font-head text-base font-bold">{group.name}</h3>
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{group.subjects.map(subjectCard)}</div>
+                  </section>
+                ))}
+                {ready.length > 0 && ready.length < subjects.length && <p className="text-sm text-ink-soft"><span className="font-semibold">Coming soon:</span> {subjects.filter((s) => !s.questions).map((s) => s.name).join(", ")}.</p>}
+              </>
+            ) : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{subjects.map(subjectCard)}</div>}
           </section>
         </>
       )}

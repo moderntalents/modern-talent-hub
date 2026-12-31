@@ -10,21 +10,21 @@ import { describePicture, pictureOf, sayPicture } from "@/lib/revision/pictures"
 import { isLittleGrade, isYoungGrade, spokenQuestion, spokenText } from "@/lib/revision/speech";
 import { FAITHS, faithOf, isReligious, topicsFor } from "@/lib/revision/faith";
 import { cleanQuestion } from "@/lib/revision/service";
-import { durationText, littleResult, percentOf, type AnswerKey } from "@/lib/revision/rules";
+import { byPathway, durationText, littleResult, mathsFor, percentOf, type AnswerKey } from "@/lib/revision/rules";
 
 const key = (k: Partial<AnswerKey>): AnswerKey => ({ option: null, accepted: [], points: [], model_answer: null, explanation: "", common_mistake: null, ...k });
 
 describe("starter questions", () => {
   const all = starterQuestions();
-  test("cover the main subjects of PP1 to Grade 9, with three topics each", () => {
+  test("cover the main subjects of PP1 to Grade 10, with three topics each, or six in Senior School", () => {
     const groups = new Map<string, Set<string>>();
     for (const q of all) {
       const g = `${q.grade} ${q.subject}`;
       groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
     }
-    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2);
+    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 4);
     // PP1 and PP2 have one religious subject, with three CRE and three IRE topics.
-    const times = (g: string) => (g.endsWith("Religious Education Activities") ? 2 : 1);
+    const times = (g: string) => (g.endsWith("Religious Education Activities") || g.startsWith("G10 ") ? 2 : 1);
     for (const [g, topics] of groups) assert.equal(topics.size, 3 * times(g), g);
     for (const g of groups.keys()) assert.equal(all.filter((q) => `${q.grade} ${q.subject}` === g).length, 12 * times(g), g);
     assert.equal(new Set(all.map((q) => q.key)).size, all.length, "keys are unique");
@@ -234,6 +234,40 @@ describe("Grades 1 to 3", () => {
     assert.equal(spokenText("A well-known boy, 3 - 1."), "A well-known boy, 3 take away 1.");
     assert.deepEqual(spokenQuestion({ kind: "multiple_choice", subject: "English", prompt: "I ____ a girl.", options: [{ id: "x", text: "am" }, { id: "y", text: "is" }] }), ["I blank a girl.", "A. am", "B. is"]);
     assert.ok(isYoungGrade("G3") && !isYoungGrade("G4"));
+  });
+});
+
+describe("Senior School", () => {
+  const senior = starterQuestions().filter((q) => q.grade === "G10");
+  test("six topics of four questions in each subject", () => {
+    assert.deepEqual([...new Set(senior.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics"]);
+    const topics = new Map<string, number>();
+    for (const q of senior) topics.set(`${q.subject} ${q.topic}`, (topics.get(`${q.subject} ${q.topic}`) ?? 0) + 1);
+    assert.equal(topics.size, 24);
+    assert.ok([...topics.values()].every((n) => n === 4));
+  });
+  test("every reasonable way to write a right answer is accepted", () => {
+    const mark = (k: string, text: string) => {
+      const x = senior.find((q) => q.key === k)!;
+      return markAnswer(x.kind, key({ accepted: x.accepted, points: x.points, model_answer: x.model_answer }), { text }, x.marks, x.prompt).marks;
+    };
+    const maths = "g10-core-mathematics-", essential = "g10-essential-mathematics-", vinyume = "g10-kiswahili-uundaji-wa-maneno-na-vinyume-4";
+    for (const a of ["x(x+3)=40, x=5", "x² + 3x = 40 so the width is 5m", "(x + 3)x = 40; 5 metres"]) assert.equal(mark(`${maths}quadratic-expressions-and-equations-4`, a), 2, a);
+    for (const a of ["(x+3)(x+4)=0, x=-3 or x=-4", "(x + 4)(x + 3), so −4 and −3"]) assert.equal(mark(`${essential}quadratic-equations-4`, a), 3, a);
+    assert.equal(mark(`${essential}quadratic-equations-4`, "(x+3)(x+4)=0, x=3 or x=4"), 1);
+    assert.equal(mark(`${essential}area-surface-area-and-volume-4`, "3 m³ and 3 000 litres"), 2);
+    assert.equal(mark(`${essential}area-surface-area-and-volume-2`, "1,540 cm³"), 1);
+    assert.equal(mark(`${essential}commercial-arithmetic-4`, "Commission = 5% x 80,000 = 4,000/=. Total = KSh 24,000"), 2);
+    assert.equal(mark(`${maths}vectors-and-linear-motion-4`, "100km, 5 hrs, 20km/h"), 3);
+    assert.equal(mark(`${maths}trigonometry-2`, "60°"), 1);
+    for (const a of ["toka, fupi", "ondoka, mfupi"]) assert.equal(mark(vinyume, a), 2, a);
+    assert.equal(mark("g10-english-verbs-tense-and-aspect-2", "has taught"), 1);
+  });
+  test("subjects are grouped by pathway, and each Mathematics says who it is for", () => {
+    const s = (name: string, pathway: string | null) => ({ name, pathway });
+    assert.deepEqual(byPathway([s("Biology", "stem"), s("English", "core"), s("Chess", null)]).map((g) => [g.name, g.subjects.length]), [["Core subjects", 1], ["STEM", 1], ["Other subjects", 1]]);
+    assert.match(mathsFor("Core Mathematics")!, /STEM/);
+    assert.equal(mathsFor("Mathematics"), null);
   });
 });
 

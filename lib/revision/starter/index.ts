@@ -12,6 +12,7 @@ import { LOWER_PRIMARY } from "./lower-primary";
 import { LOWER_PRIMARY_2 } from "./lower-primary-2";
 import { PRE_PRIMARY } from "./pre-primary";
 import { PRE_PRIMARY_2 } from "./pre-primary-2";
+import { SENIOR } from "./senior";
 
-/** Every starter question, PP1 to Grade 9. Used once, when an administrator adds them to the review queue. */
-export const starterQuestions = (): StarterQuestion[] => [MATHS, ENGLISH, KISWAHILI, SCIENCE, SOCIAL, PRACTICAL, CRE, IRE, CREATIVE, LOWER_PRIMARY, LOWER_PRIMARY_2, PRE_PRIMARY, PRE_PRIMARY_2].flatMap(parseStarter);
+/** Every starter question, PP1 to Grade 10. Used once, when an administrator adds them to the review queue. */
+export const starterQuestions = (): StarterQuestion[] => [MATHS, ENGLISH, KISWAHILI, SCIENCE, SOCIAL, PRACTICAL, CRE, IRE, CREATIVE, LOWER_PRIMARY, LOWER_PRIMARY_2, PRE_PRIMARY, PRE_PRIMARY_2, SENIOR].flatMap(parseStarter);
