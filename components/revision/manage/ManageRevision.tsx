@@ -8,6 +8,8 @@ import { isUuid } from "@/lib/messages/rules";
 import { createClient } from "@/lib/supabase/server";
 import { isAiOn } from "@/lib/revision/ai";
 import * as s from "@/lib/revision/service";
+import { lookAtMarking } from "@/lib/revision/marking-update";
+import { starterQuestions } from "@/lib/revision/starter";
 import { DECISIONS } from "@/lib/revision/starter/decisions";
 import { one, revisionContext, whenReady } from "@/lib/revision/pages";
 import { ORIGIN_SHORT, STATUSES, assessmentLabel, durationText, markText, percentOf, type Origin } from "@/lib/revision/rules";
@@ -17,7 +19,7 @@ import { AnswerReview } from "../AnswerReview";
 import { AiWriter, EditorAccess, StarterButton } from "./AdminTools";
 import { ApprovalMode } from "./ApprovalMode";
 import { AssignForm } from "./AssignForm";
-import { BringInButton } from "./BringIn";
+import { BringInButton, UpdateMarkingButton } from "./BringIn";
 import { ChangeMarks } from "./ChangeMarks";
 import { MarkingCard } from "./MarkingCard";
 import { NewPaperForm } from "./NewPaperForm";
@@ -142,13 +144,21 @@ const CARRIED = [
 ] as const;
 
 async function Approvals({ base, userId, admin }: Ctx) {
-  const { items } = await s.lookAtDecisions(admin, userId, DECISIONS);
+  const [{ items }, marking] = await Promise.all([s.lookAtDecisions(admin, userId, DECISIONS), lookAtMarking(admin, userId, starterQuestions(), DECISIONS)]);
+  const kept = marking.filter((m) => m.state === "different" && m.question);
   const ready = items.filter((i) => i.state === "ready");
   const approved = ready.filter((i) => i.decision === "approved").length;
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <RevisionHeader back={back(base)} title="Bring in my approvals" text="Starter questions an administrator already approved on the practice site." />
       <BringInButton approved={approved} rejected={ready.length - approved} />
+      {marking.some((m) => m.question) && <UpdateMarkingButton old={marking.filter((m) => m.state === "old").length} done={marking.filter((m) => m.state === "new").length} />}
+      {kept.length > 0 && (
+        <Card className="flex flex-col gap-2">
+          <div><h2 className="font-head text-base font-bold">Marking left as it is: {kept.length}</h2><p className="text-sm text-ink-soft">These were edited on this site or are not approved, so their marking is not changed.</p></div>
+          <ul className="flex flex-col divide-y divide-line text-sm">{kept.map((m) => <li key={m.key} className="py-2"><p className="text-xs text-ink-faint">{gradeLabel(m.question!.grade_code)} · {m.question!.subject} · {m.question!.topic}</p><p><RichText text={m.question!.prompt} /></p></li>)}</ul>
+        </Card>
+      )}
       {CARRIED.map(({ state, title, text }) => {
         const rows = items.filter((i) => i.state === state);
         return rows.length > 0 && (

@@ -7,7 +7,7 @@ export const KISWAHILI = String.raw`
 M e | Neno lipi ni nomino? "Mtoto anacheza vizuri." | Mtoto | anacheza | vizuri | Hakuna | Nomino ni jina la mtu, mnyama, mahali au kitu. "Mtoto" ni jina la mtu.
 M e | Neno lipi ni kitenzi? "Baba analima shamba kubwa." | analima | Baba | shamba | kubwa | Kitenzi huonyesha tendo linalofanyika. Hapa tendo ni kulima.
 T e | "Nairobi" ni nomino ya kawaida. | false | "Nairobi" ni nomino ya pekee. Nomino ya pekee hutaja jina maalumu la mtu au mahali, na huanza kwa herufi kubwa.
-S i | Andika nomino na kitenzi katika sentensi hii: "Paka amelala." | Nomino ni paka :: paka ;; Kitenzi ni amelala :: amelala, lala, kulala | Nomino ni "paka" na kitenzi ni "amelala". | Paka ni jina la mnyama. Amelala huonyesha tendo.
+S i | Andika nomino na kitenzi katika sentensi hii: "Paka amelala." | Nomino ni paka :: paka, @nomino ;; Kitenzi ni amelala :: amelala, lala, kulala, @kitenzi, @* | Nomino ni "paka" na kitenzi ni "amelala". | Paka ni jina la mnyama. Amelala huonyesha tendo.
 # Sarufi > Umoja na wingi > Umoja na wingi
 - Kubadilisha maneno na sentensi kutoka umoja hadi wingi
 M e | Wingi wa "kitabu" ni upi? | vitabu | mavitabu | kitabu | watabu | Nomino zinazoanza kwa ki- hubadilika kuwa vi- katika wingi.
@@ -27,7 +27,7 @@ T i | Mtoto wa shangazi yako ni binamu yako. | true | Binamu ni mtoto wa shangaz
 M e | Neno lipi ni kivumishi? "Msichana mrefu amefika." | mrefu | Msichana | amefika | Hakuna | Kivumishi huelezea zaidi kuhusu nomino. "Mrefu" humwelezea msichana.
 F e | Kamilisha kwa umbo sahihi la "zuri": Kitabu ____. | kizuri | Kitabu huchukua ki-, kwa hivyo kivumishi huwa kizuri.
 M i | Chagua sentensi sahihi. | Viatu vyangu ni vipya. | Viatu zangu ni mpya. | Viatu yangu ni kipya. | Viatu wangu ni wapya. | Viatu ni wingi wa kiatu, na huchukua vy- na vi-: vyangu, vipya.
-S i | Tumia kivumishi "-dogo" na nomino "mtoto" katika umoja na wingi. | Umoja: mtoto mdogo :: mtoto mdogo ;; Wingi: watoto wadogo :: watoto wadogo | Mtoto mdogo; watoto wadogo. | Kivumishi hufuata nomino: m- katika umoja na wa- katika wingi.
+S i | Tumia kivumishi "-dogo" na nomino "mtoto" katika umoja na wingi. | Umoja: mtoto mdogo :: mtoto mdogo, @umoja ;; Wingi: watoto wadogo :: watoto wadogo, @wingi, @* | Mtoto mdogo; watoto wadogo. | Kivumishi hufuata nomino: m- katika umoja na wa- katika wingi.
 # Sarufi > Nyakati > Nyakati na hali
 - Kutumia wakati uliopo, uliopita na ujao
 M e | Sentensi ipi iko katika wakati ujao? | Nitasoma kesho. | Ninasoma sasa. | Nilisoma jana. | Nimesoma tayari. | Kiambishi -ta- huonyesha wakati ujao.
@@ -67,7 +67,7 @@ L a | Mwandikie rafiki yako barua fupi ukimwalika kwenye sherehe ya siku yako ya
 M e | Kauli ya kutendwa ya "piga" ni ipi? | pigwa | pigia | pigana | pigisha | Kauli ya kutendwa huchukua -w-: piga, pigwa.
 F i | Andika kauli ya kutendeana ya "andika": ____. | andikiana | Kutendeana huonyesha watu wakifanyiana tendo: andikia, andikiana.
 M i | "Mama alimpikia mgeni chai." Kitenzi "alimpikia" kiko katika kauli gani? | Kutendea | Kutendwa | Kutendana | Kutendesha | Mama alipika kwa ajili ya mgeni. Kauli ya kutendea huonyesha tendo linalofanywa kwa niaba ya mtu.
-S a | Tunga sentensi mbili, moja kwa "soma" katika kauli ya kutendwa na nyingine katika kauli ya kutendesha. | Hutumia soma katika kutendwa, -somwa :: *somwa ;; Hutumia soma katika kutendesha, -somesha :: *somesha | Kitabu kilisomwa na wanafunzi. Mwalimu aliwasomesha wanafunzi. | Kutendwa huchukua -w-, na kutendesha huchukua -sh- kuonyesha kumfanya mtu atende.
+S a | Tunga sentensi mbili, moja kwa "soma" katika kauli ya kutendwa na nyingine katika kauli ya kutendesha. | Hutumia soma katika kutendwa, -somwa :: *somwa, @kutendwa ;; Hutumia soma katika kutendesha, -somesha :: *somesha, @kutendesha, @* | Kitabu kilisomwa na wanafunzi. Mwalimu aliwasomesha wanafunzi. | Kutendwa huchukua -w-, na kutendesha huchukua -sh- kuonyesha kumfanya mtu atende.
 # Fasihi > Fasihi simulizi > Nyimbo, methali na semi
 - Kueleza tanzu za fasihi simulizi
 M e | Fasihi simulizi huwasilishwa kwa njia gani hasa? | Kwa mdomo | Kwa maandishi | Kwa barua pepe | Kwa magazeti | Fasihi simulizi husimuliwa au kuimbwa. Fasihi andishi ndiyo huandikwa.
@@ -99,7 +99,7 @@ T i | Usemi wa taarifa huhitaji alama za kunukuu. | false | Usemi wa taarifa hur
 M e | Mstari mmoja wa shairi huitwaje? | Mshororo | Ubeti | Vina | Kibwagizo | Mishororo kadhaa hufanya ubeti mmoja.
 F e | Shairi lenye mishororo minne katika kila ubeti huitwa ____. | tarbia ; tarbiya ; unne | Tathlitha huwa na mishororo mitatu, tarbia minne, na takhmisa mitano.
 M i | Silabi zinazofanana mwishoni mwa vipande vya mishororo huitwaje? | Vina | Mizani | Beti | Utao | Vina ni silabi za mwisho zinazofanana. Mizani ni idadi ya silabi katika mshororo. | Kuchanganya vina na mizani.
-S a | Eleza tofauti kati ya mizani na vina. | Mizani ni idadi ya silabi :: idadi, hesabu, jumla, ngapi, *hesabiwa ;; Vina ni silabi zinazofanana mwishoni :: *fanana, mfanano, *lingana, *landana, sawa, sauti moja | Mizani ni idadi ya silabi katika mshororo, na vina ni silabi zinazofanana mwishoni mwa vipande. | Mizani huhesabiwa, lakini vina husikika kwa kufanana kwa sauti.
+S a | Eleza tofauti kati ya mizani na vina. | Mizani ni idadi ya silabi :: idadi, hesabu, jumla, ngapi, *hesabiwa, @mizani ;; Vina ni silabi zinazofanana mwishoni :: *fanana, mfanano, *lingana, *landana, sawa, sauti moja, @vina | Mizani ni idadi ya silabi katika mshororo, na vina ni silabi zinazofanana mwishoni mwa vipande. | Mizani huhesabiwa, lakini vina husikika kwa kufanana kwa sauti.
 
 @ Kiswahili | G9
 # Sarufi > Vitenzi > Ukanushaji
@@ -119,5 +119,5 @@ L a | Andika barua fupi kwa Mwalimu Mkuu ukiomba ruhusa ya kuanzisha chama cha m
 M e | "Macho yake yalikuwa kama nyota." Hii ni tamathali gani? | Tashbihi | Sitiari | Tashihisi | Chuku | Tashbihi hulinganisha vitu viwili kwa kutumia "kama" au "mithili ya".
 M i | "Jua lilitutabasamia asubuhi." Hii ni tamathali gani? | Tashihisi | Tashbihi | Sitiari | Takriri | Jua limepewa sifa ya binadamu ya kutabasamu. Hiyo ni tashihisi.
 F i | Mawazo makuu yanayozungumziwa katika hadithi huitwa ____. | maudhui ; dhamira | Maudhui ni mambo yanayozungumziwa katika kazi ya fasihi.
-S a | Eleza tofauti kati ya tashbihi na sitiari. | Tashbihi hutumia maneno ya kulinganisha kama "kama" :: kama, mithili, kulinganisha ;; Sitiari hulinganisha moja kwa moja bila maneno hayo :: moja kwa moja, bila, haitumii, haina, hakuna, pasipo, haihitaji | Tashbihi hulinganisha kwa kutumia "kama" au "mithili ya", lakini sitiari hulinganisha moja kwa moja bila maneno hayo. | Mfano wa tashbihi: Yeye ni kama simba. Mfano wa sitiari: Yeye ni simba.
+S a | Eleza tofauti kati ya tashbihi na sitiari. | Tashbihi hutumia maneno ya kulinganisha kama "kama" :: kama, mithili, kulinganisha, @tashbihi ;; Sitiari hulinganisha moja kwa moja bila maneno hayo :: moja kwa moja, bila, haitumii, haina, hakuna, pasipo, haihitaji, @sitiari | Tashbihi hulinganisha kwa kutumia "kama" au "mithili ya", lakini sitiari hulinganisha moja kwa moja bila maneno hayo. | Mfano wa tashbihi: Yeye ni kama simba. Mfano wa sitiari: Yeye ni simba.
 `;

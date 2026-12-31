@@ -208,7 +208,7 @@ export function cleanQuestion(d: QuestionData): QuestionData | null {
     accepted: list(d.accepted).slice(0, 30).map((a) => text(a, 200)).filter(Boolean),
     points: list(d.points).slice(0, 20).map((p) => ({
       text: text(p?.text, 500), marks: Math.round(Number(p?.marks)) || 0,
-      keywords: list(p?.keywords).slice(0, 80).map((k) => text(k, 400)).filter(Boolean),
+      keywords: list(p?.keywords).slice(0, 80).map((k) => text(k, 1000)).filter(Boolean),
     })),
   };
 }

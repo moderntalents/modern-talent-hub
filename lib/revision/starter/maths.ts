@@ -8,7 +8,7 @@ export const MATHS = String.raw`
 M e | What is the place value of 6 in 4,638? | Hundreds | Tens | Thousands | Ones | From the right the places are ones, tens, hundreds, thousands. 6 is the third digit from the right, so it is in the hundreds place.
 F e | The total value of 7 in 7,215 is ____. | 7000 | 7 is in the thousands place, so its total value is 7 × 1,000 = 7,000. | Writing only 7. Total value is the digit multiplied by its place.
 M i | Which number is three thousand and forty-five? | 3,045 | 3,450 | 345 | 30,045 | Three thousand has a 3 in the thousands place. There are no hundreds, so we write 0, then 45. | Forgetting the 0 that holds the hundreds place.
-S a | Use the digits 5, 0, 8 and 2 once each to write the largest and the smallest four-digit numbers. | Largest is 8,520 :: 8520 ;; Smallest is 2,058 :: 2058 | The largest is 8,520 and the smallest is 2,058. | For the largest, put the biggest digits first. For the smallest, start with the smallest digit that is not 0, then put 0 next. | Starting the smallest number with 0. That gives a three-digit number.
+S a | Use the digits 5, 0, 8 and 2 once each to write the largest and the smallest four-digit numbers. | Largest is 8,520 :: 8520, @largest, @biggest, @greatest, @highest ;; Smallest is 2,058 :: 2058, @smallest, @least, @lowest | The largest is 8,520 and the smallest is 2,058. | For the largest, put the biggest digits first. For the smallest, start with the smallest digit that is not 0, then put 0 next. | Starting the smallest number with 0. That gives a three-digit number.
 # Numbers > Fractions > Understanding fractions
 - Identify a fraction as part of a whole
 - Compare fractions with the same denominator
@@ -24,7 +24,7 @@ M e | How many minutes are there in 2 hours? | 120 | 60 | 200 | 100 | One hour h
 F i | The area of the rectangle is ____ square centimetres. | 24 ; 24 cm2 ; 24 square centimetres | Area = length × width = 6 × 4 = 24 square centimetres. | Adding the sides. That gives the distance around, not the area.
 fig {"type":"rectangle","width":"6 cm","height":"4 cm"}
 M i | A lesson starts at 8:20 a.m. and lasts 35 minutes. When does it end? | 8:55 a.m. | 8:45 a.m. | 9:05 a.m. | 8:35 a.m. | Add 35 minutes to 20 minutes: 20 + 35 = 55. The lesson ends at 8:55 a.m.
-S a | A square kitchen garden has sides of 9 m. Work out its area and the distance around it. | Area is 81 square metres :: 81* ;; Distance around is 36 m :: 36* | Area = 9 × 9 = 81 square metres. Distance around = 4 × 9 = 36 m. | A square has four equal sides. Multiply side by side for the area, and add the four sides for the distance around.
+S a | A square kitchen garden has sides of 9 m. Work out its area and the distance around it. | Area is 81 square metres :: 81*, @area ;; Distance around is 36 m :: 36*, @distance, @perimeter, @around, @* | Area = 9 × 9 = 81 square metres. Distance around = 4 × 9 = 36 m. | A square has four equal sides. Multiply side by side for the area, and add the four sides for the distance around.
 
 @ Mathematics | G5
 # Numbers > Whole numbers > Operations on whole numbers
@@ -90,7 +90,7 @@ S a | Two bells ring together at 8:00 a.m. One rings every 12 minutes and the ot
 M e | Simplify $5x + 3x - 2x$. | $6x$ | $10x$ | $6$ | $8x - 2$ | These are like terms, so work with the numbers in front: 5 + 3 − 2 = 6. The answer is $6x$.
 F e | If $x + 9 = 21$, then $x$ = ____. | 12 ; x=12 | Subtract 9 from both sides: $x = 21 - 9 = 12$.
 F i | If $3y - 4 = 17$, then $y$ = ____. | 7 ; y=7 | Add 4 to both sides: $3y = 21$. Divide by 3: $y = 7$. | Subtracting 4 instead of adding it.
-S a | Chebet is 5 years older than Kiprop. The sum of their ages is 27. Form an equation and find Kiprop's age. | Forms a correct equation such as x + x + 5 = 27 :: 5=27, x+5+x=27, x+(x+5)=27, 2x=22 ;; Kiprop is 11 years old :: 11 | Let Kiprop's age be x. Then x + (x + 5) = 27, so 2x = 22 and x = 11. Kiprop is 11 years old. | Use a letter for the unknown age, write the other age using the same letter, then solve. | Giving 16, which is Chebet's age.
+S a | Chebet is 5 years older than Kiprop. The sum of their ages is 27. Form an equation and find Kiprop's age. | Forms a correct equation such as x + x + 5 = 27 :: 5=27, x+5+x=27, x+(x+5)=27, 2x=22 ;; Kiprop is 11 years old :: 11, !chebet is 11, !chebet 11, !chebet's age is 11, !kiprop is 16, !kiprop 16, !kiprop's age is 16 | Let Kiprop's age be x. Then x + (x + 5) = 27, so 2x = 22 and x = 11. Kiprop is 11 years old. | Use a letter for the unknown age, write the other age using the same letter, then solve. | Giving 16, which is Chebet's age.
 # Measurement > Pythagorean relationship and length > Pythagorean relationship
 - Identify the hypotenuse
 - Use the Pythagorean relationship to find missing sides
@@ -113,14 +113,14 @@ F a | $(-12) \div 3 - (-5)$ = ____ | 1 ; +1 | Divide first: −12 ÷ 3 = −4. T
 M e | Write 12 : 18 in its simplest form. | 2 : 3 | 6 : 9 | 3 : 2 | 4 : 6 | Divide both numbers by their GCD, which is 6. 12 ÷ 6 = 2 and 18 ÷ 6 = 3.
 M i | KSh 1,200 is shared between Amina and Otieno in the ratio 3 : 5. How much does Otieno get? | KSh 750 | KSh 450 | KSh 720 | KSh 400 | There are 3 + 5 = 8 parts. One part is 1,200 ÷ 8 = 150. Otieno gets 5 × 150 = 750.
 F i | A car travels 240 km in 3 hours. Its average speed is ____ km/h. | 80 ; 80km/h | Speed = distance ÷ time = 240 ÷ 3 = 80 km/h.
-S a | Six workers dig a trench in 10 days. How many days would 4 workers take at the same rate? Explain why the answer is bigger or smaller. | Answer is 15 days :: 15 ;; Fewer workers take longer :: fewer, few, longer, long, more days, many days, more time, less workers, less people, reduc*, slow* | 6 × 10 = 60 worker-days, and 60 ÷ 4 = 15 days. It is bigger because fewer workers take longer. | This is indirect proportion: when the number of workers goes down, the days go up. | Working it as direct proportion and getting fewer days.
+S a | Six workers dig a trench in 10 days. How many days would 4 workers take at the same rate? Explain why the answer is bigger or smaller. | Answer is 15 days :: 15 ;; Fewer workers take longer :: fewer, few, longer, long, more days, many days, more time, less workers, less people, reduc*, slow*, !fewer&fast*&!not&!more, !fewer&quick*&!not&!more, !fewer&less time&!not, !fewer&less days&!not, !less workers&fast*&!not&!more, !days reduc*, !time reduc* | 6 × 10 = 60 worker-days, and 60 ÷ 4 = 15 days. It is bigger because fewer workers take longer. | This is indirect proportion: when the number of workers goes down, the days go up. | Working it as direct proportion and getting fewer days.
 # Measurement > Circles > Circles
 - Work out the circumference and area of circles
 T e | The radius of a circle is twice its diameter. | false | It is the other way round. The diameter goes right across through the centre, so it is twice the radius.
 M i | Find the circumference of the circle. Use $\pi = \frac{22}{7}$. | 44 cm | 22 cm | 154 cm | 88 cm | Circumference = $2 \pi r = 2 \times \frac{22}{7} \times 7 = 44$ cm. | Using the area formula $\pi r^{2}$, which gives 154.
 fig {"type":"circle","radius":"7 cm"}
 F i | The area of a circle with radius 10 cm is ____ square centimetres. Use $\pi = 3.14$. | 314 ; 314 cm2 | Area = $\pi r^{2} = 3.14 \times 10 \times 10 = 314$ square centimetres.
-S a | A bicycle wheel has a diameter of 70 cm. How far does it travel in 10 full turns? Use $\pi = \frac{22}{7}$ and give the answer in metres. | Circumference is 220 cm :: 220*, 2.2*, 2200* ;; Distance is 22 m :: 22, 22m, 22 metres | Circumference = 22/7 × 70 = 220 cm. Ten turns = 2,200 cm = 22 m. | One full turn covers one circumference. Multiply by 10 and divide by 100 to change to metres.
+S a | A bicycle wheel has a diameter of 70 cm. How far does it travel in 10 full turns? Use $\pi = \frac{22}{7}$ and give the answer in metres. | Circumference is 220 cm :: 220*, 2.2*, 2200*, !circumference&22&!220&!2.2 ;; Distance is 22 m :: 22, 22m, 22 metres, !distance&220&!10&!ten&!22&!2200 | Circumference = 22/7 × 70 = 220 cm. Ten turns = 2,200 cm = 22 m. | One full turn covers one circumference. Multiply by 10 and divide by 100 to change to metres.
 
 @ Mathematics | G9
 # Numbers > Indices > Indices
