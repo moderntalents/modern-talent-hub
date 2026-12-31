@@ -7,7 +7,9 @@ import { Badge, Card, Input, Textarea } from "@/components/ui/Card";
 import { ErrorBanner } from "@/components/ui/EmptyState";
 import { saveTestAnswer, submitTest } from "@/lib/revision/actions";
 import { MAX_ANSWER, ORIGIN_LABEL, difficultyLabel, type Attempt, type Response } from "@/lib/revision/rules";
+import { isYoungGrade, speechLanguage, spokenQuestion } from "@/lib/revision/speech";
 import { Figure } from "./Figure";
+import { ReadAloud } from "./ReadAloud";
 import { RichText } from "./RichText";
 
 const isAnswered = (r: Response) => r !== null && ("option" in r || r.text.trim() !== "");
@@ -141,6 +143,7 @@ export function TestPlayer({ attempt, secondsLeft }: { attempt: Attempt; seconds
   const answered = items.filter((i) => isAnswered(answers[i.position] ?? null)).length;
   const last = index === items.length - 1;
   const locked = submitting || timeUp;
+  const young = isYoungGrade(attempt.grade_code);
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -162,7 +165,8 @@ export function TestPlayer({ attempt, secondsLeft }: { attempt: Attempt; seconds
           <h2 ref={heading} tabIndex={-1} className="scroll-mt-28 font-head text-sm font-bold outline-none">Question {index + 1} of {items.length}</h2>
           <div className="flex gap-1.5"><Badge>{difficultyLabel(q.difficulty)}</Badge><Badge>{item.marks} mark{item.marks === 1 ? "" : "s"}</Badge></div>
         </div>
-        <p id="prompt" className="text-base font-medium leading-relaxed"><RichText text={q.prompt} /></p>
+        {young && <ReadAloud key={item.position} parts={spokenQuestion(q)} language={speechLanguage(q.subject)} />}
+        <p id="prompt" className={`${young ? "text-xl" : "text-base"} font-medium leading-relaxed`}><RichText text={q.prompt} /></p>
         <Figure figure={q.figure} />
 
         {q.options ? (
@@ -170,7 +174,7 @@ export function TestPlayer({ attempt, secondsLeft }: { attempt: Attempt; seconds
             {q.options.map((o, i) => {
               const chosen = current !== null && "option" in current && current.option === o.id;
               return (
-                <label key={o.id} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-2.5 text-sm focus-within:ring-2 focus-within:ring-brand-cyan-deep ${chosen ? "border-selected bg-selected font-semibold text-on-selected" : "border-line bg-surface hover:border-brand-cyan-deep"}`}>
+                <label key={o.id} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-2.5 ${young ? "min-h-16 text-lg" : "min-h-12 text-sm"} focus-within:ring-2 focus-within:ring-brand-cyan-deep ${chosen ? "border-selected bg-selected font-semibold text-on-selected" : "border-line bg-surface hover:border-brand-cyan-deep"}`}>
                   <input type="radio" name={`q-${item.position}`} checked={chosen} disabled={locked} onChange={() => answer(item.position, { option: o.id }, false)} className="sr-only" />
                   {q.kind === "multiple_choice" && <span aria-hidden="true" className="keep-words flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-current text-xs font-bold">{"ABCD"[i]}</span>}
                   <span className="min-w-0"><RichText text={o.text} /></span>

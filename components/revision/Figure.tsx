@@ -1,4 +1,4 @@
-import { IMAGE_BUCKET, describeFigure, isFigure, type Drawing, type Figure as FigureData } from "@/lib/revision/figures";
+import { IMAGE_BUCKET, describeFigure, isFigure, type Drawing, type Figure as FigureData, type ObjectName, type Shape } from "@/lib/revision/figures";
 
 // Draws the diagram, table or picture that goes with a question. Colours come from the brand tokens, so
 // drawings work in light and dark mode.
@@ -92,6 +92,30 @@ function Artwork({ name }: { name: Drawing }) {
 }
 
 const SIZE: Record<Drawing, [number, number]> = { plant: [270, 205], circuit: [290, 190], lever: [285, 145], cell: [300, 185] };
+
+/** One thing to count, in a 30 by 30 square. */
+function Thing({ item }: { item: ObjectName }) {
+  const edge = { stroke: "var(--ink)", strokeWidth: 1.5 } as const;
+  switch (item) {
+    case "mango": return <><path d="M15 6 q-1 -4 3 -5" fill="none" {...edge} /><path d="M15 6 C25 4 28 14 24 21 C20 28 9 28 5 21 C2 14 6 6 15 6 Z" fill="var(--orange)" {...edge} /><path d="M16 5 q7 -5 10 0 q-5 4 -10 0 Z" fill="var(--success)" /></>;
+    case "ball": return <><circle cx="15" cy="15" r="12" fill="var(--cyan)" {...edge} /><path d="M3 15 H27 M15 3 q-9 12 0 24 M15 3 q9 12 0 24" fill="none" {...edge} /></>;
+    case "egg": return <path d="M15 3 C22 3 26 13 26 18 C26 24 21 28 15 28 C9 28 4 24 4 18 C4 13 8 3 15 3 Z" fill="var(--warning-tint)" {...edge} />;
+    case "star": return <path d="M15 2 L18.8 11 L28 11.6 L21 17.8 L23.2 27 L15 22 L6.8 27 L9 17.8 L2 11.6 L11.2 11 Z" fill="var(--selected)" {...edge} />;
+    case "stick": return <rect x="12" y="2" width="6" height="26" rx="3" fill="var(--orange-deep)" {...edge} />;
+  }
+}
+
+/** One flat shape, in a 60 by 60 square. */
+function FlatShape({ shape }: { shape: Shape }) {
+  const look = { fill: "var(--info-tint)", stroke: "var(--ink)", strokeWidth: 2.5 } as const;
+  switch (shape) {
+    case "circle": return <circle cx="30" cy="30" r="24" {...look} />;
+    case "square": return <rect x="8" y="8" width="44" height="44" {...look} />;
+    case "rectangle": return <rect x="3" y="15" width="54" height="30" {...look} />;
+    case "triangle": return <path d="M30 6 L55 52 H5 Z" {...look} />;
+    case "oval": return <ellipse cx="30" cy="30" rx="27" ry="16" {...look} />;
+  }
+}
 
 function draw(f: FigureData) {
   const title = describeFigure(f);
@@ -207,6 +231,63 @@ function draw(f: FigureData) {
         </Svg>
       );
     }
+    case "objects": {
+      // Up to five in a row, so children can count easily; each group has its own box.
+      const total = f.groups.reduce((a, b) => a + b, 0);
+      const before = f.groups.map((_, i) => f.groups.slice(0, i).reduce((a, b) => a + b, 0));
+      return (
+        <div role="img" aria-label={title} className="flex flex-wrap gap-3">
+          {f.groups.map((n, g) => {
+            const across = Math.min(n, 5), down = Math.ceil(n / 5);
+            return (
+              <svg key={g} viewBox={`0 0 ${across * 38 + 8} ${down * 38 + 8}`} aria-hidden="true" className="h-auto max-w-full rounded-xl border border-line bg-surface-2" style={{ width: across * 48 + 10 }}>
+                {Array.from({ length: n }, (_, i) => (
+                  <g key={i} transform={`translate(${(i % 5) * 38 + 8} ${Math.floor(i / 5) * 38 + 8})`}>
+                    <Thing item={f.item} />
+                    {before[g] + i >= total - (f.crossed ?? 0) && <path d="M0 0 L30 30 M30 0 L0 30" stroke="var(--red)" strokeWidth="3.5" strokeLinecap="round" />}
+                  </g>
+                ))}
+              </svg>
+            );
+          })}
+        </div>
+      );
+    }
+    case "shapes":
+      return (
+        <Svg w={f.shapes.length * 70 + 4} h={64} title={title}>
+          {f.shapes.map((s, i) => <g key={i} transform={`translate(${i * 70 + 4} 2)`}><FlatShape shape={s} /></g>)}
+        </Svg>
+      );
+    case "clock": {
+      const tip = (turn: number, r: number) => ({ x2: (90 + r * Math.sin(turn * 2 * Math.PI)).toFixed(1), y2: (90 - r * Math.cos(turn * 2 * Math.PI)).toFixed(1) });
+      return (
+        <Svg w={180} h={180} title={title}>
+          <circle cx="90" cy="90" r="84" fill="var(--surface)" stroke="var(--ink)" strokeWidth="4" />
+          {Array.from({ length: 60 }, (_, i) => {
+            const a = (i / 60) * 2 * Math.PI, inner = i % 5 === 0 ? 74 : 78;
+            return <line key={i} x1={(90 + inner * Math.sin(a)).toFixed(1)} y1={(90 - inner * Math.cos(a)).toFixed(1)} {...tip(i / 60, 81)} stroke="var(--ink)" strokeWidth={i % 5 === 0 ? 2.5 : 1} />;
+          })}
+          {Array.from({ length: 12 }, (_, i) => {
+            const a = ((i + 1) / 12) * 2 * Math.PI;
+            return <text key={i} x={(90 + 62 * Math.sin(a)).toFixed(1)} y={(96 - 62 * Math.cos(a)).toFixed(1)} textAnchor="middle" fontSize="17" fontWeight="700" fill="var(--ink)">{i + 1}</text>;
+          })}
+          <line x1="90" y1="90" {...tip(((f.hour % 12) + f.minute / 60) / 12, 36)} stroke="var(--red)" strokeWidth="7" strokeLinecap="round" />
+          <line x1="90" y1="90" {...tip(f.minute / 60, 68)} stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" />
+          <circle cx="90" cy="90" r="5" fill="var(--ink)" />
+        </Svg>
+      );
+    }
+    case "money":
+      return (
+        <div role="img" aria-label={title} className="flex flex-wrap items-center gap-3">
+          {f.amounts.map((n, i) => n < 50 ? (
+            <span key={i} aria-hidden="true" className="flex h-16 w-16 flex-col items-center justify-center rounded-full border-4 border-double border-ink bg-warning-tint text-[var(--warning-text)]"><b className="text-xl leading-none">{n}</b><span className="text-[0.65rem] leading-tight">{n === 1 ? "shilling" : "shillings"}</span></span>
+          ) : (
+            <span key={i} aria-hidden="true" className="flex h-16 w-28 flex-col items-center justify-center rounded-md border-2 border-ink bg-success-tint text-[var(--success-text)]"><b className="text-xl leading-none">{n}</b><span className="text-[0.65rem] leading-tight">shillings</span></span>
+          ))}
+        </div>
+      );
     case "image":
       // eslint-disable-next-line @next/next/no-img-element -- already small; checked and stored by us
       return <img src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${IMAGE_BUCKET}/${f.path}`} alt={f.alt} loading="lazy" className="max-h-80 max-w-full rounded-xl" />;

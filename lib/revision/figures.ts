@@ -3,6 +3,13 @@
 
 export const DRAWINGS = ["plant", "circuit", "lever", "cell"] as const;
 export type Drawing = (typeof DRAWINGS)[number];
+// Simple pictures for the youngest classes.
+export const OBJECTS = ["mango", "ball", "egg", "star", "stick"] as const;
+export type ObjectName = (typeof OBJECTS)[number];
+export const SHAPES = ["circle", "square", "rectangle", "triangle", "oval"] as const;
+export type Shape = (typeof SHAPES)[number];
+export const COINS = [1, 5, 10, 20] as const;
+export const NOTES = [50, 100, 200, 500, 1000] as const;
 
 export type Figure =
   | { type: "table"; headers: string[]; rows: string[][]; caption?: string }
@@ -16,11 +23,18 @@ export type Figure =
   | { type: "flow"; steps: string[]; loop?: boolean }
   /** A labelled scientific drawing. `label` replaces the part names with letters when true. */
   | { type: "drawing"; name: Drawing; letters?: boolean }
+  /** Things to count, in one or more groups. The last `crossed` things have a line through them, for taking away. */
+  | { type: "objects"; item: ObjectName; groups: number[]; crossed?: number }
+  | { type: "shapes"; shapes: Shape[] }
+  | { type: "clock"; hour: number; minute: number }
+  /** Kenyan money, drawn simply: 1, 5, 10 and 20 are coins, larger amounts are notes. */
+  | { type: "money"; amounts: number[] }
   | { type: "image"; path: string; alt: string };
 
 const str = (v: unknown, max = 60): v is string => typeof v === "string" && v.trim() !== "" && v.length <= max;
 const opt = (v: unknown) => v === undefined || str(v);
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const whole = (v: unknown, min: number, max: number): v is number => num(v) && Number.isInteger(v) && v >= min && v <= max;
 const strings = (v: unknown, min: number, max: number, len = 60): v is string[] =>
   Array.isArray(v) && v.length >= min && v.length <= max && v.every((x) => typeof x === "string" && x.length <= len);
 
@@ -54,12 +68,31 @@ export function isFigure(v: unknown): v is Figure {
       return strings(f.steps, 2, 6, 40) && f.steps.every((s) => s.trim() !== "");
     case "drawing":
       return (DRAWINGS as readonly unknown[]).includes(f.name);
+    case "objects": {
+      if (!(OBJECTS as readonly unknown[]).includes(f.item) || !Array.isArray(f.groups) || f.groups.length < 1 || f.groups.length > 6) return false;
+      if (!f.groups.every((n) => whole(n, 1, 10))) return false;
+      const total = (f.groups as number[]).reduce((a, b) => a + b, 0);
+      return total <= 30 && (f.crossed === undefined || whole(f.crossed, 1, total));
+    }
+    case "shapes":
+      return Array.isArray(f.shapes) && f.shapes.length >= 1 && f.shapes.length <= 8 && f.shapes.every((s) => (SHAPES as readonly unknown[]).includes(s));
+    case "clock":
+      return whole(f.hour, 1, 12) && whole(f.minute, 0, 59);
+    case "money":
+      return Array.isArray(f.amounts) && f.amounts.length >= 1 && f.amounts.length <= 8 && f.amounts.every((n) => ([...COINS, ...NOTES] as unknown[]).includes(n));
     case "image":
       return isImagePath(f.path) && str(f.alt, 300);
     default:
       return false;
   }
 }
+
+// Said so that a child who can't see the picture can still work the answer out, without being told it.
+const SHAPE_WORDS: Record<Shape, string> = {
+  circle: "a perfectly round shape", square: "a shape with 4 corners and 4 equal sides", rectangle: "a shape with 4 corners, 2 long sides and 2 short sides",
+  triangle: "a shape with 3 straight sides", oval: "a long round shape, like an egg",
+};
+const handAt = (hour: number, minute: number) => (minute === 0 ? `at ${hour}` : `between ${hour} and ${(hour % 12) + 1}`);
 
 /** The same figure in words, for screen readers. */
 export function describeFigure(f: Figure): string {
@@ -74,6 +107,14 @@ export function describeFigure(f: Figure): string {
     case "angle": return `An angle marked ${f.label ?? `${f.degrees}°`}`;
     case "flow": return `${f.steps.join(", then ")}${f.loop ? ", then back to the start" : ""}`;
     case "drawing": return `Labelled drawing: ${{ plant: "a flowering plant", circuit: "a simple electric circuit", lever: "a lever", cell: "a plant cell" }[f.name]}`;
+    case "objects": {
+      const total = f.groups.reduce((a, b) => a + b, 0);
+      let n = 0;
+      return `Picture to count. ${f.groups.map((g, i) => `${f.groups.length > 1 ? `Group ${i + 1}: ` : ""}${Array.from({ length: g }, () => (++n > total - (f.crossed ?? 0) ? `crossed out ${f.item}` : f.item)).join(", ")}`).join(". ")}`;
+    }
+    case "shapes": return `Picture of ${f.shapes.map((s) => SHAPE_WORDS[s]).join(", then ")}`;
+    case "clock": return `Clock. The short hand is ${handAt(f.hour, f.minute)}. The long hand is ${f.minute % 5 === 0 ? `at ${f.minute / 5 || 12}` : `${f.minute} small marks after 12`}`;
+    case "money": return `Kenyan money: ${f.amounts.map((n) => `${n} shilling ${n < 50 ? "coin" : "note"}`).join(", ")}`;
     case "image": return f.alt;
   }
 }
