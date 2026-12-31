@@ -16,15 +16,15 @@ const key = (k: Partial<AnswerKey>): AnswerKey => ({ option: null, accepted: [],
 
 describe("starter questions", () => {
   const all = starterQuestions();
-  test("cover the main subjects of PP1 to Grade 10, with three topics each, or six in Senior School", () => {
+  test("cover the main subjects of PP1 to Grade 11, with three topics each, or six in Senior School", () => {
     const groups = new Map<string, Set<string>>();
     for (const q of all) {
       const g = `${q.grade} ${q.subject}`;
       groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
     }
-    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 12);
+    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 12 + 4);
     // PP1 and PP2 have one religious subject, with three CRE and three IRE topics.
-    const times = (g: string) => (g.endsWith("Religious Education Activities") || g.startsWith("G10 ") ? 2 : 1);
+    const times = (g: string) => (g.endsWith("Religious Education Activities") || /^G1[01] /.test(g) ? 2 : 1);
     for (const [g, topics] of groups) assert.equal(topics.size, 3 * times(g), g);
     for (const g of groups.keys()) assert.equal(all.filter((q) => `${q.grade} ${q.subject}` === g).length, 12 * times(g), g);
     assert.equal(new Set(all.map((q) => q.key)).size, all.length, "keys are unique");
@@ -316,6 +316,47 @@ describe("Senior School", () => {
     ];
     const wrong = answers.flatMap(([k, text, marks]) => {
       const x = senior.find((q) => q.key === `g10-${k}`);
+      if (!x) return [`no question ${k}`];
+      const got = markAnswer(x.kind, key({ accepted: x.accepted, points: x.points, model_answer: x.model_answer }), { text }, x.marks, x.prompt).marks;
+      return got === marks ? [] : [`${k}: ${text} = ${got}, not ${marks}`];
+    });
+    assert.deepEqual(wrong, []);
+  });
+  const eleven = starterQuestions().filter((q) => q.grade === "G11");
+  test("Grade 11 has six topics of four questions in each subject", () => {
+    assert.deepEqual([...new Set(eleven.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics"]);
+    const topics = new Map<string, number>();
+    for (const q of eleven) topics.set(`${q.subject} ${q.topic}`, (topics.get(`${q.subject} ${q.topic}`) ?? 0) + 1);
+    assert.equal(topics.size, 24);
+    assert.ok([...topics.values()].every((n) => n === 4));
+  });
+  test("Grade 11 answers are marked fairly", () => {
+    const e = "english-", k = "kiswahili-", c = "core-mathematics-", m = "essential-mathematics-";
+    const answers: [string, string, number][] = [
+      [e + "nouns-adjectives-and-prepositions-4", "The game went on in spite of the rain.", 2], [e + "nouns-adjectives-and-prepositions-4", "In spite of it rained, the game went on.", 1],
+      [e + "nouns-adjectives-and-prepositions-4", "Although it rained, the game went on.", 0],
+      [e + "main-and-helping-verbs-2", "doesn’t play", 1], [e + "main-and-helping-verbs-2", "does not plays", 0],
+      [e + "adverbs-and-phrases-4", "chairs, under the mango tree", 2], [e + "adverbs-and-phrases-4", "under the mango tree", 1], [e + "adverbs-and-phrases-4", "tree", 0],
+      [e + "relative-adverbial-and-noun-clauses-4", "The nurse who treated you is my aunt", 2], [e + "relative-adverbial-and-noun-clauses-4", "My aunt is the nurse who treated you", 2],
+      [e + "relative-adverbial-and-noun-clauses-4", "The nurse is my aunt who treated you.", 1],
+      [e + "close-reading-and-clear-sentences-4", "It is in poor condition because there is a puddle on the floor", 2], [e + "close-reading-and-clear-sentences-4", "Wanjiru loves it", 0],
+      [k + "aina-za-maneno-4", "walikuwa, maktabani", 2], [k + "aina-za-maneno-4", "wanasoma", 0],
+      [k + "ngeli-za-nomino-2", "zimeanguka", 1], [k + "ngeli-za-nomino-2", "umeanguka", 0],
+      [k + "hali-za-me-hu-ka-na-ukanushaji-4", "Yanafuatana na yalifanyika zamani", 2], [k + "hali-za-me-hu-ka-na-ukanushaji-4", "mfuatano wa matendo, wakati uliopita", 2],
+      [k + "uundaji-wa-maneno-na-visawe-4", "somo, mapishi", 2], [k + "uundaji-wa-maneno-na-visawe-4", "someka, pikia", 0],
+      [k + "sehemu-za-sentensi-na-uakifishaji-4", "Kiima: wachezaji wetu. Kiarifu: wameshinda kombe", 2], [k + "sehemu-za-sentensi-na-uakifishaji-3", "alama ya kuuliza", 1],
+      [c + "sequences-and-series-4", "1,600/= and total 3100", 2], [c + "sequences-and-series-4", "3,200 and 6,300", 0],
+      [c + "angles-in-a-circle-2", "140°", 1], [c + "angles-in-a-circle-4", "PRQ = 90° and PQR = 55°", 2], [c + "angles-in-a-circle-4", "90 degrees, 55 degrees", 2],
+      [c + "permutations-combinations-and-probability-4", "3/8 x 2/7 = 6/56 and 5/8 x 4/7 = 20/56", 2], [c + "permutations-combinations-and-probability-4", "9/64 and 25/64", 0],
+      [c + "functions-and-differentiation-4", "v=3t^2-2, 10m/s", 2], [c + "functions-and-differentiation-4", "ds/dt = 3t² − 2 = 10 m/s", 2], [c + "functions-and-differentiation-4", "4 m", 0],
+      [m + "variation-4", "k=30, cost = 12,000", 2], [m + "arithmetic-sequences-and-series-2", "−4", 1], [m + "arithmetic-sequences-and-series-2", "4", 0],
+      [m + "arithmetic-sequences-and-series-4", "Sh 230 and Sh 1,400", 2], [m + "speed-and-relative-motion-2", "2 hours", 1],
+      [m + "customs-duty-and-vat-2", "50,000", 1], [m + "customs-duty-and-vat-4", "250,000 and 125,000", 2], [m + "customs-duty-and-vat-4", "250,000 and 100,000", 1],
+      [m + "scale-drawing-and-bearings-2", "200,000", 1], [m + "scale-drawing-and-bearings-2", "2000", 0], [m + "grouped-data-and-probability-2", "15 minutes", 1],
+      [m + "grouped-data-and-probability-4", "0.7 and 0.6", 2], [m + "grouped-data-and-probability-4", "70% and 3/5", 2],
+    ];
+    const wrong = answers.flatMap(([k, text, marks]) => {
+      const x = eleven.find((q) => q.key === `g11-${k}`);
       if (!x) return [`no question ${k}`];
       const got = markAnswer(x.kind, key({ accepted: x.accepted, points: x.points, model_answer: x.model_answer }), { text }, x.marks, x.prompt).marks;
       return got === marks ? [] : [`${k}: ${text} = ${got}, not ${marks}`];
