@@ -22,7 +22,7 @@ describe("starter questions", () => {
       const g = `${q.grade} ${q.subject}`;
       groups.set(g, (groups.get(g) ?? new Set()).add(q.topic));
     }
-    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 12 + 7);
+    assert.equal(groups.size, 3 * 7 + 3 * 6 + 3 * 7 + 6 * 3 + 2 * 3 + 2 * 2 + 12 + 12);
     // PP1 and PP2 have one religious subject, with three CRE and three IRE topics.
     const times = (g: string) => (g.endsWith("Religious Education Activities") || /^G1[01] /.test(g) ? 2 : 1);
     for (const [g, topics] of groups) assert.equal(topics.size, 3 * times(g), g);
@@ -324,10 +324,11 @@ describe("Senior School", () => {
   });
   const eleven = starterQuestions().filter((q) => q.grade === "G11");
   test("Grade 11 has six topics of four questions in each subject", () => {
-    assert.deepEqual([...new Set(eleven.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics", "Biology", "Chemistry", "Physics"]);
+    assert.deepEqual([...new Set(eleven.map((q) => q.subject))], ["English", "Kiswahili", "Core Mathematics", "Essential Mathematics", "Biology", "Chemistry", "Physics",
+      "History and Citizenship", "Geography", "Business Studies", "Christian Religious Education", "Islamic Religious Education"]);
     const topics = new Map<string, number>();
     for (const q of eleven) topics.set(`${q.subject} ${q.topic}`, (topics.get(`${q.subject} ${q.topic}`) ?? 0) + 1);
-    assert.equal(topics.size, 42);
+    assert.equal(topics.size, 72);
     assert.ok([...topics.values()].every((n) => n === 4));
   });
   test("Grade 11 answers are marked fairly", () => {
@@ -393,6 +394,71 @@ describe("Senior School", () => {
       ["physics-capacitors-and-diodes-2","6µF",1],
       ["physics-magnetic-effect-of-electric-current-4","Iron is demagnetised but steel remains a magnet",2],
       ["physics-magnetic-effect-of-electric-current-4","Iron is cheaper",0],
+      ["history-and-citizenship-kenyan-responses-to-colonialism-3","Giriama people",1],
+      ["history-and-citizenship-kenyan-responses-to-colonialism-4","They only had spears and they did not unite",2],
+      ["history-and-citizenship-kenyan-responses-to-colonialism-4","They were few",0],
+      ["history-and-citizenship-county-governments-and-public-resources-2","the governor",1],
+      ["history-and-citizenship-county-governments-and-public-resources-4","From the national government and from parking fees",2],
+      ["history-and-citizenship-county-governments-and-public-resources-4","By printing it",0],
+      ["history-and-citizenship-national-security-in-kenya-2","Inspector-General",1],
+      ["history-and-citizenship-national-security-in-kenya-4","Join nyumba kumi and report criminals",2],
+      ["history-and-citizenship-national-security-in-kenya-4","Stay at home",0],
+      ["history-and-citizenship-colonial-administration-and-independent-africa-4","Military coups and tribal wars",2],
+      ["history-and-citizenship-colonial-administration-and-independent-africa-4","corruption",1],
+      ["history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-2","King Louis XVI",1],
+      ["history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4","The poor were taxed heavily and there was no food",2],
+      ["history-and-citizenship-human-rights-and-peace-building-2","mediator",1],
+      ["history-and-citizenship-human-rights-and-peace-building-4","People die and children stop going to school",2],
+      ["geography-weather-and-climate-2","23°C",1],
+      ["geography-weather-and-climate-4","Plant trees and use solar power",2],
+      ["geography-weather-and-climate-4","Pray",0],
+      ["geography-vegetation-4","They bring rain and we get herbs",2],
+      ["geography-weathering-mass-wasting-and-soils-3","landslide",1],
+      ["geography-weathering-mass-wasting-and-soils-4","planting trees and evacuating people when it rains",2],
+      ["geography-the-water-cycle-and-rivers-2","ox-bow",1],
+      ["geography-the-water-cycle-and-rivers-4","The soft rock is eroded faster than the hard rock",2],
+      ["geography-the-water-cycle-and-rivers-4","Water falls down",0],
+      ["geography-wildlife-and-tourism-3","exchange",1],
+      ["geography-wildlife-and-tourism-4","Poaching and lack of water",2],
+      ["geography-transport-and-communication-4","Paying by M-Pesa and studying online",2],
+      ["geography-transport-and-communication-4","They are nice",0],
+      ["business-studies-private-and-public-limited-companies-3","dividends",1],
+      ["business-studies-private-and-public-limited-companies-4","It raises more capital but it is costly to start",2],
+      ["business-studies-demand-supply-and-price-3","40 packets",1],
+      ["business-studies-demand-supply-and-price-4","It is raining and they were advertised",2],
+      ["business-studies-demand-supply-and-price-4","They like them",0],
+      ["business-studies-the-ledger-and-trial-balance-3","20,000",1],
+      ["business-studies-the-ledger-and-trial-balance-4","No, because an item can be posted to the wrong account",2],
+      ["business-studies-the-ledger-and-trial-balance-4","Yes it proves it",0],
+      ["business-studies-cash-books-and-bank-reconciliation-2","KSh 5,000",1],
+      ["business-studies-cash-books-and-bank-reconciliation-4","bank charges and unpresented cheques",2],
+      ["business-studies-savings-investments-and-financial-markets-2","6,000/=",1],
+      ["business-studies-savings-investments-and-financial-markets-4","To reduce risk. It promises to double your money",2],
+      ["business-studies-consumer-protection-and-international-trade-3","lading",1],
+      ["business-studies-consumer-protection-and-international-trade-4","KEBS mark and expiry date",2],
+      ["christian-religious-education-joshua-and-the-judges-4","He anointed Saul and prayed for them",2],
+      ["christian-religious-education-kingship-in-israel-and-prophet-jeremiah-4","idolatry and oppressing the poor",2],
+      ["christian-religious-education-kingship-in-israel-and-prophet-jeremiah-4","laziness",0],
+      ["christian-religious-education-parables-of-jesus-2","ninety nine",1],
+      ["christian-religious-education-parables-of-jesus-4","He hugged him. God is merciful",2],
+      ["christian-religious-education-parables-of-jesus-4","He sent him away",0],
+      ["christian-religious-education-prayer-and-faith-3","one",1],
+      ["christian-religious-education-prayer-and-faith-4","To thank God and to confess sins",2],
+      ["christian-religious-education-the-early-church-and-missionaries-4","Built schools and hospitals",2],
+      ["christian-religious-education-christian-views-on-work-money-and-leisure-3","Sabbath",1],
+      ["christian-religious-education-christian-views-on-work-money-and-leisure-4","Pay them well and give them leave",2],
+      ["islamic-religious-education-translation-of-the-qur-an-and-collections-of-hadith-4","Fluent in Arabic and trustworthy",2],
+      ["islamic-religious-education-sources-of-sharia-and-the-schools-of-law-2","Ijma'",1],
+      ["islamic-religious-education-sources-of-sharia-and-the-schools-of-law-4","Using analogy, for example bhang is haram like wine",2],
+      ["islamic-religious-education-islamic-finance-and-waqf-3","capital",1],
+      ["islamic-religious-education-islamic-finance-and-waqf-4","Donating property for charity, like a mosque",2],
+      ["islamic-religious-education-care-for-orphans-virtues-and-prohibitions-3","slander",1],
+      ["islamic-religious-education-care-for-orphans-virtues-and-prohibitions-4","The innocent are jailed and people hate each other",2],
+      ["islamic-religious-education-the-abbasid-and-fatimid-dynasties-3","Cairo",1],
+      ["islamic-religious-education-the-abbasid-and-fatimid-dynasties-4","Mongol invasion and weak caliphs",2],
+      ["islamic-religious-education-the-abbasid-and-fatimid-dynasties-4","It was old",0],
+      ["islamic-religious-education-islam-in-africa-and-muslim-scholars-3","Kadhi",1],
+      ["islamic-religious-education-islam-in-africa-and-muslim-scholars-4","Merchants and marriage",2],
     ];
     const wrong = answers.flatMap(([k, text, marks]) => {
       const x = eleven.find((q) => q.key === `g11-${k}`);
