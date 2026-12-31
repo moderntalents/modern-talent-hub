@@ -3,6 +3,7 @@
 // Pure functions and constants with no server imports, so the same code runs in the browser, on the server and
 // in the tests. The database enforces every rule again: see supabase/migrations/0038_revision_centre.sql.
 
+import { SENIOR_PATHWAYS } from "@/lib/education";
 import type { Figure } from "@/lib/revision/figures";
 
 export type QuestionKind = "multiple_choice" | "true_false" | "fill_blank" | "short_answer" | "long_answer";
@@ -200,6 +201,16 @@ export interface CatalogueSubject {
   topics: number;
   questions: number;
 }
+/** Which students a Senior School Mathematics subject is for. */
+export const mathsFor = (name: string) => (name === "Core Mathematics" ? "For the STEM pathway" : name === "Essential Mathematics" ? "For Social Sciences, and Arts & Sports" : null);
+
+/** Senior School subjects under their pathway, in the usual order. One without a pathway comes last. Empty groups are left out. */
+export function byPathway<T extends { pathway: string | null }>(subjects: T[]): { name: string; subjects: T[] }[] {
+  const known = SENIOR_PATHWAYS.map((p) => ({ name: p.code === "core" ? "Core subjects" : p.name, subjects: subjects.filter((s) => s.pathway === p.code) }));
+  const other = subjects.filter((s) => !SENIOR_PATHWAYS.some((p) => p.code === s.pathway));
+  return [...known, { name: "Other subjects", subjects: other }].filter((g) => g.subjects.length > 0);
+}
+
 export interface TopicRow {
   id: string;
   name: string;
