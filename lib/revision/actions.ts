@@ -102,8 +102,8 @@ export async function checkWaitingQuestions() {
 }
 export async function addStarterQuestions() {
   return asStaff("starter questions", async (admin, id) => {
-    const { starterQuestions } = await import("@/lib/revision/starter");
-    return service.importQuestions(admin, id, starterQuestions());
+    const { startersToAdd } = await import("@/lib/revision/starter/decisions");
+    return service.importQuestions(admin, id, startersToAdd());
   });
 }
 /** Repeats the decisions that came with the app. The browser sends nothing, so it can't add a question to them. */
