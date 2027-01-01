@@ -91,8 +91,9 @@ export default async function ActivityDetailPage({
         {activity.age_range && <Badge tone="info">Ages {activity.age_range}</Badge>}
       </div>
 
+      {/* The Enroll button on a card (components/activities/EnrollButton.tsx) leads here. */}
       <Card>
-        <p className="font-head text-lg font-extrabold">
+        <p id="enrol" className="scroll-mt-24 font-head text-lg font-extrabold">
           {activity.price > 0 ? formatKes(activity.price) : "Free"}
           {activity.price > 0 && (
             <span className="text-sm font-normal text-ink-faint">{BILLING_LABELS[activity.billing]}</span>

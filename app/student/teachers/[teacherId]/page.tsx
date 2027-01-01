@@ -6,12 +6,12 @@ import { createClient } from "@/lib/supabase/server";
 import { getAccountStatus } from "@/lib/messaging-gate";
 import { getDirectoryTeacher } from "@/lib/directory/service";
 import { arePaymentsEnabled } from "@/lib/settings";
-import { joinOption, PAYMENTS_SOON } from "@/lib/enrolment";
-import { BILLING_LABELS, formatKes, priceLabel } from "@/lib/constants";
+import { priceLabel } from "@/lib/constants";
 import { getPublishedLessons } from "@/lib/lessons";
 import { canOpenConversation, subtitleOf } from "@/lib/directory/rules";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card, Badge } from "@/components/ui/Card";
+import { ActivityCard } from "@/components/activities/ActivityCard";
 import { MessageAction } from "@/components/directory/MessageAction";
 import { CoachReactionButtons } from "@/components/directory/CoachReactionButtons";
 import { getCoachReactions } from "@/lib/reactions/service";
@@ -52,18 +52,25 @@ export default async function StudentTeacherProfilePage({
   // Their courses and lessons: only what is already published and visible to students. The directory
   // check above is what decides that this person may be shown at all.
   const supabase = await createClient();
-  const [account, paymentsOn, reactions, lessons, { data: activities }] = await Promise.all([
+  const [account, paymentsOn, reactions, lessons, { data: activities }, { data: enrolments }] = await Promise.all([
     getAccountStatus(supabase, userId, admin),
     arePaymentsEnabled(),
     getCoachReactions(admin, userId, teacherId),
     getPublishedLessons({ teacherId }, PROFILE_LESSON_LIMIT),
     supabase
       .from("activities")
-      .select("id, title, activity_type, price, billing")
+      .select("id, title, activity_type, price, billing, activity_materials(file_name, file_type)")
       .eq("teacher_id", teacherId)
       .eq("status", "published")
       .order("title"),
+    supabase
+      .from("subscriptions")
+      .select("activity_id")
+      .eq("student_id", userId)
+      .eq("teacher_id", teacherId)
+      .eq("status", "active"),
   ]);
+  const enrolledIn = new Set((enrolments ?? []).map((e) => e.activity_id));
 
   // Lessons grouped under their subject, subjects in the platform's usual order.
   const bySubject = new Map<string, { name: string; order: number; lessons: typeof lessons }>();
@@ -123,20 +130,7 @@ export default async function StudentTeacherProfilePage({
           <ul className="flex flex-col gap-2">
             {activities!.map((a) => (
               <li key={a.id}>
-                <Link href={`/student/marketplace/${a.id}`}>
-                  <Card className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="font-semibold break-words">{a.title}</p>
-                      <p className="text-xs text-ink-faint break-words">
-                        {a.activity_type} · {a.price > 0 ? `${formatKes(a.price)}${BILLING_LABELS[a.billing] ?? ""}` : "Free"}
-                        {joinOption(a.price, paymentsOn) === "opening_soon" && ` · ${PAYMENTS_SOON}`}
-                      </p>
-                    </div>
-                    <span aria-hidden="true" className="text-ink-faint">
-                      →
-                    </span>
-                  </Card>
-                </Link>
+                <ActivityCard activity={a} paymentsOn={paymentsOn} enrolled={enrolledIn.has(a.id)} />
               </li>
             ))}
           </ul>

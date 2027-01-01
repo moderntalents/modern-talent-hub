@@ -577,7 +577,7 @@ test("closing an account clears the person and their hubs, but keeps payment rec
 });
 
 test("the rollback refuses while payments exist, and otherwise puts everything back", async () => {
-  const own = await createTestDb();
+  const own = await createTestDb({ upTo: "0042_zzz" }); // this undoes 0042 only, so nothing later may be there
   await seedWorld(own);
   const sql = readFileSync("supabase/rollback/0042_hubs_and_communities_rollback.sql", "utf8");
   const shape = (d: PGlite) => d.query(`select table_name || '.' || column_name as x from information_schema.columns where table_schema = 'public'

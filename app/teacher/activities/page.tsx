@@ -7,7 +7,7 @@ import { Card, Badge } from "@/components/ui/Card";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ShareActivity } from "@/components/share/ShareActivity";
-import { DeleteDraftButton } from "@/components/drafts/DeleteDraftButton";
+import { DeleteActivityDraft, RestoreActivity } from "@/components/drafts/ActivityDraftButtons";
 import { LiveBadge } from "@/components/live/LiveBadge";
 import { getLiveSummaries } from "@/lib/live/queries";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
@@ -15,13 +15,15 @@ import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 export default async function TeacherActivitiesPage() {
   const session = await getSessionProfile();
   const supabase = await createClient();
-  const { data: activities } = await supabase
+  const { data: all } = await supabase
     .from("activities")
     .select("*")
     .eq("teacher_id", session!.user.id)
     .order("created_at", { ascending: false });
 
-  const liveByActivity = await getLiveSummaries("activity", (activities ?? []).map((a) => a.id));
+  const activities = (all ?? []).filter((a) => !a.archived_at);
+  const archived = (all ?? []).filter((a) => a.archived_at);
+  const liveByActivity = await getLiveSummaries("activity", activities.map((a) => a.id));
 
   return (
     <div className="flex flex-col gap-4">
@@ -30,7 +32,7 @@ export default async function TeacherActivitiesPage() {
         <LinkButton href="/teacher/activities/new">+ New activity</LinkButton>
       </div>
 
-      {activities && activities.length > 0 ? (
+      {activities.length > 0 ? (
         <div className="flex flex-col gap-2">
           {activities.map((a) => {
             const live = liveByActivity.get(a.id);
@@ -53,13 +55,37 @@ export default async function TeacherActivitiesPage() {
                   </Card>
                 </Link>
                 <ShareActivity activity={a} compact />
-                <DeleteDraftButton kind="activity" item={a} compact />
+                <DeleteActivityDraft item={a} compact />
               </div>
             );
           })}
         </div>
       ) : (
         <EmptyState title="No activities yet" description="Offer a sport, martial art, performing art, music or creative/tech activity for students to subscribe to." />
+      )}
+
+      {archived.length > 0 && (
+        <details>
+          <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-ink-soft">
+            Archived ({archived.length})
+          </summary>
+          <p className="mb-2 text-xs text-ink-faint">Students can&apos;t see these. Their records are kept.</p>
+          <ul className="flex flex-col gap-2">
+            {archived.map((a) => (
+              <li key={a.id}>
+                <Card className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <Link href={`/teacher/activities/${a.id}`} className="font-semibold break-words">
+                      {a.title}
+                    </Link>
+                    <p className="text-xs text-ink-faint">{activityLabel(a.category, a.activity_type)}</p>
+                  </div>
+                  <RestoreActivity item={a} />
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
     </div>
   );
