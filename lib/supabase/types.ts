@@ -288,6 +288,8 @@ export interface Database {
           price: number;
           billing: BillingCycle;
           status: LessonStatus;
+          /** Set while a draft is archived (0043_archive_activities.sql); absent on a database without it. */
+          archived_at?: string | null;
           created_at: string;
           updated_at: string;
         };
