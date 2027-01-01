@@ -569,3 +569,295 @@ g12-history-and-citizenship-the-national-government-and-the-constitution-4|2|Pow
 g12-history-and-citizenship-the-national-government-and-the-constitution-4|2|The three arms each do their own work, so nobody has too much power
 g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|One person has all the power so he becomes a dictator
 g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|Nobody shares power
+g12-english-word-formation-and-reciprocal-pronouns-4|0|The noun from arrive is "arriving at" and the noun from decide is "decided"
+g12-english-word-formation-and-reciprocal-pronouns-4|0|arrived and decisive
+g12-english-phrasal-verbs-and-verb-usage-4|0|Put off means cancelled, and called it off means postponed
+g12-english-phrasal-verbs-and-verb-usage-4|0|The chairperson cancelled the meeting. A week later, the chairperson postponed it.
+g12-english-adjectives-and-determiners-4|0|A boring speaker is one who feels sleepy, while a bored speaker makes other people sleepy
+g12-english-adjectives-and-determiners-4|0|The boring speaker has lost interest himself and the bored speaker makes the audience lose interest
+g12-english-noun-clauses-and-adverbial-clauses-4|0|The box was so light that everybody could lift it
+g12-english-noun-clauses-and-adverbial-clauses-4|0|Nobody could lift the box because it was heavy
+g12-english-inversion-and-reported-speech-4|0|Mr Kiptoo said that he had visited the school the day before
+g12-english-punctuation-linking-words-and-clear-writing-4|0|Both girls won the race, and then they told each other
+g12-english-punctuation-linking-words-and-clear-writing-4|0|It means Akinyi lost, or that Nekesa lost
+g12-kiswahili-viwakilishi-viunganishi-vihusishi-na-vihisishi-4|0|Kihisishi ni Yeye na kiwakilishi ni Lo!
+g12-kiswahili-viwakilishi-viunganishi-vihusishi-na-vihisishi-4|0|Kihisishi ni ameanguka, kiwakilishi ni Lo
+g12-kiswahili-hali-ya-masharti-na-ukanushaji-4|0|Ndiyo, mvua ilinyesha na mimea ikastawi vizuri
+g12-kiswahili-hali-ya-masharti-na-ukanushaji-4|1|Mvua ilinyesha lakini mimea haikustawi
+g12-kiswahili-uundaji-wa-maneno-na-vitawe-4|0|Panda ni kuvuna mimea na pia ni kushuka kutoka mtini
+g12-kiswahili-uundaji-wa-maneno-na-vitawe-4|0|Panda ni kulala na panda ni kula
+g12-core-mathematics-sets-4|0|Both subjects: 15. Biology only: 17
+g12-core-mathematics-sets-4|1|17 take both and 32 take Biology only
+g12-core-mathematics-rates-of-work-and-mixtures-4|0|It needs 72 worker-hours and 8 workers take 12 days
+g12-core-mathematics-rates-of-work-and-mixtures-4|1|360 worker-hours, so 8 workers take 45 days
+g12-core-mathematics-vectors-in-three-dimensions-4|0|AB = -4i - 6j - 12k and the magnitude is 22
+g12-core-mathematics-vectors-in-three-dimensions-4|1|AB = 6i + 10j + 18k, magnitude 14
+g12-core-mathematics-standard-deviation-and-quartiles-4|1|Mean 10, standard deviation 25
+g12-core-mathematics-stationary-points-and-integration-4|0|It is highest at 45 seconds and the height is 3 metres
+g12-core-mathematics-stationary-points-and-integration-4|1|At t = 6 s, and the height is 45 m
+g12-essential-mathematics-sets-4|1|20 drink tea only and 44 drink neither
+g12-essential-mathematics-proportion-rates-of-work-and-mixtures-4|0|The total is KSh 130 and 1 kg costs KSh 1,950
+g12-essential-mathematics-proportion-rates-of-work-and-mixtures-4|1|The total cost is KSh 1,950 and 1 kg costs KSh 135
+g12-essential-mathematics-linear-inequalities-4|0|Zawadi buys 20 pens and has KSh 12 left
+g12-essential-mathematics-linear-inequalities-4|1|12 pens, and KSh 160 is left
+g12-essential-mathematics-latitude-longitude-and-time-4|0|The time at B is 2 p.m. and the distance is 3,300 nautical miles
+g12-essential-mathematics-latitude-longitude-and-time-4|1|The time at B is 2 p.m. and the distance is 1,800 nautical miles
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|0|The total is KSh 4,700, which is KSh 23,200 more than the cash price
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|1|The total hire purchase price is KSh 23,200, which is 4,700 less than the cash price
+g12-essential-mathematics-quartiles-standard-deviation-and-probability-4|1|The interquartile range is 24 and the quartile deviation is 48
+g12-biology-genetics-4|0|The chance of SS is 1/2 and the chance of AS is 1/4
+g12-biology-genetics-4|1|SS is 1/4 and AS is 3/4
+g12-biology-evolution-4|0|The bacteria got used to the medicine, and each one learned to fight it during its life
+g12-biology-evolution-4|0|The resistant bacteria died first. The weak ones survived and multiplied
+g12-biology-response-in-plants-4|0|The auxin gathers on the bright side and stops the cells there from getting longer
+g12-biology-response-in-plants-4|1|More auxin is on the dark side. It makes the cells there shrink
+g12-biology-support-in-plants-4|0|The stem droops because the cells become turgid. After watering the cells lose water and become flaccid, so it stands up
+g12-biology-support-in-plants-4|0|In the afternoon the cells take in water and it falls. When it gets water the cells lose water and it rises
+g12-biology-response-and-coordination-in-animals-4|0|Her heart slows down and the sugar in her blood goes down
+g12-biology-response-and-coordination-in-animals-4|0|Adrenaline makes her breathing slower and sends less blood to her legs
+g12-biology-support-and-movement-in-animals-4|0|It has a wide flat front that pushes against the water, and it has legs to kick
+g12-biology-support-and-movement-in-animals-4|0|Its body is rough to slow it down and its fins stop it from turning
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|0|In graphite every outer electron is used in a bond, while diamond has electrons that move freely
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|0|Diamond has loose electrons between its layers but the electrons of graphite are held tightly
+g12-chemistry-energy-changes-4|0|It is an exothermic change because heat is given out to the water
+g12-chemistry-energy-changes-4|1|It is endothermic, because the reaction gives heat to the water
+g12-chemistry-electrochemistry-4|0|Copper gives away electrons and the e.m.f. is 0.42 V
+g12-chemistry-electrochemistry-4|1|Copper loses electrons to zinc. The e.m.f. is 1.10 V
+g12-chemistry-nuclear-chemistry-4|0|In fission two light nuclei combine into a heavy one. In fusion a heavy nucleus breaks into light ones
+g12-chemistry-nuclear-chemistry-4|0|Fission is when nuclei join together and fusion is when one nucleus splits apart
+g12-chemistry-alkanols-and-alkanoic-acids-4|0|It makes the liver stronger and helps people to drive better
+g12-chemistry-alkanols-and-alkanoic-acids-4|0|Alcohol improves memory and it protects the brain
+g12-chemistry-detergents-and-polymers-4|0|Both ends mix with water, so the oil stays on the plate
+g12-chemistry-detergents-and-polymers-4|0|One end eats the oil and the other end dries the plate
+g12-physics-newton-s-laws-and-momentum-4|0|The acceleration is 300 m/s² and the force is 100 N
+g12-physics-newton-s-laws-and-momentum-4|1|a = 3 m/s² and F = 30,000 N
+g12-physics-circular-motion-and-satellites-4|0|The acceleration is 18 m/s² and the force is 9 N
+g12-physics-circular-motion-and-satellites-4|1|The acceleration is 9 m/s² and the force is 4.5 N
+g12-physics-floating-and-sinking-4|1|The mass of water is 3 kg and the upthrust is 3 N
+g12-physics-heat-capacity-and-latent-heat-4|0|Sweat brings heat from the air into the skin, and the skin gets warmer as it dries
+g12-physics-heat-capacity-and-latent-heat-4|0|The sweat condenses on the skin and gives out latent heat
+g12-physics-thin-lenses-4|0|The magnification is 1/3 and the focal length is 40 cm
+g12-physics-thin-lenses-4|1|The magnification is 3 and the focal length is 30 cm
+g12-physics-electromagnetic-induction-and-mains-electricity-4|0|High voltage makes the current bigger, so more heat is produced in the cables
+g12-physics-electromagnetic-induction-and-mains-electricity-4|0|It makes the electricity travel faster, so it arrives sooner
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|All the power is given to one arm, the Executive, so that it can control the Judiciary and the Legislature
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|The President makes the laws and judges the cases, which makes work quick
+g12-history-and-citizenship-kenya-s-economy-since-independence-4|0|Good rains gave large harvests and honest leaders saved public money
+g12-history-and-citizenship-kenya-s-economy-since-independence-4|0|There was no corruption and tourism grew
+g12-history-and-citizenship-external-security-in-kenya-4|0|They went to fight the Somali government because Kenya wanted more land
+g12-history-and-citizenship-external-security-in-kenya-4|1|They went to help al-Shabaab to rule Somalia
+g12-history-and-citizenship-the-russian-revolution-4|0|The workers were well paid and everyone had plenty of food
+g12-history-and-citizenship-the-russian-revolution-4|0|The Tsar gave land to the peasants and Russia was winning the war
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|0|They pay higher taxes to each other and they stop buying each other's goods
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|0|They lose their trade and must lend all their money to others
+g12-history-and-citizenship-the-computer-age-and-kenyan-innovations-4|0|A benefit is cybercrime and a problem is that people can talk to each other easily
+g12-history-and-citizenship-the-computer-age-and-kenyan-innovations-4|0|The benefit is that thieves steal money online. The problem is that business is faster
+g12-geography-map-sections-surveying-and-gis-4|0|It shows how high the land is above the sea. The surveyor uses a thermometer
+g12-geography-map-sections-surveying-and-gis-4|1|It shows the type of soil in the land. A surveyor can use a tape measure
+g12-geography-wind-and-water-in-dry-areas-4|0|They can cut down the trees and keep more goats on the land
+g12-geography-wind-and-water-in-dry-areas-4|0|They should burn the grass and plough the dry soil very often
+g12-geography-lakes-oceans-and-coasts-4|0|They make the waves stronger and they chase the fish away
+g12-geography-lakes-oceans-and-coasts-4|0|Reefs block boats and poison the water
+g12-geography-underground-water-and-karst-scenery-4|0|The rain is an alkali, and it makes the limestone grow until there is a cave
+g12-geography-underground-water-and-karst-scenery-4|0|Rainwater freezes in the cracks and pushes the rock out
+g12-geography-glaciation-4|0|The Earth is getting colder, so rivers will have more water for farms
+g12-geography-glaciation-4|0|People carry the ice away to sell it, and this makes them rich
+g12-geography-fishing-trade-and-towns-4|0|There are too many good houses and the roads become empty
+g12-geography-fishing-trade-and-towns-4|0|There is less rubbish and everyone finds a job
+g12-business-studies-marketing-and-business-plans-4|0|She can find out the weather and her own age
+g12-business-studies-marketing-and-business-plans-4|0|Market research tells her how to peel fruit and how to wash glasses
+g12-business-studies-income-statement-4|0|The cost of sales is KSh 80,000 and the gross profit is KSh 120,000
+g12-business-studies-income-statement-4|1|The cost of sales is 120,000 and the gross profit is 320,000
+g12-business-studies-statement-of-financial-position-4|0|It is money that other people owe to the business, such as debtors
+g12-business-studies-statement-of-financial-position-4|0|A liability is something valuable that the business owns, such as a building
+g12-business-studies-insurance-4|0|He should hide the fire from the insurer and throw away his receipts
+g12-business-studies-insurance-4|0|He should rebuild the shop first and wait for a year before telling the insurer
+g12-business-studies-foreign-exchange-and-money-markets-4|0|The exchange rate never changes and nobody can cheat you
+g12-business-studies-foreign-exchange-and-money-markets-4|0|You always make a profit, and the websites give your money back
+g12-business-studies-inflation-and-national-income-4|0|The income per person is 1,800 million dollars because everyone gets the same amount
+g12-business-studies-inflation-and-national-income-4|1|It is 200 dollars, because the money is shared equally by all the people
+g12-christian-religious-education-king-david-and-king-solomon-4|0|He built the Temple for God and he judged the people wisely
+g12-christian-religious-education-king-david-and-king-solomon-4|0|He refused to marry foreign women and he let the workers rest
+g12-christian-religious-education-the-divided-kingdom-and-prophet-hosea-4|0|He promised to make their work lighter. Leaders should not listen to the people
+g12-christian-religious-education-the-divided-kingdom-and-prophet-hosea-4|0|He lowered their taxes, so leaders should be harsh
+g12-christian-religious-education-nehemiah-4|0|He was lazy and he was afraid of his enemies
+g12-christian-religious-education-nehemiah-4|0|He never prayed and he gave up when people laughed at him
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|0|He wanted to sell there himself, so Christians should do business in church
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|0|The sellers were praying too loudly. Christians should sell things in church
+g12-christian-religious-education-letters-of-james-and-1-peter-4|0|They can tell the police where the believers hide, and stop praying for them
+g12-christian-religious-education-letters-of-james-and-1-peter-4|0|They should stay away from them and keep their food for themselves
+g12-christian-religious-education-church-and-state-law-and-justice-4|0|It closes schools and hospitals, and it supports corruption
+g12-christian-religious-education-church-and-state-law-and-justice-4|0|The Church collects taxes and commands the army
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|0|He can play loud music at night and refuse to share his food
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|0|He should laugh when his neighbour is sick and never greet him
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|0|He should shout at them and leave them alone
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|0|He should speak to them rudely and stop praying for them
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|0|They can stop studying and keep their knowledge secret
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|0|Learning is a waste of time and young people should copy others
+g12-kiswahili-uundaji-wa-maneno-na-vitawe-4|2|Kupanda mlima na kuweka mbegu shambani
+g12-kiswahili-uundaji-wa-maneno-na-vitawe-4|2|Kutia miche ardhini na kupanda basi
+g12-kiswahili-uundaji-wa-maneno-na-vitawe-4|0|Kushuka kutoka kwa basi na kung'oa mimea
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|2|The hire purchase price is 23,200, which is 4,700 more than the cash price
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|2|Total = 4000 + 19200 = 23,200. 23,200 - 18,500 = 4,700
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|2|It is 4,700 more because the total price is 23,200
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|1|The total price is 23,200 and it is 5,700 more
+g12-biology-evolution-4|2|Most bacteria died but the resistant ones survived and reproduced
+g12-biology-evolution-4|2|Bacteria that were not resistant died. The others survived and passed on their genes
+g12-biology-evolution-4|2|The weak bacteria died. The resistant ones multiplied and their offspring were also resistant
+g12-biology-evolution-4|0|The antibiotic killed the resistant bacteria and the weak bacteria survived
+g12-biology-evolution-4|2|After the others died the resistant bacteria multiplied
+g12-biology-support-in-plants-4|2|In the afternoon the plant loses more water than it absorbs. After watering its cells become turgid
+g12-biology-support-in-plants-4|2|The cells lost water so they became flaccid. When watered they absorb water and become turgid
+g12-biology-support-in-plants-4|2|It droops because cells are flaccid. After watering it takes in water and stops losing its firmness
+g12-biology-support-in-plants-4|0|On the hot afternoon the cells become turgid and after watering they lose water
+g12-biology-support-in-plants-4|1|The cells lose water in the heat. Then watering cleans the leaves
+g12-biology-support-and-movement-in-animals-4|2|Fins stop it from rolling over and the tail pushes it forward
+g12-biology-support-and-movement-in-animals-4|0|The fins slow it down and the tail is of no use
+g12-biology-support-and-movement-in-animals-4|2|Its streamlined shape and strong muscles
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|2|In graphite each atom uses three electrons in bonds and one is free to move. In diamond all four are used in bonds
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|2|Diamond has no free electrons but graphite does have free electrons
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|2|Graphite has loose electrons that can move. Diamond has none because every electron is in a bond
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|0|All the electrons of graphite are in bonds, but those of diamond are mobile
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|1|Graphite has electrons which move between layers
+g12-chemistry-detergents-and-polymers-4|2|One end is attracted to water. The other end attaches to the oil
+g12-chemistry-detergents-and-polymers-4|2|The head loves water and the tail goes into the grease
+g12-chemistry-detergents-and-polymers-4|2|One end dissolves in water while the other dissolves in oil
+g12-chemistry-detergents-and-polymers-4|2|The hydrophilic head faces the water and the hydrophobic tail faces the oil
+g12-chemistry-detergents-and-polymers-4|0|Both ends stick to the oil
+g12-chemistry-detergents-and-polymers-4|1|One end mixes with water and the other end does nothing
+g12-physics-heat-capacity-and-latent-heat-4|2|The sweat evaporates and uses latent heat from the skin
+g12-physics-heat-capacity-and-latent-heat-4|2|As sweat dries, it takes latent heat from the body
+g12-physics-heat-capacity-and-latent-heat-4|0|The sweat gives latent heat to the skin
+g12-physics-heat-capacity-and-latent-heat-4|1|Sweat evaporates when the body gets hotter
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|2|The three arms of government have separate work so that no one arm has all the power and they check each other
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|2|Power is divided among the executive, judiciary and legislature. It stops one arm from abusing its power
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|The executive controls the judiciary and the legislature
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|One arm holds all the power, so it controls the others
+g12-history-and-citizenship-the-russian-revolution-4|2|Russia was not winning the war and there was little food
+g12-history-and-citizenship-the-russian-revolution-4|2|The Tsar did not give land to the peasants and the workers were paid badly
+g12-history-and-citizenship-the-russian-revolution-4|0|Russia won the war and the Tsar was fair
+g12-history-and-citizenship-the-russian-revolution-4|2|Losses in World War One and the dictatorship of the Tsar
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|2|Banks lend them money and they sell more in new markets
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|2|They get money for roads and trade grows
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|0|They must give their money away and close their markets
+g12-business-studies-insurance-4|2|He should not wait to tell the insurer. He should also keep photos of the damage
+g12-business-studies-insurance-4|2|Tell the insurance company at once and let the assessor see the shop
+g12-business-studies-insurance-4|0|Wait for many months before he informs the insurer
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|2|The Temple should be a house of prayer and not a market. Christians should respect the church
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|2|People were doing business there. Christians should keep the church clean and holy
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|0|He was tired. Christians should do business
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|1|Christians should respect a house of prayer
+g12-christian-religious-education-letters-of-james-and-1-peter-4|2|Give them a home and share food with them
+g12-christian-religious-education-letters-of-james-and-1-peter-4|2|Collect money for them and write letters to encourage them
+g12-christian-religious-education-letters-of-james-and-1-peter-4|0|Keep their money and avoid visiting them
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|2|Visit a sick neighbour and greet them every day
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|2|Give them some of his food and lend them tools
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|0|Ignore them when they are sick and hide food from them
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|2|He should not laugh at them and he should help them
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|2|Stop shouting at them and pray for them
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|2|Talk to them softly and spend time with them
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|0|Stop visiting them and avoid helping them
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|2|They should study hard and use what they learn to help the community
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|2|Do not waste time. Read books and share ideas
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|0|Reading is boring and books are useless
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|0|Hide their books and keep what they learn to themselves
+g12-kiswahili-uundaji-wa-maneno-na-vitawe-4|2|Maana moja ni kukwea mlima. Nyingine ni kuweka mbegu kwenye udongo ardhini
+g12-kiswahili-uundaji-wa-maneno-na-vitawe-4|0|Kukata mti na kula mimea
+g12-kiswahili-uundaji-wa-maneno-na-vitawe-4|2|Kuingia kwenye gari; kupanda miti shambani
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|0|The cash price is 23,200 and the hire purchase price is 4,700
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|2|Hire purchase: KSh 23,200. Extra: KSh 4,700
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|2|The buyer pays 23,200 altogether. The cash price is 4,700 less
+g12-biology-evolution-4|0|The medicine made every bacterium strong, and the strong medicine killed the resistant ones
+g12-biology-evolution-4|2|Some had a gene that made them resistant. They lived, multiplied and passed on the gene
+g12-biology-evolution-4|2|The drug killed the weak ones but the resistant ones remained and increased
+g12-biology-evolution-4|0|People forgot to take the drug, so the bacteria became tired
+g12-biology-support-in-plants-4|0|The plant droops since its cells are full and turgid. Later it gets water and its cells become flaccid
+g12-biology-support-in-plants-4|2|Transpiration was too fast in the afternoon so the cells lost water. After it was watered the cells became turgid by osmosis
+g12-biology-support-in-plants-4|2|When it is hot, the plant loses water and wilts. Watering lets the cells take in water again
+g12-biology-support-in-plants-4|0|Water leaves the cells after watering and this makes them stand, but in the heat water enters them
+g12-biology-support-and-movement-in-animals-4|2|It has a streamlined body to reduce water resistance and fins for steering
+g12-biology-support-and-movement-in-animals-4|0|It has a square body which makes swimming hard, and it breathes with a nose
+g12-biology-support-and-movement-in-animals-4|2|The tail fin moves it forward, and its scales are slippery
+g12-biology-support-and-movement-in-animals-4|0|It has no tail and its scales are not slippery
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|0|The electrons of diamond can move about, whereas graphite keeps all its electrons in bonds
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|2|In graphite one electron of each carbon atom is delocalised. In diamond there are no delocalised electrons
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|2|Diamond uses all four outer electrons to form bonds, so none can move. Graphite uses three, so one is free
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|0|Diamond conducts because its electrons are free, unlike graphite
+g12-chemistry-detergents-and-polymers-4|2|One part joins with water and another part joins with grease
+g12-chemistry-detergents-and-polymers-4|0|The water end pushes the oil to the plate and the oil end pushes the water away
+g12-chemistry-detergents-and-polymers-4|2|The water-loving end stays in the water and the oil-loving end goes into the oil
+g12-chemistry-detergents-and-polymers-4|0|The two ends both run away from oil and from water
+g12-physics-heat-capacity-and-latent-heat-4|0|The sweat blocks heat from leaving and the skin stays hot
+g12-physics-heat-capacity-and-latent-heat-4|2|Sweat turns into vapour by taking heat from the skin
+g12-physics-heat-capacity-and-latent-heat-4|0|When sweat condenses it gives heat to the body
+g12-physics-heat-capacity-and-latent-heat-4|2|Heat is lost from the body when the sweat evaporates
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|It means the President controls Parliament and the courts
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|2|Parliament makes laws, the Executive carries them out and the courts judge. Each arm checks the others
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|It means that the arms join into one. This lets one leader decide everything
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|2|The powers are separated into three arms to prevent abuse of power
+g12-history-and-citizenship-the-russian-revolution-4|0|The soldiers won every battle and the harvest was good
+g12-history-and-citizenship-the-russian-revolution-4|2|The people were starving, and the First World War killed many soldiers
+g12-history-and-citizenship-the-russian-revolution-4|0|The Tsar listened to his people, and workers had good pay
+g12-history-and-citizenship-the-russian-revolution-4|2|Peasants had little land. The Tsar was an autocrat who refused reforms
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|0|They lose their jobs and have to lend their money to rich countries
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|2|They can borrow money from the group's bank, and they can export more goods
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|0|Their goods are banned and their banks are closed
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|2|They share skills, and they have more influence at the United Nations
+g12-business-studies-insurance-4|0|He should tell lies to the insurer and hide the receipts
+g12-business-studies-insurance-4|2|He should contact the insurer immediately and fill in the claim form
+g12-business-studies-insurance-4|0|He should leave the country and forget about the claim
+g12-business-studies-insurance-4|2|Take photos of the burnt shop. Report the fire to the police
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|0|The sellers were giving free food to the poor. Christians should charge money in church
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|2|The sellers were dishonest and cheated the worshippers. Christians should show respect in church
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|2|They had made God's house a market, so we should honour the house of God
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|1|They cheated poor people. Christians should stop going to church
+g12-christian-religious-education-letters-of-james-and-1-peter-4|0|Tell them to leave the faith and refuse to give them food
+g12-christian-religious-education-letters-of-james-and-1-peter-4|2|They can offer them shelter and pray with them
+g12-christian-religious-education-letters-of-james-and-1-peter-4|2|They can send food and speak to the government about their rights
+g12-christian-religious-education-letters-of-james-and-1-peter-4|0|They can laugh at them and steal their money
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|0|He should throw his rubbish at their door and shout at them when they are sick
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|2|He can take food to them and visit them when they are ill
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|2|He should greet them with salaam and keep their secrets
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|0|He should tell their secrets to everybody and take their food
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|0|He should laugh at them and take their money
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|2|He should be patient and kind to them, and give them medicine
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|2|He should never say uff to them, and he should look after them
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|0|He should shout when they are slow and forget to feed them
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|0|They should be proud of what they know and laugh at people who read
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|2|They should love learning and use knowledge to solve problems in society
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|2|Be curious and ask questions, and write books for others
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|0|They should give up when work is hard and burn their books
+g12-kiswahili-uundaji-wa-maneno-na-vitawe-4|2|Panda ni kutia mche ardhini na pia ni kupanda farasi
+g12-kiswahili-uundaji-wa-maneno-na-vitawe-4|0|Panda ni aina ya chakula na pia ni jina la mtu
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|2|19,200 + 4,000 = KSh 23,200. Difference is KSh 4,700
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|0|The total hire purchase price is 19,200. It is 700 more
+g12-biology-evolution-4|2|A few survived because of a mutation that gave resistance, and their offspring inherited it
+g12-biology-evolution-4|0|The bacteria that could not resist the drug were the ones that lived and multiplied
+g12-biology-support-in-plants-4|2|Water loss by transpiration made the cells soft. Watering filled the cells by osmosis so they became firm
+g12-biology-support-in-plants-4|0|Osmosis brings water into the cells in the heat and it droops. Watering takes the water out of the cells
+g12-biology-support-and-movement-in-animals-4|2|It has a tapered, streamlined body and a swim bladder to float
+g12-biology-support-and-movement-in-animals-4|0|Its heavy shell and its legs push it along the bottom
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|2|Graphite's fourth electron is delocalised and can move. Diamond's electrons are all held in bonds
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|0|Graphite's electrons are fixed in place but diamond's electrons wander freely
+g12-chemistry-detergents-and-polymers-4|2|The head is hydrophilic so it stays in water. The tail is hydrophobic so it enters the grease
+g12-chemistry-detergents-and-polymers-4|0|The head hates water and the tail hates oil
+g12-physics-heat-capacity-and-latent-heat-4|2|Evaporation of the sweat removes heat energy from the skin
+g12-physics-heat-capacity-and-latent-heat-4|0|Sweat soaks into the skin and carries warm air to the blood
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|2|The three arms have different duties. This avoids misuse of power
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|The judiciary obeys the president in all things so that there are no arguments
+g12-history-and-citizenship-the-russian-revolution-4|2|There was a shortage of food and the workers were treated badly in the factories
+g12-history-and-citizenship-the-russian-revolution-4|0|Food was cheap and peasants owned large farms
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|2|Members trade with each other and the bank gives them loans
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|0|Trade becomes harder and the group takes money from them
+g12-business-studies-insurance-4|2|He should report to his insurance company and show documents for the goods he lost
+g12-business-studies-insurance-4|0|He should ask his neighbours for money and sell the land
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|2|The traders exploited the worshippers. Christians should keep God's house holy
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|0|The sellers were selling bad food. Christians should cook well
+g12-christian-religious-education-letters-of-james-and-1-peter-4|2|Christians can visit those in prison and give money to their families
+g12-christian-religious-education-letters-of-james-and-1-peter-4|0|Christians can write bad things about them and support the people who hurt them
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|2|He should lend a hand when they need help and share meals
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|0|He should visit them at night to steal and share their secrets with others
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|2|Serve them food and keep them company
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|0|Remind them that they are a burden and give their food to others
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|2|Young people should do research and persevere
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|0|Young people should only play games and let others think for them
