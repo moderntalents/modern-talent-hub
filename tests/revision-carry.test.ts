@@ -145,7 +145,7 @@ describe("what the starter button adds", () => {
     assert.equal(startersToAdd("preview").length, all.length);
     const live = grades(startersToAdd("production"));
     assert.equal(live.G11, 278);
-    assert.equal(live.G12, undefined);
+    assert.equal(live.G12, 278);
     const every = grades(all);
     for (const g of ["PP1", "PP2", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10"]) assert.equal(live[g], every[g], g);
   });
@@ -157,18 +157,35 @@ describe("what the starter button adds", () => {
     for (const k of ["g11-kiswahili-aina-za-maneno-2", "g11-islamic-religious-education-islamic-finance-and-waqf-1", "g11-islamic-religious-education-islamic-finance-and-waqf-4", "g11-english-relative-adverbial-and-noun-clauses-1"]) assert.ok(held.includes(k), k);
   });
 
-  test("on a site that already has the first 1,606, only the 40 with stricter marking are added, and nothing old changes", async () => {
+  test("the 10 Grade 12 questions held back are not among them", () => {
+    const live = new Set(startersToAdd("production").map((q) => q.key));
+    const held = all.filter((q) => q.grade === "G12" && !live.has(q.key)).map((q) => q.key).sort();
+    assert.deepEqual(held, [
+      "g12-christian-religious-education-letters-of-james-and-1-peter-3",
+      "g12-core-mathematics-binomial-expansion-4",
+      "g12-islamic-religious-education-fabricated-and-selected-hadith-3",
+      "g12-islamic-religious-education-inheritance-and-bequests-2",
+      "g12-islamic-religious-education-inheritance-and-bequests-4",
+      "g12-islamic-religious-education-rah-n-takaful-and-settling-disagreements-4",
+      "g12-islamic-religious-education-tafsir-and-surah-yusuf-4",
+      "g12-kiswahili-ngeli-za-nomino-4",
+      "g12-kiswahili-virai-na-vishazi-1",
+      "g12-kiswahili-viwakilishi-viunganishi-vihusishi-na-vihisishi-2",
+    ]);
+  });
+
+  test("on a site that already has the first 1,646, only the 278 of Grade 12 are added, and nothing old changes", async () => {
     const items = startersToAdd("production");
-    const added = DECISIONS.filter((d) => d.note?.includes("after stricter marking")).map((d) => d.key);
+    const added = items.filter((q) => q.grade === "G12").map((q) => q.key);
     const old = items.filter((q) => !added.includes(q.key));
-    assert.equal(old.length, 1606);
+    assert.equal(old.length, 1646);
     const { db, admin } = await site(old);
     assert.deepEqual(await s.carryDecisions(admin, ID.ADMIN, DECISIONS), { ok: true, done: old.length });
     const before = async () => (await db.query("select * from revision_questions where seed_key <> all($1) order by id", [added])).rows;
     const was = await before();
-    assert.deepEqual(await s.importQuestions(admin, ID.ADMIN, items), { ok: true, added: 40, skipped: old.length });
+    assert.deepEqual(await s.importQuestions(admin, ID.ADMIN, items), { ok: true, added: 278, skipped: old.length });
     assert.equal(await approvedCount(db), old.length);
-    assert.deepEqual(await s.carryDecisions(admin, ID.ADMIN, DECISIONS), { ok: true, done: 40 });
+    assert.deepEqual(await s.carryDecisions(admin, ID.ADMIN, DECISIONS), { ok: true, done: 278 });
     assert.equal(await approvedCount(db), items.length);
     assert.equal((await db.query<{ n: number }>("select count(*)::int n from revision_questions where status <> 'approved'")).rows[0].n, 0);
     assert.deepEqual(await before(), was);

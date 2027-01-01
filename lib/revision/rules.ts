@@ -361,3 +361,10 @@ export function friendlyRevisionError(message: string): string {
 export function isRevisionMissing(error: { code?: string; message: string }): boolean {
   return error.code === "PGRST202" || error.code === "PGRST205" || error.code === "42883" || error.code === "42P01";
 }
+
+/**
+ * The computer marks a written answer by looking for key words, so it can be wrong either way. Until a teacher has
+ * marked it, its marks are first marks, and the student is asked to compare it with the good answer.
+ */
+export const hasFirstMarks = (item: Pick<AttemptItem, "question" | "response" | "marked_by_teacher" | "needs_review">) =>
+  !item.marked_by_teacher && (item.needs_review === true || ((item.question.kind === "short_answer" || item.question.kind === "long_answer") && !!item.response && "text" in item.response && item.response.text.trim() !== ""));

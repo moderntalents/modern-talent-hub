@@ -211,7 +211,7 @@ export function TestPlayer({ attempt, secondsLeft }: { attempt: Attempt; seconds
           <div className="flex flex-col gap-1">
             <Textarea aria-label="Your answer" aria-describedby="prompt" placeholder="Write your answer in your own words" value={text} maxLength={MAX_ANSWER} disabled={locked} rows={q.kind === "long_answer" ? 10 : 4}
               onChange={(e) => answer(item.position, e.target.value.trim() ? { text: e.target.value } : null, true)} />
-            {q.kind === "long_answer" && <p className="text-xs text-ink-faint">You get first marks straight away. A teacher may check this answer later.</p>}
+            <p className="text-xs text-ink-faint">{q.kind === "long_answer" ? "You get first marks straight away. A teacher may check this answer later." : "You get first marks straight away. Afterwards, compare your answer with the good answer."}</p>
           </div>
         )}
         {isAnswered(current) && q.options && !locked && !little && (

@@ -11,7 +11,7 @@ import { describePicture, pictureOf, sayPicture } from "@/lib/revision/pictures"
 import { choiceBadge, isLittleGrade, isYoungGrade, spokenQuestion, spokenText } from "@/lib/revision/speech";
 import { FAITHS, faithOf, isReligious, topicsFor } from "@/lib/revision/faith";
 import { cleanQuestion } from "@/lib/revision/service";
-import { byPathway, durationText, littleResult, mathsFor, percentOf, type AnswerKey } from "@/lib/revision/rules";
+import { byPathway, durationText, hasFirstMarks, littleResult, mathsFor, percentOf, type AnswerKey } from "@/lib/revision/rules";
 
 const key = (k: Partial<AnswerKey>): AnswerKey => ({ option: null, accepted: [], points: [], model_answer: null, explanation: "", common_mistake: null, ...k });
 
@@ -645,6 +645,17 @@ describe("Senior School", () => {
     });
     assert.deepEqual(wrong, []);
   });
+  test("Grade 12 written answers: right ones in other words earn full marks, opposite ones earn none", () => {
+    const lines = readFileSync(new URL("./fixtures/g12-marking.txt", import.meta.url), "utf8").split(/\r?\n/).filter(Boolean).map((l) => l.split("|"));
+    const written = new Map(starterQuestions().filter((q) => q.points && q.grade === "G12").map((q) => [q.key, q]));
+    assert.deepEqual([...new Set(lines.map(([k]) => k))].sort(), [...written.keys()].sort());
+    const wrong = lines.flatMap(([k, marks, text]) => {
+      const x = written.get(k)!;
+      const got = markAnswer(x.kind, key({ accepted: x.accepted, points: x.points, model_answer: x.model_answer }), { text }, x.marks, x.prompt).marks;
+      return got === Number(marks) ? [] : [`${k}: ${text} = ${got}, not ${marks}`];
+    });
+    assert.deepEqual(wrong, []);
+  });
   test("Grade 11 answers are marked fairly", () => {
     const e = "english-", k = "kiswahili-", c = "core-mathematics-", m = "essential-mathematics-";
     const answers: [string, string, number][] = [
@@ -1060,5 +1071,18 @@ describe("PP1 and PP2", () => {
   test("finishing always earns a star", () => {
     assert.deepEqual([littleResult(0, 5, null).stars, littleResult(5, 5, "Mathematical Activities").stars], [1, 6]);
     assert.ok(isLittleGrade("PP2") && !isLittleGrade("G1") && !isLittleGrade(null));
+  });
+});
+
+describe("first marks", () => {
+  const item = (kind: string, text: string | null, more = {}) => ({ question: { kind }, response: text === null ? null : { text }, ...more }) as unknown as Parameters<typeof hasFirstMarks>[0];
+  test("every written answer has first marks until a teacher marks it, and nothing else does", () => {
+    assert.equal(hasFirstMarks(item("short_answer", "It loses water")), true);
+    assert.equal(hasFirstMarks(item("long_answer", "It loses water")), true);
+    assert.equal(hasFirstMarks(item("short_answer", "It loses water", { marked_by_teacher: true })), false);
+    assert.equal(hasFirstMarks(item("short_answer", "  ")), false);
+    assert.equal(hasFirstMarks(item("short_answer", null)), false);
+    assert.equal(hasFirstMarks(item("fill_blank", "turgid")), false);
+    assert.equal(hasFirstMarks({ ...item("multiple_choice", null), response: { option: "a" } }), false);
   });
 });
