@@ -10,9 +10,11 @@ const FAILED = "This draft couldn't be deleted. Please try again.";
 
 /**
  * Deletes a coach's own draft with its files, then opens their list. An unpublished lesson or activity is a
- * draft too, and deleting it would take its enrolments and homework with it, so one that students have used stays.
+ * draft too, and deleting it would take its enrolments and homework with it. So a lesson that students have used stays,
+ * and an activity they have used is gone for the coach while the students' own records (enrolments, payments, progress)
+ * are kept: it is marked with archived_at, which the database allows only for a draft (0043_archive_activities.sql).
  */
-export async function deleteDraft(kind: "lesson" | "activity", id: string): Promise<{ error: string; used?: true }> {
+export async function deleteDraft(kind: "lesson" | "activity", id: string): Promise<{ error: string }> {
   const lesson = kind === "lesson";
   const table = lesson ? "lessons" : "activities";
   const bucket = lesson ? "lesson-materials" : "activity-materials";
@@ -60,7 +62,21 @@ export async function deleteDraft(kind: "lesson" | "activity", id: string): Prom
     return { error: FAILED };
   }
   if ([enrolments, joined, handedIn, notes, reports].some((r) => r.data?.length)) {
-    return { error: `Students have used this ${kind}, so it can't be deleted. It stays hidden while it's a draft.`, used: true };
+    if (lesson) return { error: "Students have used this lesson, so it can't be deleted. It stays hidden while it's a draft." };
+    const { data: gone, error: keepError } = await supabase
+      .from("activities")
+      .update({ archived_at: new Date().toISOString() })
+      .eq("id", id)
+      .eq("teacher_id", user.id)
+      .eq("status", "draft")
+      .select("id");
+    if (keepError || !gone?.length) {
+      if (keepError) console.error("[drafts] removing a used draft failed:", keepError.message);
+      return { error: FAILED };
+    }
+    revalidatePath("/teacher");
+    revalidatePath("/teacher/activities");
+    redirect("/teacher/activities", RedirectType.replace);
   }
 
   // The status is checked again here, in case it was published a moment ago.
@@ -87,31 +103,4 @@ export async function deleteDraft(kind: "lesson" | "activity", id: string): Prom
   revalidatePath("/teacher");
   revalidatePath(`/teacher/${table}`);
   redirect(`/teacher/${table}`, RedirectType.replace);
-}
-
-/**
- * Takes a coach's own activity draft out of their main list, or puts it back. Nothing is deleted. The database only
- * lets a draft be archived, so students can never see or join an archived activity (0043_archive_activities.sql).
- */
-export async function setActivityArchived(id: string, archived: boolean): Promise<{ error?: string }> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { error: "Please log in again." };
-
-  const { data, error } = await supabase
-    .from("activities")
-    .update({ archived_at: archived ? new Date().toISOString() : null })
-    .eq("id", id)
-    .eq("teacher_id", user.id)
-    .eq("status", "draft")
-    .select("id");
-  if (error || !data?.length) {
-    if (error) console.error("[drafts] archiving failed:", error.message);
-    return { error: archived ? "This draft couldn't be archived. Please try again." : "This draft couldn't be brought back. Please try again." };
-  }
-  revalidatePath("/teacher/activities");
-  revalidatePath(`/teacher/activities/${id}`);
-  return {};
 }
