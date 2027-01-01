@@ -15,6 +15,7 @@ export default async function EditActivityPage({ params }: { params: Promise<{ a
     .select("id, category, activity_type, title, description, level, age_range, location, billing, price, status")
     .eq("id", activityId)
     .eq("teacher_id", session!.user.id)
+    .is("archived_at", null)
     .maybeSingle();
   if (!activity) notFound();
 

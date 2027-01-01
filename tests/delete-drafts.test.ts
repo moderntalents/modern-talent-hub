@@ -98,11 +98,13 @@ describe("deleting a draft", () => {
     assert.ok((await exists("lessons", ID.L2)) && (await exists("activities", ID.A3)));
   });
 
-  test("an unpublished activity with enrolments of any status stays, with every enrolment", async () => {
+  test("an unpublished activity with enrolments of any status is gone for its coach, and every enrolment is kept", async () => {
     await db.exec(`update activities set status = 'draft' where id = '${ID.A1}'`);
     actor = ID.T2;
     for (const status of ["active", "pending_payment"]) {
-      assert.match(await run("activity", ID.A1), /Students have used this activity/);
+      await db.exec(`update activities set archived_at = null where id = '${ID.A1}'`);
+      assert.equal(await run("activity", ID.A1), "redirect /teacher/activities");
+      assert.equal(await count("activities where archived_at is not null"), 1);
       await db.exec(`delete from subscriptions where activity_id = '${ID.A1}' and status = '${status}' and '${status}' = 'active'`);
     }
     assert.ok(await exists("activities", ID.A1));
@@ -121,7 +123,7 @@ describe("deleting a draft", () => {
       // As the database owner, without the rules on who may add these: only the deleting is tested here.
       await db.exec(`set session_replication_role = replica; ${sql}; set session_replication_role = origin;`);
       actor = kind === "lesson" ? ID.T1 : ID.T2;
-      assert.match(await run(kind, id), /Students have used/);
+      assert.match(await run(kind, id), kind === "lesson" ? /Students have used/ : /redirect \/teacher\/activities/);
       assert.ok(await exists(kind === "lesson" ? "lessons" : "activities", id));
       assert.deepEqual(removed, []);
     });

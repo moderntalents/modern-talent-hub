@@ -1,5 +1,5 @@
-// Archiving an activity draft that students have used: it leaves the coach's list, and no record is lost. The app's
-// real actions run against the real database rules.
+// Deleting an activity draft that students have used: it is gone for its coach, and no student's record is lost (the
+// database marks it with archived_at). The app's real action runs against the real database rules.
 
 import { before, beforeEach, mock, test } from "node:test";
 import assert from "node:assert/strict";
@@ -33,43 +33,36 @@ const world = async (o?: Parameters<typeof createTestDb>[0]) => {
 };
 const archived = async (id: string) => (await query(db, `select archived_at is not null a from activities where id = '${id}'`))[0].a;
 
-test("a used draft can't be deleted; it is archived and brought back with every record", async () => {
+const remove = (id: string) => actions.deleteDraft("activity", id).then((r) => r.error, (e: Error) => e.message);
+
+test("deleting a used draft takes it away from its coach and students, and keeps every record", async () => {
   await world();
   actor = ID.T2;
-  const before = await query(db, "select * from subscriptions order by id");
-  const answer = await actions.deleteDraft("activity", ID.A1);
-  assert.ok(answer.used && /can't be deleted/.test(answer.error), "the page knows to offer the archive");
-
-  assert.deepEqual(await actions.setActivityArchived(ID.A1, true), {});
+  const records = () => Promise.all(["subscriptions", "payment_transactions", "progress_entries", "activity_materials"].map((t) => query(db, `select * from ${t} order by id`)));
+  const before = await records();
+  assert.equal(await remove(ID.A1), "redirect /teacher/activities");
   assert.equal(await archived(ID.A1), true);
   assert.equal((await as(db, { id: ID.S1 }, () => db.query("select 1 from activities where id = $1", [ID.A1]))).rows.length, 0, "hidden from its student");
-  assert.ok((await actions.deleteDraft("activity", ID.A1)).used, "still protected");
-
-  assert.deepEqual(await actions.setActivityArchived(ID.A1, false), {});
-  assert.equal(await archived(ID.A1), false);
-  assert.deepEqual(await query(db, "select * from subscriptions order by id"), before);
+  assert.deepEqual(await records(), before);
+  assert.ok(await rejects(db, { id: ID.T2 }, `update activities set status = 'published' where id = '${ID.A1}'`), "it can't be published again");
 });
 
-test("only its own coach can archive it, and only while it is a draft", async () => {
-  // In the database of the test above, where everything was put back.
+test("only its own coach can delete it, and only while it is a draft", async () => {
+  await db.exec(`update activities set archived_at = null where id = '${ID.A1}'`);
   for (const who of [ID.T4, ID.S1, null]) {
     actor = who;
-    assert.ok((await actions.setActivityArchived(ID.A1, true)).error);
+    assert.match(await remove(ID.A1), /wasn't found|log in/);
   }
   actor = ID.T4;
-  assert.ok((await actions.setActivityArchived(ID.A2, true)).error, "published");
+  assert.match(await remove(ID.A2), /Only drafts/);
   assert.deepEqual([await archived(ID.A1), await archived(ID.A2)], [false, false]);
-
-  actor = ID.T2;
-  await actions.setActivityArchived(ID.A1, true);
-  assert.ok(await rejects(db, { id: ID.T2 }, `update activities set status = 'published' where id = '${ID.A1}'`), "an archived activity can't be published");
 });
 
-test("before the database step, archiving says it didn't work and deleting works as always", async () => {
+test("before the database step, a used draft says it didn't work and an unused one is deleted as always", async () => {
   await world({ upTo: "0042_zzz" });
   actor = ID.T2;
-  assert.match((await actions.setActivityArchived(ID.A1, true)).error!, /couldn't be archived/);
-  await assert.rejects(actions.deleteDraft("activity", ID.A3), /redirect \/teacher\/activities/);
+  assert.match(await remove(ID.A1), /couldn't be deleted/);
+  assert.equal(await remove(ID.A3), "redirect /teacher/activities");
 });
 
 test("on a database in use the migration changes nothing that was there, runs twice, and can be undone", async () => {
@@ -92,4 +85,12 @@ test("the delete button asks first, and is for drafts only", () => {
   assert.match(source, /showModal\(\)/);
   assert.match(source, /onClick=\{remove\}[\s\S]{0,40}Delete for good/);
   assert.equal(source.match(/\bremove\b/g)!.length, 2, "nothing but the confirm button deletes");
+});
+
+test("a coach's pages never show a deleted one", () => {
+  const page = (path: string) => readFileSync(`app/teacher/activities/${path}`, "utf8");
+  assert.match(page("page.tsx"), /filter\(\(a\) => !a\.archived_at\)/);
+  assert.doesNotMatch(page("page.tsx"), /Archived|Bring back/);
+  assert.match(page("[activityId]/page.tsx"), /if \(!activity \|\| activity\.archived_at\) notFound\(\);/);
+  assert.match(page("[activityId]/edit/page.tsx"), /\.is\("archived_at", null\)/);
 });

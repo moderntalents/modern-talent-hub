@@ -10,7 +10,7 @@ import { TeacherLivePanel } from "@/components/live/TeacherLivePanel";
 import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { getParticipantRows } from "@/lib/live/queries";
 import { ShareActivity } from "@/components/share/ShareActivity";
-import { DeleteActivityDraft, RestoreActivity } from "@/components/drafts/ActivityDraftButtons";
+import { DeleteActivityDraft } from "@/components/drafts/ActivityDraftButtons";
 import { getActivityStudents } from "@/lib/activities/students";
 import { ActivityMaterialsManager } from "./ActivityMaterialsManager";
 import { ActivityPublishToggle } from "./ActivityPublishToggle";
@@ -31,7 +31,7 @@ export default async function TeacherActivityPage({
     .eq("teacher_id", session!.user.id)
     .single();
 
-  if (!activity) notFound();
+  if (!activity || activity.archived_at) notFound();
 
   // An activity is "live" when it has a live session (created from the New activity form).
   const { data: live } = await supabase.from("live_sessions").select("*").eq("activity_id", activityId).maybeSingle();
@@ -52,17 +52,13 @@ export default async function TeacherActivityPage({
             {activity.price > 0 ? formatKes(activity.price) : "Free"}
             {BILLING_LABELS[activity.billing]}
           </p>
-          <Badge tone={activity.status === "published" ? "success" : "warning"}>{activity.archived_at ? "archived" : activity.status}</Badge>
+          <Badge tone={activity.status === "published" ? "success" : "warning"}>{activity.status}</Badge>
         </div>
         <div className="flex shrink-0 flex-col gap-2">
           <LinkButton href={`/teacher/activities/${activity.id}/edit`} variant="outline">
             Edit
           </LinkButton>
-          {activity.archived_at ? (
-            <RestoreActivity item={activity} />
-          ) : (
-            <ActivityPublishToggle activityId={activity.id} status={activity.status} />
-          )}
+          <ActivityPublishToggle activityId={activity.id} status={activity.status} />
         </div>
       </div>
 
