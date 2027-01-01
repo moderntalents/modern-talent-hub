@@ -11,7 +11,7 @@ import { describePicture, pictureOf, sayPicture } from "@/lib/revision/pictures"
 import { choiceBadge, isLittleGrade, isYoungGrade, spokenQuestion, spokenText } from "@/lib/revision/speech";
 import { FAITHS, faithOf, isReligious, topicsFor } from "@/lib/revision/faith";
 import { cleanQuestion } from "@/lib/revision/service";
-import { byPathway, durationText, littleResult, mathsFor, percentOf, type AnswerKey } from "@/lib/revision/rules";
+import { byPathway, durationText, hasFirstMarks, littleResult, mathsFor, percentOf, type AnswerKey } from "@/lib/revision/rules";
 
 const key = (k: Partial<AnswerKey>): AnswerKey => ({ option: null, accepted: [], points: [], model_answer: null, explanation: "", common_mistake: null, ...k });
 
@@ -1071,5 +1071,18 @@ describe("PP1 and PP2", () => {
   test("finishing always earns a star", () => {
     assert.deepEqual([littleResult(0, 5, null).stars, littleResult(5, 5, "Mathematical Activities").stars], [1, 6]);
     assert.ok(isLittleGrade("PP2") && !isLittleGrade("G1") && !isLittleGrade(null));
+  });
+});
+
+describe("first marks", () => {
+  const item = (kind: string, text: string | null, more = {}) => ({ question: { kind }, response: text === null ? null : { text }, ...more }) as unknown as Parameters<typeof hasFirstMarks>[0];
+  test("every written answer has first marks until a teacher marks it, and nothing else does", () => {
+    assert.equal(hasFirstMarks(item("short_answer", "It loses water")), true);
+    assert.equal(hasFirstMarks(item("long_answer", "It loses water")), true);
+    assert.equal(hasFirstMarks(item("short_answer", "It loses water", { marked_by_teacher: true })), false);
+    assert.equal(hasFirstMarks(item("short_answer", "  ")), false);
+    assert.equal(hasFirstMarks(item("short_answer", null)), false);
+    assert.equal(hasFirstMarks(item("fill_blank", "turgid")), false);
+    assert.equal(hasFirstMarks({ ...item("multiple_choice", null), response: { option: "a" } }), false);
   });
 });

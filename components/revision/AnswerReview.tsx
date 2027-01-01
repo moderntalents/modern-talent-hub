@@ -1,5 +1,5 @@
 import { Badge, Card } from "@/components/ui/Card";
-import { ORIGIN_LABEL, markText, type AttemptItem, type Outcome } from "@/lib/revision/rules";
+import { ORIGIN_LABEL, hasFirstMarks, markText, type AttemptItem, type Outcome } from "@/lib/revision/rules";
 import { Figure } from "./Figure";
 import { OptionText } from "./OptionText";
 import { RichText } from "./RichText";
@@ -16,8 +16,9 @@ export function AnswerReview({ item, grade, staff = false, children }: { item: A
   const whose = staff ? "The student's" : "Your";
   const { question: q, answer_key: key, response } = item;
   if (!key) return null;
-  // Until a teacher has looked, a doubtful answer is not called correct or wrong.
-  const o = item.needs_review ? ({ label: staff ? "Waiting for a teacher" : "First marks", tone: "info" } as const) : OUTCOME[item.outcome ?? "unanswered"];
+  // Until a teacher has looked, a written answer is not called correct or wrong to the student.
+  const first = !staff && hasFirstMarks(item);
+  const o = first || item.needs_review ? ({ label: staff ? "Waiting for a teacher" : "First marks", tone: "info" } as const) : OUTCOME[item.outcome ?? "unanswered"];
   const chosen = response && "option" in response ? response.option : null;
   const text = response && "text" in response ? response.text : "";
   return (
@@ -53,7 +54,7 @@ export function AnswerReview({ item, grade, staff = false, children }: { item: A
                 <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-brand-cyan-deep">How the marks are given</summary>
                 <ul className="list-disc pl-5">{key.points.map((p, i) => <li key={i}>{p.text} ({p.marks})</li>)}</ul>
               </details>
-              {item.needs_review && !staff && <p className="text-xs text-ink-faint">These are first marks from the marking guide. A teacher may check them, and your result will update.</p>}
+              {first && <p className="text-sm text-ink-soft">These are first marks. The computer looks for key words, so it can make mistakes. Compare your answer with the good answer above.{item.needs_review ? " A teacher may check it later, and your result will update." : ""}</p>}
             </>
           )}
         </div>

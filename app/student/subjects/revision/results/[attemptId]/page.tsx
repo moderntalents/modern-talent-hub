@@ -6,7 +6,7 @@ import { LinkButton } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { getAttempt } from "@/lib/revision/service";
 import { revisionContext, whenReady } from "@/lib/revision/pages";
-import { durationText, encouragement, littleResult, markText, percentOf } from "@/lib/revision/rules";
+import { hasFirstMarks, durationText, encouragement, littleResult, markText, percentOf } from "@/lib/revision/rules";
 import { isReligious } from "@/lib/revision/faith";
 import { LITTLE_COUNT, isLittleGrade } from "@/lib/revision/speech";
 
@@ -47,6 +47,7 @@ export default async function ResultPage({ params }: { params: Promise<{ attempt
     );
   }
   const percent = percentOf(a.marks_obtained, a.total_marks);
+  const first = a.items.filter(hasFirstMarks).length;
   const praise = a.review_count > 0 ? { title: "Well done for finishing! 👍", text: "These are first marks. Compare your written answers with the good answers below." } : encouragement(percent);
   return (
     <div className="flex min-w-0 flex-col gap-5">
@@ -56,6 +57,7 @@ export default async function ResultPage({ params }: { params: Promise<{ attempt
         <p className="text-sm font-semibold">{markText(a.marks_obtained)} out of {a.total_marks} marks</p>
         <p className="font-head text-lg font-extrabold">{praise.title}</p>
         <p className="max-w-md text-sm text-ink-soft">{praise.text}</p>
+        {first > 0 && a.review_count === 0 && <p className="text-xs text-ink-faint">{first} written answer{first === 1 ? " has" : "s have"} first marks. Compare {first === 1 ? "it" : "them"} with the good answer{first === 1 ? "" : "s"} below.</p>}
         {a.review_count > 0 && <p className="text-xs text-ink-faint">{a.review_count} written answer{a.review_count === 1 ? " has" : "s have"} first marks. A teacher may check {a.review_count === 1 ? "it" : "them"} later, and your result will update.</p>}
       </Card>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
