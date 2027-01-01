@@ -11,6 +11,7 @@ import { effectiveLiveStatus, formatSchedule } from "@/lib/live/status";
 import { getParticipantRows } from "@/lib/live/queries";
 import { ShareActivity } from "@/components/share/ShareActivity";
 import { DeleteActivityDraft, RestoreActivity } from "@/components/drafts/ActivityDraftButtons";
+import { getActivityStudents } from "@/lib/activities/students";
 import { ActivityMaterialsManager } from "./ActivityMaterialsManager";
 import { ActivityPublishToggle } from "./ActivityPublishToggle";
 
@@ -36,13 +37,9 @@ export default async function TeacherActivityPage({
   const { data: live } = await supabase.from("live_sessions").select("*").eq("activity_id", activityId).maybeSingle();
   const participants = live ? await getParticipantRows(live.id) : [];
 
-  const [{ data: materials }, { data: students }] = await Promise.all([
+  const [{ data: materials }, students] = await Promise.all([
     supabase.from("activity_materials").select("*").eq("activity_id", activityId),
-    supabase
-      .from("subscriptions")
-      .select("*, profiles(full_name)")
-      .eq("activity_id", activityId)
-      .eq("status", "active"),
+    getActivityStudents(supabase, activityId, session!.user.id),
   ]);
 
   return (
@@ -93,13 +90,14 @@ export default async function TeacherActivityPage({
 
       <div>
         <h2 className="mb-2 font-head text-sm font-bold uppercase tracking-wide text-ink-faint">
-          Enrolled students ({students?.length ?? 0})
+          Enrolled students ({students.length})
         </h2>
-        {students && students.length > 0 ? (
+        {students.length > 0 ? (
           <ul className="flex flex-col gap-1">
             {students.map((s) => (
               <li key={s.id} className="text-sm">
-                {(s as unknown as { profiles: { full_name: string } | null }).profiles?.full_name}
+                {s.name}
+                {!s.current && <span className="text-xs text-ink-faint"> · Paid time has ended</span>}
               </li>
             ))}
           </ul>

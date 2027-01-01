@@ -38,6 +38,8 @@ export async function enrolFree(activityId: string): Promise<{ error?: string }>
       activity_id: activity.id,
       teacher_id: activity.teacher_id,
       status: "active",
+      // A free activity has no end, also for someone whose paid time ended before it became free.
+      current_period_end: null,
     },
     { onConflict: "student_id,activity_id" },
   );

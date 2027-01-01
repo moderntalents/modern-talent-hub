@@ -7,6 +7,7 @@ import { getAccountStatus } from "@/lib/messaging-gate";
 import { getDirectoryTeacher } from "@/lib/directory/service";
 import { arePaymentsEnabled } from "@/lib/settings";
 import { priceLabel } from "@/lib/constants";
+import { isCurrent } from "@/lib/enrolment";
 import { getPublishedLessons } from "@/lib/lessons";
 import { canOpenConversation, subtitleOf } from "@/lib/directory/rules";
 import { Avatar } from "@/components/ui/Avatar";
@@ -65,12 +66,12 @@ export default async function StudentTeacherProfilePage({
       .order("title"),
     supabase
       .from("subscriptions")
-      .select("activity_id")
+      .select("activity_id, status, current_period_end")
       .eq("student_id", userId)
       .eq("teacher_id", teacherId)
       .eq("status", "active"),
   ]);
-  const enrolledIn = new Set((enrolments ?? []).map((e) => e.activity_id));
+  const enrolledIn = new Set((enrolments ?? []).filter(isCurrent).map((e) => e.activity_id));
 
   // Lessons grouped under their subject, subjects in the platform's usual order.
   const bySubject = new Map<string, { name: string; order: number; lessons: typeof lessons }>();

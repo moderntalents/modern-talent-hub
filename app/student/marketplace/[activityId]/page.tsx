@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSessionProfile } from "@/lib/auth";
 import { getSignedUrl } from "@/lib/storage";
 import { arePaymentsEnabled } from "@/lib/settings";
-import { joinOption } from "@/lib/enrolment";
+import { isCurrent, joinOption } from "@/lib/enrolment";
 import { isVideoFile } from "@/lib/uploads";
 import { videoTitle } from "@/lib/video";
 import { getVideoStreams, prepareVideoStreams } from "@/lib/video-streams";
@@ -35,7 +35,7 @@ export default async function ActivityDetailPage({
     supabase.from("activity_materials").select("*").eq("activity_id", activityId),
     supabase
       .from("subscriptions")
-      .select("id, status")
+      .select("id, status, current_period_end")
       .eq("activity_id", activityId)
       .eq("student_id", session!.user.id)
       .maybeSingle(),
@@ -43,11 +43,14 @@ export default async function ActivityDetailPage({
 
   if (!activity) notFound();
 
+  // The same rule as the payment code: once the time paid for has ended, the student may pay again.
+  const current = isCurrent(subscription);
+  const ended = subscription?.status === "active" && !current;
   const join = joinOption(activity.price, await arePaymentsEnabled());
 
   // A payment that isn't settled yet, so leaving or reloading the page doesn't lose track of it.
   const { data: openPayment } =
-    subscription && subscription.status !== "active"
+    subscription && !current
       ? await supabase
           .from("payment_transactions")
           .select("id, status")
@@ -100,10 +103,15 @@ export default async function ActivityDetailPage({
           )}
         </p>
         <div className="mt-3">
+          {ended && (
+            <p className="mb-3 text-sm font-semibold text-[var(--warning-text)]">
+              {join === "free" ? "Your time in this activity has ended. Enrol again below." : "The time you paid for has ended. Pay again to continue."}
+            </p>
+          )}
           <SubscribeForm
             activityId={activity.id}
             join={join}
-            alreadySubscribed={subscription?.status === "active"}
+            alreadySubscribed={current}
             openPayment={openPayment}
           />
         </div>
