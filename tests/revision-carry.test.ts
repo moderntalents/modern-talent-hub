@@ -10,7 +10,7 @@ import { fakeAdmin } from "./helpers/fake-admin";
 import * as s from "@/lib/revision/service";
 import { starterQuestions } from "@/lib/revision/starter";
 import type { StarterQuestion } from "@/lib/revision/starter/parse";
-import { DECISIONS } from "@/lib/revision/starter/decisions";
+import { DECISIONS, startersToAdd } from "@/lib/revision/starter/decisions";
 
 const all = starterQuestions();
 const maths = all.filter((q) => q.subject === "Mathematics" && q.grade === "G4");
@@ -134,4 +134,42 @@ test("every decision that ships with the app matches a starter question that shi
   assert.deepEqual(await s.carryDecisions(admin, ID.ADMIN, DECISIONS), { ok: true, done: DECISIONS.length });
   assert.equal(await approvedCount(db), DECISIONS.filter((d) => d.decision === "approved").length);
   assert.deepEqual(await s.carryDecisions(admin, ID.ADMIN, DECISIONS), { ok: true, done: 0 });
+});
+
+describe("what the starter button adds", () => {
+  const grades = (items: StarterQuestion[]) => items.reduce<Record<string, number>>((n, q) => ({ ...n, [q.grade]: (n[q.grade] ?? 0) + 1 }), {});
+
+  test("the live site gets only questions approved on the practice site; the practice site gets them all", () => {
+    const approved = DECISIONS.filter((d) => d.decision === "approved").map((d) => d.key).sort();
+    for (const place of ["production", "development", undefined]) assert.deepEqual(startersToAdd(place).map((q) => q.key).sort(), approved);
+    assert.equal(startersToAdd("preview").length, all.length);
+    const live = grades(startersToAdd("production"));
+    assert.equal(live.G11, 238);
+    assert.equal(live.G12, undefined);
+    const every = grades(all);
+    for (const g of ["PP1", "PP2", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10"]) assert.equal(live[g], every[g], g);
+  });
+
+  test("the Grade 11 questions held back for an expert or for their marking are not among them", () => {
+    const live = new Set(startersToAdd("production").map((q) => q.key));
+    const held = all.filter((q) => q.grade === "G11" && !live.has(q.key)).map((q) => q.key);
+    assert.equal(held.length, 50);
+    for (const k of ["g11-kiswahili-aina-za-maneno-2", "g11-islamic-religious-education-islamic-finance-and-waqf-1", "g11-islamic-religious-education-islamic-finance-and-waqf-4", "g11-english-relative-adverbial-and-noun-clauses-1", "g11-chemistry-the-mole-4", "g11-history-and-citizenship-national-security-in-kenya-4"]) assert.ok(held.includes(k), k);
+  });
+
+  test("on a site that already has PP1 to Grade 10, only the new ones are added, and nothing old changes", async () => {
+    const items = startersToAdd("production");
+    const old = items.filter((q) => q.grade !== "G11");
+    const { db, admin } = await site(old);
+    assert.deepEqual(await s.carryDecisions(admin, ID.ADMIN, DECISIONS), { ok: true, done: old.length });
+    const before = async () => (await db.query("select q.* from revision_questions q join revision_topics t on t.id = q.topic_id where t.grade_code <> 'G11' order by q.id")).rows;
+    const was = await before();
+    assert.deepEqual(await s.importQuestions(admin, ID.ADMIN, items), { ok: true, added: 238, skipped: old.length });
+    assert.equal(await approvedCount(db), old.length);
+    assert.deepEqual(await s.carryDecisions(admin, ID.ADMIN, DECISIONS), { ok: true, done: 238 });
+    assert.equal(await approvedCount(db), items.length);
+    assert.equal((await db.query<{ n: number }>("select count(*)::int n from revision_questions where status <> 'approved'")).rows[0].n, 0);
+    assert.deepEqual(await before(), was);
+    assert.deepEqual(await s.importQuestions(admin, ID.ADMIN, items), { ok: true, added: 0, skipped: items.length });
+  });
 });
