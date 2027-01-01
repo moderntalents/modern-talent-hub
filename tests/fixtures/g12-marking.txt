@@ -1,0 +1,571 @@
+g12-english-word-formation-and-reciprocal-pronouns-4|2|arrival, decision
+g12-english-word-formation-and-reciprocal-pronouns-4|2|Arrive becomes arrival and decide becomes decision
+g12-english-word-formation-and-reciprocal-pronouns-4|0|arriving and deciding
+g12-english-word-formation-and-reciprocal-pronouns-4|1|arrival and decisive
+g12-english-phrasal-verbs-and-verb-usage-4|2|postponed, cancelled
+g12-english-phrasal-verbs-and-verb-usage-4|2|put off means postponed and called it off means canceled
+g12-english-phrasal-verbs-and-verb-usage-4|0|put off means cancelled and called off means postponed
+g12-english-phrasal-verbs-and-verb-usage-4|0|attended and started
+g12-english-adjectives-and-determiners-4|2|A boring speaker makes people sleepy while a bored speaker is not interested himself
+g12-english-adjectives-and-determiners-4|2|Boring means the audience loses interest. Bored means the speaker feels tired of it
+g12-english-adjectives-and-determiners-4|0|A boring speaker feels no interest and a bored speaker makes others lose interest
+g12-english-adjectives-and-determiners-4|0|They mean the same thing
+g12-english-noun-clauses-and-adverbial-clauses-4|2|The box was so heavy that no one could lift it
+g12-english-noun-clauses-and-adverbial-clauses-4|2|The box was so heavy that they could not lift it
+g12-english-noun-clauses-and-adverbial-clauses-4|0|The box was heavy and nobody could lift it
+g12-english-noun-clauses-and-adverbial-clauses-4|1|The box was so heavy that everybody could lift it
+g12-english-inversion-and-reported-speech-4|2|Mr Kiptoo said he would visit the school the following day
+g12-english-inversion-and-reported-speech-4|1|Mr Kiptoo said that he would visit the school tomorrow
+g12-english-inversion-and-reported-speech-4|0|Mr Kiptoo said that he will visit the school tomorrow
+g12-english-inversion-and-reported-speech-4|0|Mr Kiptoo said that he would not visit the school
+g12-english-punctuation-linking-words-and-clear-writing-4|2|Either Akinyi is the winner or Nekesa is the winner
+g12-english-punctuation-linking-words-and-clear-writing-4|2|She may be Akinyi or Nekesa
+g12-english-punctuation-linking-words-and-clear-writing-4|0|It means nobody won the game
+g12-english-punctuation-linking-words-and-clear-writing-4|1|Akinyi won but Nekesa did not win
+g12-kiswahili-viwakilishi-viunganishi-vihusishi-na-vihisishi-4|2|Kihisishi: Lo. Kiwakilishi: Yeye
+g12-kiswahili-viwakilishi-viunganishi-vihusishi-na-vihisishi-4|2|Lo! na Yeye
+g12-kiswahili-viwakilishi-viunganishi-vihusishi-na-vihisishi-4|0|Kihisishi ni yeye na kiwakilishi ni lo
+g12-kiswahili-viwakilishi-viunganishi-vihusishi-na-vihisishi-4|0|Kihisishi ni ameanguka
+g12-kiswahili-hali-ya-masharti-na-ukanushaji-4|2|Mvua haikunyesha na mimea haikustawi
+g12-kiswahili-hali-ya-masharti-na-ukanushaji-4|2|Hapana, hakukuwa na mvua. Mimea ilikauka
+g12-kiswahili-hali-ya-masharti-na-ukanushaji-4|0|Ndiyo, mvua ilinyesha na mimea ilistawi
+g12-kiswahili-hali-ya-masharti-na-ukanushaji-4|1|Mvua haikunyesha lakini mimea ilistawi
+g12-kiswahili-uundaji-wa-maneno-na-vitawe-4|2|Kuweka mbegu shambani na kuingia ndani ya gari
+g12-kiswahili-uundaji-wa-maneno-na-vitawe-4|2|Panda mti. Mahali njia zinapogawanyika
+g12-kiswahili-uundaji-wa-maneno-na-vitawe-4|0|Kushuka chini na kulala
+g12-kiswahili-uundaji-wa-maneno-na-vitawe-4|1|Kupanda mbegu na kupanda miche
+g12-core-mathematics-sets-4|2|17 take both and 15 take Biology only
+g12-core-mathematics-sets-4|2|n(B∩C) = 17, Biology only = 15
+g12-core-mathematics-sets-4|0|15 take both and 17 take Biology only
+g12-core-mathematics-sets-4|0|Both 7 and Biology only 25
+g12-core-mathematics-binomial-expansion-4|2|1 + 5x + 10x^2 and 1.02^5 = 1.104
+g12-core-mathematics-binomial-expansion-4|2|1 + 5x + 10x² = 1 + 0.1 + 0.004 = 1.104
+g12-core-mathematics-binomial-expansion-4|0|1 + 5x + 5x² and the estimate is 1.102
+g12-core-mathematics-rates-of-work-and-mixtures-4|2|360 worker hours and 9 days
+g12-core-mathematics-rates-of-work-and-mixtures-4|2|5 x 6 x 12 = 360. 360 / 40 = 9 days
+g12-core-mathematics-rates-of-work-and-mixtures-4|0|The job needs 9 worker-hours and takes 360 days
+g12-core-mathematics-rates-of-work-and-mixtures-4|0|72 worker-hours and 14 days
+g12-core-mathematics-vectors-in-three-dimensions-4|2|AB = 4i + 6j + 12k and its magnitude = 14
+g12-core-mathematics-vectors-in-three-dimensions-4|2|(4, 6, 12), magnitude 14
+g12-core-mathematics-vectors-in-three-dimensions-4|1|AB = -4i - 6j - 12k, magnitude = 14
+g12-core-mathematics-vectors-in-three-dimensions-4|0|AB = 6i + 10j + 18k and magnitude 22
+g12-core-mathematics-standard-deviation-and-quartiles-4|2|Mean = 10, standard deviation = 5
+g12-core-mathematics-standard-deviation-and-quartiles-4|2|40/4 = 10. Variance is 25 so s.d = 5
+g12-core-mathematics-standard-deviation-and-quartiles-4|0|The mean is 5 and the standard deviation is 10
+g12-core-mathematics-standard-deviation-and-quartiles-4|1|The mean is 10 and the standard deviation is 25
+g12-core-mathematics-stationary-points-and-integration-4|2|t = 3 s and h = 45 m
+g12-core-mathematics-stationary-points-and-integration-4|2|After 3 seconds, 45 metres high
+g12-core-mathematics-stationary-points-and-integration-4|0|After 45 seconds the height is 3 metres
+g12-core-mathematics-stationary-points-and-integration-4|0|After 6 seconds, 0 metres
+g12-essential-mathematics-sets-4|2|20 drink tea only and 6 drink neither
+g12-essential-mathematics-sets-4|2|Tea only = 30 - 10 = 20. Neither = 50 - 44 = 6
+g12-essential-mathematics-sets-4|0|6 drink tea only and 20 drink neither
+g12-essential-mathematics-sets-4|0|Tea only 30, neither 0
+g12-essential-mathematics-proportion-rates-of-work-and-mixtures-4|2|Total 1950, 130 per kg
+g12-essential-mathematics-proportion-rates-of-work-and-mixtures-4|2|KSh 1,950 and KSh 130
+g12-essential-mathematics-proportion-rates-of-work-and-mixtures-4|0|The total is 130 and one kg costs 1,950
+g12-essential-mathematics-proportion-rates-of-work-and-mixtures-4|0|Total is 270 and 1 kg costs 135
+g12-essential-mathematics-linear-inequalities-4|2|12 pens and 20 shillings left
+g12-essential-mathematics-linear-inequalities-4|2|She can buy 12 pens. The balance is KSh 20
+g12-essential-mathematics-linear-inequalities-4|0|20 pens and KSh 12 left
+g12-essential-mathematics-linear-inequalities-4|0|13 pens and nothing is left
+g12-essential-mathematics-latitude-longitude-and-time-4|2|10:00 am and 1800 nm
+g12-essential-mathematics-latitude-longitude-and-time-4|2|Time at B is 10 a.m. Distance = 30 × 60 = 1800 nautical miles
+g12-essential-mathematics-latitude-longitude-and-time-4|1|The time is 2 pm and the distance is 1,800 nautical miles
+g12-essential-mathematics-latitude-longitude-and-time-4|1|10 pm, 1800 nautical miles
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|2|Total price 23,200. It is 4,700 more
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|2|KSh 23200, KSh 4700
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|0|The total is 4,700 and it is 23,200 more
+g12-essential-mathematics-interest-depreciation-and-hire-purchase-4|0|Total 19,200, 700 more
+g12-essential-mathematics-quartiles-standard-deviation-and-probability-4|2|IQR = 24, quartile deviation = 12
+g12-essential-mathematics-quartiles-standard-deviation-and-probability-4|2|58 - 34 = 24 and 24/2 = 12
+g12-essential-mathematics-quartiles-standard-deviation-and-probability-4|0|The interquartile range is 12 and the quartile deviation is 24
+g12-essential-mathematics-quartiles-standard-deviation-and-probability-4|0|92 and 46
+g12-biology-genetics-4|2|SS is a quarter and AS is a half
+g12-biology-genetics-4|2|SS = 25%, AS = 50%
+g12-biology-genetics-4|0|SS is 1/2 and AS is 1/4
+g12-biology-genetics-4|0|SS is 3/4 and AS is 0
+g12-biology-evolution-4|2|Some bacteria were resistant to the drug and they reproduced
+g12-biology-evolution-4|2|Those with resistance lived and passed the gene to their offspring
+g12-biology-evolution-4|0|No bacteria survived and none of them reproduced
+g12-biology-evolution-4|0|The medicine expired and the patients became weak
+g12-biology-evolution-4|0|The bacteria were not resistant and did not multiply
+g12-biology-response-in-plants-4|2|The dark side. The cells become longer
+g12-biology-response-in-plants-4|2|On the side away from light, and it makes the cells elongate
+g12-biology-response-in-plants-4|0|The lit side. It makes the cells shorter
+g12-biology-response-in-plants-4|0|Not the dark side. It stops the cells from growing longer
+g12-biology-response-in-plants-4|1|The shaded side. The cells do not elongate
+g12-biology-support-in-plants-4|2|Water was lost by transpiration so cells were flaccid. When watered the cells became turgid
+g12-biology-support-in-plants-4|2|In the heat it loses water. Watering makes the cells firm again
+g12-biology-support-in-plants-4|0|The cells became turgid in the heat and flaccid after watering
+g12-biology-support-in-plants-4|0|The plant was asleep and then it woke up
+g12-biology-support-in-plants-4|0|It did not lose water, and it did not absorb water after watering
+g12-biology-response-and-coordination-in-animals-4|2|Her heartbeat increases and she breathes faster
+g12-biology-response-and-coordination-in-animals-4|2|The pulse goes up. More sugar goes to the blood
+g12-biology-response-and-coordination-in-animals-4|0|Her heart slows down and she breathes slowly
+g12-biology-response-and-coordination-in-animals-4|0|Her heart does not beat faster and breathing is not faster
+g12-biology-response-and-coordination-in-animals-4|0|Less oxygen and less glucose go to the muscles
+g12-biology-support-and-movement-in-animals-4|2|It has fins and a strong tail
+g12-biology-support-and-movement-in-animals-4|2|Streamlined body covered with slippery scales. Swim bladder helps it float
+g12-biology-support-and-movement-in-animals-4|0|It has legs and feathers
+g12-biology-support-and-movement-in-animals-4|0|It has no fins and its shape is not streamlined
+g12-biology-support-and-movement-in-animals-4|0|It has a rough skin and a wide flat shape that slows it
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|2|Graphite has delocalised electrons. In diamond every electron is used in bonding
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|2|Graphite has free electrons but diamond has no free electrons
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|0|Diamond has free electrons and graphite has no free electrons
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|0|Graphite is black and diamond is clear
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|0|In graphite the electrons cannot move and all are held in bonds
+g12-chemistry-energy-changes-4|2|Endothermic, because heat is absorbed from the water
+g12-chemistry-energy-changes-4|2|It is endothermic. It takes in energy from the surroundings
+g12-chemistry-energy-changes-4|0|Exothermic, because heat is given to the water
+g12-chemistry-energy-changes-4|0|It is not endothermic. It gives out energy to the water
+g12-chemistry-energy-changes-4|1|Endothermic, because heat is released into the water
+g12-chemistry-electrochemistry-4|2|Zinc, 1.10 V
+g12-chemistry-electrochemistry-4|2|Zn loses electrons and emf = 0.34 + 0.76 = 1.1 V
+g12-chemistry-electrochemistry-4|0|Copper loses electrons and the e.m.f. is 0.42 V
+g12-chemistry-electrochemistry-4|1|Zinc does not lose electrons, copper does. The e.m.f. is 1.10 V
+g12-chemistry-nuclear-chemistry-4|2|In fission a heavy nucleus breaks up. In fusion light nuclei combine
+g12-chemistry-nuclear-chemistry-4|2|Fission: nucleus splits. Fusion: nuclei fuse together
+g12-chemistry-nuclear-chemistry-4|0|In fission nuclei join. In fusion a nucleus splits
+g12-chemistry-nuclear-chemistry-4|0|In fission nuclei do not split and in fusion nuclei do not join
+g12-chemistry-nuclear-chemistry-4|0|The nuclei stay the same in both
+g12-chemistry-alkanols-and-alkanoic-acids-4|2|It causes liver disease and family fights
+g12-chemistry-alkanols-and-alkanoic-acids-4|2|Addiction and wasting of money
+g12-chemistry-alkanols-and-alkanoic-acids-4|0|It makes the brain clever and prevents accidents
+g12-chemistry-alkanols-and-alkanoic-acids-4|0|It protects the liver and improves the heart
+g12-chemistry-alkanols-and-alkanoic-acids-4|0|It does not damage the liver or cause accidents
+g12-chemistry-detergents-and-polymers-4|2|The hydrophilic end dissolves in water and the hydrophobic end attaches to grease
+g12-chemistry-detergents-and-polymers-4|2|One end likes water, the other end holds the oil
+g12-chemistry-detergents-and-polymers-4|0|Both ends stay away from water and oil
+g12-chemistry-detergents-and-polymers-4|0|One end repels water and the other end repels oil
+g12-chemistry-detergents-and-polymers-4|0|The hydrophobic end goes into the water and the hydrophilic end goes into the oil
+g12-physics-newton-s-laws-and-momentum-4|2|a = 3 m/s², F = 3000 N
+g12-physics-newton-s-laws-and-momentum-4|2|30/10 = 3. F = ma = 1000 x 3 = 3000 N
+g12-physics-newton-s-laws-and-momentum-4|0|The acceleration is 3000 and the force is 3
+g12-physics-newton-s-laws-and-momentum-4|0|a = 300 m/s², F = 300,000 N
+g12-physics-circular-motion-and-satellites-4|2|9 m/s² and 18 N
+g12-physics-circular-motion-and-satellites-4|2|a = 36/4 = 9. F = 2 x 9 = 18 N
+g12-physics-circular-motion-and-satellites-4|0|The acceleration is 18 and the force is 9
+g12-physics-circular-motion-and-satellites-4|0|a = 1.5 and F = 3 N
+g12-physics-floating-and-sinking-4|2|3 kg and 30 N
+g12-physics-floating-and-sinking-4|2|Mass = 1000 x 0.003 = 3 kg, upthrust = 30 N
+g12-physics-floating-and-sinking-4|0|The mass is 30 kg and the upthrust is 3 N
+g12-physics-floating-and-sinking-4|0|0.3 kg and 300 N
+g12-physics-heat-capacity-and-latent-heat-4|2|Sweat evaporates and takes heat from the body
+g12-physics-heat-capacity-and-latent-heat-4|2|When sweat dries it removes heat from the skin
+g12-physics-heat-capacity-and-latent-heat-4|0|Sweat adds heat to the skin and it stays liquid
+g12-physics-heat-capacity-and-latent-heat-4|0|Sweat does not evaporate and it gives heat to the body
+g12-physics-heat-capacity-and-latent-heat-4|0|The sweat keeps heat from leaving the body
+g12-physics-thin-lenses-4|2|Magnification 3, focal length 15 cm
+g12-physics-thin-lenses-4|2|m = 60/20 = 3 and f = 15 cm
+g12-physics-thin-lenses-4|0|The magnification is 15 and the focal length is 3 cm
+g12-physics-thin-lenses-4|0|m = 1/3 and f = 30 cm
+g12-physics-electromagnetic-induction-and-mains-electricity-4|2|The current becomes low so less energy is lost
+g12-physics-electromagnetic-induction-and-mains-electricity-4|2|High voltage reduces the current, so there is less heating of the cables
+g12-physics-electromagnetic-induction-and-mains-electricity-4|0|High voltage makes the current large so more heat is produced
+g12-physics-electromagnetic-induction-and-mains-electricity-4|0|To increase the current and lose more energy
+g12-physics-electromagnetic-induction-and-mains-electricity-4|1|The current is small so more energy is lost
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|2|Government is shared among three arms. It prevents abuse of power
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|2|Parliament, the executive and courts each have their own work. It stops dictatorship
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|One person holds all the power. It allows corruption
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|Power is not divided. It helps leaders to misuse power
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|1|The legislature, executive and judiciary work separately. It makes leaders corrupt
+g12-history-and-citizenship-kenya-s-economy-since-independence-4|2|Corruption and heavy debts
+g12-history-and-citizenship-kenya-s-economy-since-independence-4|2|Lack of jobs and poor roads
+g12-history-and-citizenship-kenya-s-economy-since-independence-4|0|Good roads and enough jobs
+g12-history-and-citizenship-kenya-s-economy-since-independence-4|0|Kenya has no corruption and no drought
+g12-history-and-citizenship-kenya-s-economy-since-independence-4|0|Peace and new markets
+g12-history-and-citizenship-external-security-in-kenya-4|2|Al-Shabaab, because they attacked Kenyans
+g12-history-and-citizenship-external-security-in-kenya-4|2|Al Shabaab. To make the border safe
+g12-history-and-citizenship-external-security-in-kenya-4|0|Mau Mau. To get land
+g12-history-and-citizenship-external-security-in-kenya-4|1|Al-Shabaab. To help them to attack Somalia
+g12-history-and-citizenship-external-security-in-kenya-4|1|Al-Shabaab. To stop tourists from visiting
+g12-history-and-citizenship-the-russian-revolution-4|2|Workers were paid low wages and peasants had no land
+g12-history-and-citizenship-the-russian-revolution-4|2|The Tsar ruled harshly and people were hungry
+g12-history-and-citizenship-the-russian-revolution-4|0|The people were well paid and had enough food
+g12-history-and-citizenship-the-russian-revolution-4|0|The tsar was kind and there was no war
+g12-history-and-citizenship-the-russian-revolution-4|0|The weather was hot and many tourists came
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|2|A bigger market and loans
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|2|They share technology and their voice is stronger in the world
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|0|They lose markets and lose jobs
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|0|They do not trade and get no loans
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|0|They go to war and close borders
+g12-history-and-citizenship-the-computer-age-and-kenyan-innovations-4|2|People learn online but some are scammed
+g12-history-and-citizenship-the-computer-age-and-kenyan-innovations-4|2|Sending money is faster. Hackers steal data
+g12-history-and-citizenship-the-computer-age-and-kenyan-innovations-4|0|The benefit is fraud and the problem is faster communication
+g12-history-and-citizenship-the-computer-age-and-kenyan-innovations-4|0|It makes communication slower and it prevents crime
+g12-history-and-citizenship-the-computer-age-and-kenyan-innovations-4|1|It makes learning easier. It reduces crime
+g12-geography-map-sections-surveying-and-gis-4|2|It shows who owns the land. GPS
+g12-geography-map-sections-surveying-and-gis-4|2|The borders of a plot. A theodolite
+g12-geography-map-sections-surveying-and-gis-4|0|It shows the weather. A thermometer
+g12-geography-map-sections-surveying-and-gis-4|1|It does not show boundaries. A chain is used
+g12-geography-map-sections-surveying-and-gis-4|0|It shows the type of soil. A rain gauge
+g12-geography-wind-and-water-in-dry-areas-4|2|Planting trees and planting grass
+g12-geography-wind-and-water-in-dry-areas-4|2|Avoid overgrazing. Plant cover crops
+g12-geography-wind-and-water-in-dry-areas-4|0|Cut trees and keep more goats
+g12-geography-wind-and-water-in-dry-areas-4|0|Clear the grass and plough the dry soil
+g12-geography-wind-and-water-in-dry-areas-4|0|Burn the grass and do not plant trees
+g12-geography-lakes-oceans-and-coasts-4|2|They bring tourists and reduce the force of waves
+g12-geography-lakes-oceans-and-coasts-4|2|They give fish and create jobs for guides
+g12-geography-lakes-oceans-and-coasts-4|0|They chase away fish and tourists
+g12-geography-lakes-oceans-and-coasts-4|0|They destroy boats and make waves stronger
+g12-geography-lakes-oceans-and-coasts-4|0|They do not protect the shore and have no fish
+g12-geography-underground-water-and-karst-scenery-4|2|Rain becomes acidic and dissolves the limestone
+g12-geography-underground-water-and-karst-scenery-4|2|Carbonic acid in the water eats away the rock
+g12-geography-underground-water-and-karst-scenery-4|0|The rain freezes and pushes the rock up
+g12-geography-underground-water-and-karst-scenery-4|0|Rainwater has no acid and does not dissolve limestone
+g12-geography-underground-water-and-karst-scenery-4|1|Rainwater takes in carbon dioxide and makes the rock harder
+g12-geography-glaciation-4|2|Global warming. There will be less water in rivers
+g12-geography-glaciation-4|2|Rising temperatures. Fewer tourists will visit
+g12-geography-glaciation-4|0|It is getting colder. People will get more snow
+g12-geography-glaciation-4|1|Climate change. Rivers will have more water forever
+g12-geography-glaciation-4|0|Low temperatures. Nothing will change
+g12-geography-fishing-trade-and-towns-4|2|Traffic jams and pollution
+g12-geography-fishing-trade-and-towns-4|2|Lack of houses and many thieves causing crime
+g12-geography-fishing-trade-and-towns-4|0|Good housing and enough jobs
+g12-geography-fishing-trade-and-towns-4|0|Clean water and better schools
+g12-geography-fishing-trade-and-towns-4|0|There is no traffic and no crime
+g12-business-studies-marketing-and-business-plans-4|2|What customers want and the price they can pay
+g12-business-studies-marketing-and-business-plans-4|2|Who the competitors are and the best location
+g12-business-studies-marketing-and-business-plans-4|0|Her own name and her age
+g12-business-studies-marketing-and-business-plans-4|0|The weather on the moon and the colour of her shoes
+g12-business-studies-income-statement-4|2|Cost of sales 120,000 and gross profit 80,000
+g12-business-studies-income-statement-4|2|COS = 120000, GP = 80000
+g12-business-studies-income-statement-4|0|The cost of sales is 80,000 and the gross profit is 120,000
+g12-business-studies-income-statement-4|0|The cost of sales is 160,000 and the gross profit is 40,000
+g12-business-studies-statement-of-financial-position-4|2|A debt of the business. For example an overdraft
+g12-business-studies-statement-of-financial-position-4|2|What the business must pay others, e.g. creditors
+g12-business-studies-statement-of-financial-position-4|0|It is something the business owns, such as a van
+g12-business-studies-statement-of-financial-position-4|0|Money that customers owe the business, for example debtors
+g12-business-studies-statement-of-financial-position-4|1|It is property the business owns, such as a loan
+g12-business-studies-insurance-4|2|Inform the insurance company and fill in a claim form
+g12-business-studies-insurance-4|2|Report to the police and keep receipts as evidence
+g12-business-studies-insurance-4|0|Hide the receipts and tell nobody
+g12-business-studies-insurance-4|0|Do not inform the insurer and do not fill a claim form
+g12-business-studies-insurance-4|0|Give false documents and lie to the police
+g12-business-studies-foreign-exchange-and-money-markets-4|2|You can lose money and be cheated
+g12-business-studies-foreign-exchange-and-money-markets-4|2|Scams and sudden falls in exchange rates
+g12-business-studies-foreign-exchange-and-money-markets-4|0|You cannot lose money and there is no fraud
+g12-business-studies-foreign-exchange-and-money-markets-4|0|You become rich and rates always stay the same
+g12-business-studies-inflation-and-national-income-4|2|200 dollars. Income is not shared equally
+g12-business-studies-inflation-and-national-income-4|2|$200. Some people are very rich and others very poor
+g12-business-studies-inflation-and-national-income-4|0|1,800 dollars. Everyone gets the same
+g12-business-studies-inflation-and-national-income-4|1|200 dollars. Income is equally distributed to all
+g12-business-studies-inflation-and-national-income-4|1|200 dollars. There are no poor people
+g12-christian-religious-education-king-david-and-king-solomon-4|2|He married foreign wives and worshipped idols
+g12-christian-religious-education-king-david-and-king-solomon-4|2|He made people pay high taxes and used forced labour
+g12-christian-religious-education-king-david-and-king-solomon-4|0|He built the Temple and was wise
+g12-christian-religious-education-king-david-and-king-solomon-4|0|He refused to worship idols and did not marry foreign women
+g12-christian-religious-education-king-david-and-king-solomon-4|0|He wrote proverbs and judged well
+g12-christian-religious-education-the-divided-kingdom-and-prophet-hosea-4|2|He wanted to increase their taxes. Leaders should listen to people
+g12-christian-religious-education-the-divided-kingdom-and-prophet-hosea-4|2|He was harsh. Leaders should be kind
+g12-christian-religious-education-the-divided-kingdom-and-prophet-hosea-4|1|He spoke harshly. Leaders should not listen to people
+g12-christian-religious-education-the-divided-kingdom-and-prophet-hosea-4|0|He reduced their taxes. Leaders should be cruel
+g12-christian-religious-education-the-divided-kingdom-and-prophet-hosea-4|1|He refused to reduce their burdens. Leaders should oppress people
+g12-christian-religious-education-nehemiah-4|2|Courage and planning
+g12-christian-religious-education-nehemiah-4|2|He trusted God and worked together with others
+g12-christian-religious-education-nehemiah-4|0|He was not brave and never prayed
+g12-christian-religious-education-nehemiah-4|0|He was selfish and lazy
+g12-christian-religious-education-nehemiah-4|0|He was dishonest and careless
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|2|They were cheating people. Christians should keep the church holy
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|2|They turned it into a market. We should respect the house of God
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|0|They were praying. Christians should sell in church
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|1|They were robbers. Christians should not respect the church
+g12-christian-religious-education-letters-of-james-and-1-peter-4|2|Praying for them and visiting them
+g12-christian-religious-education-letters-of-james-and-1-peter-4|2|Give them shelter and speak for their rights
+g12-christian-religious-education-letters-of-james-and-1-peter-4|0|Refuse to pray for them and take their food
+g12-christian-religious-education-letters-of-james-and-1-peter-4|0|Report them to the police and burn their homes
+g12-christian-religious-education-letters-of-james-and-1-peter-4|0|Do not visit them or give them money
+g12-christian-religious-education-church-and-state-law-and-justice-4|2|It builds schools and feeds the hungry with relief food
+g12-christian-religious-education-church-and-state-law-and-justice-4|2|It runs clinics and teaches good morals
+g12-christian-religious-education-church-and-state-law-and-justice-4|0|It closes schools and hospitals
+g12-christian-religious-education-church-and-state-law-and-justice-4|0|It encourages corruption and takes from the poor
+g12-christian-religious-education-church-and-state-law-and-justice-4|0|It does not help the poor or pray
+g12-islamic-religious-education-tafsir-and-surah-yusuf-4|2|Patience and trusting Allah
+g12-islamic-religious-education-tafsir-and-surah-yusuf-4|2|We should forgive people. We should avoid jealousy
+g12-islamic-religious-education-tafsir-and-surah-yusuf-4|0|To be jealous and to hate brothers
+g12-islamic-religious-education-tafsir-and-surah-yusuf-4|0|To be impatient and never forgive
+g12-islamic-religious-education-tafsir-and-surah-yusuf-4|0|To be dishonest and commit zina
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|2|Share food and greet them
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|2|Help them and do not make noise at night
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|0|Refuse to share food and never visit
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|0|Make noise and insult them
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|0|Steal their food and disturb them
+g12-islamic-religious-education-inheritance-and-bequests-4|2|Funeral expenses and debts
+g12-islamic-religious-education-inheritance-and-bequests-4|2|Burial costs, then the wasiyya
+g12-islamic-religious-education-inheritance-and-bequests-4|0|A party and a new car
+g12-islamic-religious-education-inheritance-and-bequests-4|0|School fees and rent
+g12-islamic-religious-education-inheritance-and-bequests-4|0|The debts should not be paid and the funeral is not paid
+g12-islamic-religious-education-rah-n-takaful-and-settling-disagreements-4|2|Listen to one another and go to the kadhi
+g12-islamic-religious-education-rah-n-takaful-and-settling-disagreements-4|2|Stay calm and look at what they wrote with witnesses
+g12-islamic-religious-education-rah-n-takaful-and-settling-disagreements-4|0|Fight and insult each other
+g12-islamic-religious-education-rah-n-takaful-and-settling-disagreements-4|0|Refuse to listen and refuse to forgive
+g12-islamic-religious-education-rah-n-takaful-and-settling-disagreements-4|0|Shout in anger and tell lies
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|2|Speak gently and care for them
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|2|Obey them and make dua for them
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|0|Shout at them and say uff
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|0|Refuse to help them and do not respect them
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|0|Leave them without food and never visit
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|2|Work hard and read many books
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|2|Share knowledge and be curious
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|0|To be lazy and hide what they know
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|0|They should not study and should not work hard
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|0|To stop learning and be proud
+g12-english-adjectives-and-determiners-4|2|A boring speaker causes other people to be bored but a bored speaker is the one who feels bored
+g12-english-adjectives-and-determiners-4|2|The first one bores the listeners. The second one has lost interest in the talk
+g12-english-adjectives-and-determiners-4|0|A bored speaker makes the audience sleep and a boring speaker is tired
+g12-core-mathematics-binomial-expansion-4|2|1 + 5x + 10x², so 1.02^5 is about 1.104
+g12-core-mathematics-binomial-expansion-4|0|1 + 2x + x², about 1.0404
+g12-essential-mathematics-latitude-longitude-and-time-4|2|It is 10 in the morning at B, and the towns are 1,800 nautical miles apart
+g12-essential-mathematics-latitude-longitude-and-time-4|0|It is 2 p.m. and the distance is 180 nautical miles
+g12-biology-evolution-4|2|Not all bacteria died. Those that were resistant survived and increased in number
+g12-biology-evolution-4|2|The resistant ones lived and passed on their genes
+g12-biology-evolution-4|0|The bacteria never became resistant and they stopped reproducing
+g12-biology-evolution-4|1|A few bacteria survived but they never multiplied
+g12-biology-response-in-plants-4|2|The side opposite the light. Cells there grow faster
+g12-biology-response-in-plants-4|2|Shaded side; it causes cell elongation
+g12-biology-response-in-plants-4|0|The side facing the light, where it kills the cells
+g12-biology-response-in-plants-4|1|The dark side, and it makes the cells shrink
+g12-biology-support-in-plants-4|2|The plant was losing water faster than it absorbed it. After watering it became turgid
+g12-biology-support-in-plants-4|2|It wilted because it lost too much water. Its cells absorbed water by osmosis and became firm
+g12-biology-support-in-plants-4|0|The sun killed it and the water gave it food
+g12-biology-response-and-coordination-in-animals-4|2|The heart pumps faster and the breathing rate increases
+g12-biology-response-and-coordination-in-animals-4|2|Her pupils widen. Glucose in the blood increases
+g12-biology-response-and-coordination-in-animals-4|0|She feels sleepy and her muscles relax
+g12-biology-response-and-coordination-in-animals-4|0|The heart rate decreases and the pupils get smaller
+g12-biology-support-and-movement-in-animals-4|2|Its body is streamlined and it has fins to steer
+g12-biology-support-and-movement-in-animals-4|2|The shape is narrow at both ends so it cuts through water. The tail pushes it
+g12-biology-support-and-movement-in-animals-4|0|It has lungs and hair
+g12-biology-support-and-movement-in-animals-4|0|It does not have fins or a tail
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|2|Graphite has mobile electrons. In diamond all four outer electrons are bonded
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|2|The electrons in graphite are free to move, but in diamond they are held in covalent bonds
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|0|Diamond is harder than graphite
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|0|The electrons in diamond are free to move but graphite has none
+g12-chemistry-energy-changes-4|2|This is an endothermic change because it absorbs heat energy
+g12-chemistry-energy-changes-4|2|Endothermic. Heat is taken from the water to break the bonds
+g12-chemistry-energy-changes-4|0|It is exothermic because it releases heat
+g12-chemistry-energy-changes-4|1|Endothermic because the water gains heat
+g12-chemistry-electrochemistry-4|2|Zinc loses electrons and copper gains them. 1.10 V
+g12-chemistry-electrochemistry-4|0|Copper, 0.42 V
+g12-chemistry-electrochemistry-4|1|Copper loses electrons. 1.10 V
+g12-chemistry-nuclear-chemistry-4|2|Fission is the splitting of a big nucleus. Fusion is the joining of small nuclei
+g12-chemistry-nuclear-chemistry-4|0|Fission is the joining of nuclei and fusion is the splitting of a nucleus
+g12-chemistry-alkanols-and-alkanoic-acids-4|2|It damages the liver and a drunk driver can cause a crash
+g12-chemistry-alkanols-and-alkanoic-acids-4|2|A person can become addicted and lose their job
+g12-chemistry-alkanols-and-alkanoic-acids-4|0|It makes you healthy and strong
+g12-chemistry-alkanols-and-alkanoic-acids-4|0|It cures cancer and brings money
+g12-chemistry-detergents-and-polymers-4|2|The head mixes with water and the tail sticks to the oil
+g12-chemistry-detergents-and-polymers-4|2|The polar end is attracted to water. The non-polar end dissolves in grease
+g12-chemistry-detergents-and-polymers-4|0|The tail mixes with water and nothing touches the oil
+g12-chemistry-detergents-and-polymers-4|0|Both ends make bubbles
+g12-physics-heat-capacity-and-latent-heat-4|2|Water evaporates from the skin and carries heat away
+g12-physics-heat-capacity-and-latent-heat-4|2|Evaporation of sweat uses heat from the body
+g12-physics-heat-capacity-and-latent-heat-4|0|Sweat makes the skin wet and warm
+g12-physics-heat-capacity-and-latent-heat-4|0|Sweat freezes and heats the blood
+g12-physics-electromagnetic-induction-and-mains-electricity-4|2|A higher voltage means a lower current, so less heat is lost
+g12-physics-electromagnetic-induction-and-mains-electricity-4|2|It reduces the current and so reduces power loss in the wires
+g12-physics-electromagnetic-induction-and-mains-electricity-4|0|It makes the electricity travel faster
+g12-physics-electromagnetic-induction-and-mains-electricity-4|0|A bigger current flows and more energy is wasted
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|2|The three arms of government each do different work. It prevents any arm from abusing power
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|2|Power is divided between the executive, legislature and judiciary so that they check one another
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|The president does all the work. It makes work faster
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|1|Powers are split among arms. This encourages dictatorship
+g12-history-and-citizenship-kenya-s-economy-since-independence-4|2|Drought and political violence
+g12-history-and-citizenship-kenya-s-economy-since-independence-4|2|There are few jobs, and many roads are in bad condition
+g12-history-and-citizenship-kenya-s-economy-since-independence-4|0|Tourism and tea farming
+g12-history-and-citizenship-kenya-s-economy-since-independence-4|0|There was plenty of rain and peace
+g12-history-and-citizenship-external-security-in-kenya-4|2|Al-Shabaab, because tourists were being kidnapped
+g12-history-and-citizenship-external-security-in-kenya-4|2|Al-Shabaab. To protect Kenya from terror attacks
+g12-history-and-citizenship-external-security-in-kenya-4|0|The Somali police. To trade with them
+g12-history-and-citizenship-external-security-in-kenya-4|1|Al-Shabaab. To help them to get more weapons
+g12-history-and-citizenship-the-russian-revolution-4|2|Shortage of bread and the harsh rule of Tsar Nicholas
+g12-history-and-citizenship-the-russian-revolution-4|2|Russia was losing the war and workers had bad conditions
+g12-history-and-citizenship-the-russian-revolution-4|0|The Americans attacked and the king died
+g12-history-and-citizenship-the-russian-revolution-4|0|Workers were happy with high wages
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|2|They get a market for their goods and they can borrow from the bank
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|2|More trade and more jobs
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|0|They become poorer and lose trade
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|0|They play football together
+g12-history-and-citizenship-the-computer-age-and-kenyan-innovations-4|2|Benefit: easier to send money. Problem: fraud
+g12-history-and-citizenship-the-computer-age-and-kenyan-innovations-4|2|It has created new jobs, but there is a lot of fake news
+g12-history-and-citizenship-the-computer-age-and-kenyan-innovations-4|0|Problem: easier learning. Benefit: cybercrime
+g12-history-and-citizenship-the-computer-age-and-kenyan-innovations-4|1|People can communicate quickly. Nobody is cheated
+g12-geography-map-sections-surveying-and-gis-4|2|It shows the size and boundaries of the plot. Chain
+g12-geography-map-sections-surveying-and-gis-4|2|Ownership of land. Total station
+g12-geography-map-sections-surveying-and-gis-4|0|It shows the height of mountains. A ruler
+g12-geography-wind-and-water-in-dry-areas-4|2|Plant trees as windbreaks and keep fewer goats
+g12-geography-wind-and-water-in-dry-areas-4|2|Cover the soil with grass. Avoid cutting trees
+g12-geography-wind-and-water-in-dry-areas-4|0|Overgraze the land and cut down trees
+g12-geography-wind-and-water-in-dry-areas-4|0|Remove the grass and keep many cattle
+g12-geography-lakes-oceans-and-coasts-4|2|Reefs are a home for fish and they stop big waves
+g12-geography-lakes-oceans-and-coasts-4|2|Tourists come to see them, which brings income
+g12-geography-lakes-oceans-and-coasts-4|0|Reefs kill fish and sink ships
+g12-geography-lakes-oceans-and-coasts-4|0|They cause erosion and storms
+g12-geography-underground-water-and-karst-scenery-4|2|Rain mixes with carbon dioxide to form a weak acid that dissolves limestone
+g12-geography-underground-water-and-karst-scenery-4|2|Acidic water widens the cracks in the rock
+g12-geography-underground-water-and-karst-scenery-4|0|Animals dig the caves and people live there
+g12-geography-glaciation-4|2|The climate is getting hotter. Farmers will lack water for irrigation
+g12-geography-glaciation-4|2|Global warming. Tourism will drop
+g12-geography-glaciation-4|0|Volcanic eruptions. People will get richer
+g12-geography-glaciation-4|0|More snow is falling. Rivers will flood with more water
+g12-geography-fishing-trade-and-towns-4|2|Growth of slums and shortage of water
+g12-geography-fishing-trade-and-towns-4|2|Overcrowded schools and unemployment
+g12-geography-fishing-trade-and-towns-4|0|More jobs and good hospitals
+g12-geography-fishing-trade-and-towns-4|0|Houses are cheap and the air is clean
+g12-business-studies-insurance-4|2|Notify the insurer at once and show receipts
+g12-business-studies-insurance-4|2|Get a police abstract and make a claim
+g12-business-studies-insurance-4|0|Keep quiet and open a new shop
+g12-business-studies-insurance-4|0|Burn the receipts and do not claim
+g12-business-studies-foreign-exchange-and-money-markets-4|2|A person can lose all their savings and can be conned
+g12-business-studies-foreign-exchange-and-money-markets-4|2|Rates change suddenly. Hackers can steal your password
+g12-business-studies-foreign-exchange-and-money-markets-4|0|It is safe and you always win
+g12-business-studies-foreign-exchange-and-money-markets-4|0|Rates never change and nobody is cheated
+g12-business-studies-inflation-and-national-income-4|2|200 dollars per person. The gap between rich and poor is big
+g12-business-studies-inflation-and-national-income-4|2|200 dollars. Wealth is not evenly distributed
+g12-business-studies-inflation-and-national-income-4|1|200 dollars. Everybody has the same income
+g12-christian-religious-education-king-david-and-king-solomon-4|2|He had too many wives and he taxed the people heavily
+g12-christian-religious-education-king-david-and-king-solomon-4|2|He worshipped foreign gods and forced people to work
+g12-christian-religious-education-king-david-and-king-solomon-4|0|He was wise and he built the temple
+g12-christian-religious-education-king-david-and-king-solomon-4|0|He destroyed idols and freed the slaves
+g12-christian-religious-education-the-divided-kingdom-and-prophet-hosea-4|2|He promised to rule more harshly than his father. Leaders should take good advice
+g12-christian-religious-education-the-divided-kingdom-and-prophet-hosea-4|2|He refused to lighten the heavy yoke. Leaders must be humble
+g12-christian-religious-education-the-divided-kingdom-and-prophet-hosea-4|0|He was very kind. Leaders should shout
+g12-christian-religious-education-nehemiah-4|2|He prayed to God and planned his work well
+g12-christian-religious-education-nehemiah-4|2|He cared for the poor and was honest
+g12-christian-religious-education-nehemiah-4|0|He was proud and feared his enemies
+g12-christian-religious-education-nehemiah-4|0|He did not care for the poor and he was not honest
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|2|They turned the house of prayer into a den of thieves. We should honour the house of God
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|2|They were exploiting the poor. Christians should be honest in business
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|0|They were singing loudly. We should sing
+g12-christian-religious-education-letters-of-james-and-1-peter-4|2|Encourage them and give them clothes
+g12-christian-religious-education-letters-of-james-and-1-peter-4|2|Pray for them and give them a place to live such as shelter
+g12-christian-religious-education-letters-of-james-and-1-peter-4|0|Laugh at them and chase them away
+g12-christian-religious-education-letters-of-james-and-1-peter-4|0|Never pray for them and never visit them
+g12-christian-religious-education-church-and-state-law-and-justice-4|2|The Church runs hospitals and teaches people good morals
+g12-christian-religious-education-church-and-state-law-and-justice-4|2|It gives food to the needy and prays for the country
+g12-christian-religious-education-church-and-state-law-and-justice-4|0|It sells cars and builds roads
+g12-christian-religious-education-church-and-state-law-and-justice-4|0|It refuses to help the poor and closes clinics
+g12-islamic-religious-education-tafsir-and-surah-yusuf-4|2|To trust in Allah and to avoid jealousy
+g12-islamic-religious-education-tafsir-and-surah-yusuf-4|2|To tell the truth and to forgive those who wrong us
+g12-islamic-religious-education-tafsir-and-surah-yusuf-4|0|To hate our brothers and envy them
+g12-islamic-religious-education-tafsir-and-surah-yusuf-4|0|To lose hope and tell lies
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|2|Visit them when they are sick and help them when in need
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|2|Give them gifts and do not disturb them
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|0|Throw rubbish in their compound and shout at night
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|0|Do not help them and do not greet them
+g12-islamic-religious-education-inheritance-and-bequests-4|2|The debts he owed and the cost of his funeral
+g12-islamic-religious-education-inheritance-and-bequests-4|2|The shroud and burial. What he left in his will
+g12-islamic-religious-education-inheritance-and-bequests-4|0|Food for visitors and a wedding
+g12-islamic-religious-education-inheritance-and-bequests-4|0|Debts are never paid and the burial is not paid
+g12-islamic-religious-education-rah-n-takaful-and-settling-disagreements-4|2|Talk politely and use a mediator
+g12-islamic-religious-education-rah-n-takaful-and-settling-disagreements-4|2|Forgive each other and follow the Qur'an
+g12-islamic-religious-education-rah-n-takaful-and-settling-disagreements-4|0|Abuse each other and fight in the market
+g12-islamic-religious-education-rah-n-takaful-and-settling-disagreements-4|0|Ignore the Qur'an and refuse to go to the kadhi
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|2|Respect them and give them food and medicine
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|2|Do not shout at them and look after them when sick
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|0|Send them away and forget them
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|0|Do not help them or speak kindly to them
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|2|Keep learning and share what you learn with others
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|2|Be patient and do research
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|0|Give up early and avoid books
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|0|Do not study and do not help society
+g12-english-adjectives-and-determiners-4|2|A boring speaker is uninteresting to listeners; a bored speaker feels tired
+g12-english-adjectives-and-determiners-4|0|A boring speaker is young and a bored speaker is old
+g12-essential-mathematics-latitude-longitude-and-time-4|1|The time at B is 10 a.m. and the distance is 30 nautical miles
+g12-biology-evolution-4|2|Bacteria with immunity stayed alive and multiplied quickly
+g12-biology-evolution-4|0|All the bacteria died and the drug was stored badly
+g12-biology-response-in-plants-4|2|More is on the dark side and cells elongate there
+g12-biology-response-in-plants-4|0|On the bright side and the cells die
+g12-biology-support-in-plants-4|2|Cells became flaccid when it was hot. They got turgid again after watering
+g12-biology-support-in-plants-4|0|It was hungry and the water was cold
+g12-biology-response-and-coordination-in-animals-4|2|Faster breathing and more blood to the muscles
+g12-biology-response-and-coordination-in-animals-4|0|Her breathing stops and her heart beats less
+g12-biology-support-and-movement-in-animals-4|2|The body has mucus that makes it slippery, and a swim bladder
+g12-biology-support-and-movement-in-animals-4|0|It has hooves and long arms
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|2|Graphite has free moving electrons whereas diamond uses all its electrons for bonding
+g12-chemistry-carbon-metals-and-industrial-chemicals-4|0|Both have free electrons
+g12-chemistry-energy-changes-4|2|Endothermic; energy is absorbed from the surroundings
+g12-chemistry-energy-changes-4|0|A physical change called melting
+g12-chemistry-electrochemistry-4|2|Zinc. The emf is 1.1 volts
+g12-chemistry-electrochemistry-4|0|Copper because it is negative and the emf is 0.5 V
+g12-chemistry-nuclear-chemistry-4|2|Fission breaks a heavy nucleus into two. Fusion combines light nuclei into one
+g12-chemistry-nuclear-chemistry-4|0|Both fission and fusion need no nuclei
+g12-chemistry-alkanols-and-alkanoic-acids-4|2|It harms the liver and leads to poverty
+g12-chemistry-alkanols-and-alkanoic-acids-4|0|It gives vitamins and makes a person sleep well
+g12-chemistry-detergents-and-polymers-4|2|One end is attracted to water, the other is attracted to fat
+g12-chemistry-detergents-and-polymers-4|0|They change colour and smell nice
+g12-physics-heat-capacity-and-latent-heat-4|2|The sweat evaporates, taking heat from the body
+g12-physics-heat-capacity-and-latent-heat-4|0|The sweat falls on the ground
+g12-physics-electromagnetic-induction-and-mains-electricity-4|2|So that the current is low and energy loss is reduced
+g12-physics-electromagnetic-induction-and-mains-electricity-4|0|So that the wires look strong
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|2|The judiciary, parliament and executive are independent. This prevents corruption
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|The county pays tax to the nation. It is good for business
+g12-history-and-citizenship-kenya-s-economy-since-independence-4|2|Unemployment and floods
+g12-history-and-citizenship-kenya-s-economy-since-independence-4|0|Good leadership and strong exports
+g12-history-and-citizenship-external-security-in-kenya-4|2|Al Shabaab. Because they attacked tourists at the coast
+g12-history-and-citizenship-external-security-in-kenya-4|0|Boko Haram. To visit relatives
+g12-history-and-citizenship-the-russian-revolution-4|2|Peasants wanted land and there was not enough food
+g12-history-and-citizenship-the-russian-revolution-4|0|The people loved the Tsar and had plenty of land
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|2|Members get loans and share new technology
+g12-history-and-citizenship-the-african-union-united-nations-and-brics-plus-4|0|They must stop trading and they lose their voice
+g12-history-and-citizenship-the-computer-age-and-kenyan-innovations-4|2|It is easier to learn. But people lose their jobs
+g12-history-and-citizenship-the-computer-age-and-kenyan-innovations-4|0|It has no benefit and no problem
+g12-geography-map-sections-surveying-and-gis-4|2|It shows who the owner is. GPS
+g12-geography-map-sections-surveying-and-gis-4|0|The number of people living there. A telescope
+g12-geography-wind-and-water-in-dry-areas-4|2|Plant grass and build fences
+g12-geography-wind-and-water-in-dry-areas-4|0|Plough more and burn bushes
+g12-geography-lakes-oceans-and-coasts-4|2|They protect the beach from erosion and they attract tourists
+g12-geography-lakes-oceans-and-coasts-4|0|They make water dirty and bring sharks
+g12-geography-underground-water-and-karst-scenery-4|2|Carbon dioxide makes rainwater acidic, and this reacts with the limestone
+g12-geography-underground-water-and-karst-scenery-4|0|Wind blows sand into the rock
+g12-geography-glaciation-4|2|Temperatures are rising. Rivers may dry up
+g12-geography-glaciation-4|0|Earthquakes. People will be happy
+g12-geography-fishing-trade-and-towns-4|2|High crime and poor housing
+g12-geography-fishing-trade-and-towns-4|0|Less crime and less traffic
+g12-business-studies-insurance-4|2|Call the police and tell the insurance company
+g12-business-studies-insurance-4|0|Say nothing and wait at home
+g12-business-studies-foreign-exchange-and-money-markets-4|2|You may lose your money, and some brokers are not licensed
+g12-business-studies-foreign-exchange-and-money-markets-4|0|There is no risk at all
+g12-business-studies-inflation-and-national-income-4|2|200 dollars. A few people are rich while most are poor
+g12-business-studies-inflation-and-national-income-4|1|200 dollars. The money is shared equally by everyone
+g12-christian-religious-education-king-david-and-king-solomon-4|2|His wives turned him to other gods and he overtaxed his people
+g12-christian-religious-education-king-david-and-king-solomon-4|0|He loved God and had one wife
+g12-christian-religious-education-the-divided-kingdom-and-prophet-hosea-4|2|He refused to reduce taxes. Leaders should not be harsh
+g12-christian-religious-education-the-divided-kingdom-and-prophet-hosea-4|0|He was the youngest. Leaders should be rich
+g12-christian-religious-education-nehemiah-4|2|He was courageous and hardworking
+g12-christian-religious-education-nehemiah-4|0|He gave up easily and stole money
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|2|The sellers had made it a market. Christians should respect the church
+g12-christian-religious-education-jesus-in-jerusalem-his-death-and-resurrection-4|0|He was hungry. Christians should eat
+g12-christian-religious-education-letters-of-james-and-1-peter-4|2|Visit them in prison and donate money
+g12-christian-religious-education-letters-of-james-and-1-peter-4|0|Refuse to visit them and mock them
+g12-christian-religious-education-church-and-state-law-and-justice-4|2|It offers education and counsels families
+g12-christian-religious-education-church-and-state-law-and-justice-4|0|It does not run schools and does not pray
+g12-islamic-religious-education-tafsir-and-surah-yusuf-4|2|Have faith in Allah and be patient when suffering
+g12-islamic-religious-education-tafsir-and-surah-yusuf-4|0|To sell your brother and lie to your father
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|2|Respect their privacy and lend them things
+g12-islamic-religious-education-fabricated-and-selected-hadith-4|0|Never greet them and refuse to help
+g12-islamic-religious-education-inheritance-and-bequests-4|2|Debts first and then the funeral
+g12-islamic-religious-education-inheritance-and-bequests-4|0|Gifts for friends and a holiday
+g12-islamic-religious-education-rah-n-takaful-and-settling-disagreements-4|2|Listen calmly and choose a wise elder to judge
+g12-islamic-religious-education-rah-n-takaful-and-settling-disagreements-4|0|Refuse to meet and hide the evidence
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|2|Obey them and visit them often
+g12-islamic-religious-education-islamic-values-prohibitions-and-care-for-the-elderly-4|0|Steal their money and be rude to them
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|2|Work hard at school and invent new things
+g12-islamic-religious-education-al-khwarizmi-and-ibn-khaldun-4|0|Refuse to read and waste time
+g12-biology-support-in-plants-4|2|On the hot afternoon the cells were flaccid. After watering they were turgid
+g12-biology-support-in-plants-4|2|It was turgid before, then it lost water. After watering it took in water again
+g12-biology-support-in-plants-4|0|It droops because the cells become turgid. After watering they are flaccid
+g12-biology-support-in-plants-4|2|It droops when it loses water and stands up when its cells are turgid
+g12-biology-support-in-plants-4|2|The plant wilted because its cells were not turgid. Water entered by osmosis and it stood up
+g12-biology-support-in-plants-4|2|Transpiration made it droop. Later the cells became turgid again
+g12-biology-support-in-plants-4|0|It wilts because cells are turgid and stands when they are flaccid
+g12-biology-support-in-plants-4|2|It droops as the cells are no longer turgid after losing water, then they absorb water
+g12-physics-electromagnetic-induction-and-mains-electricity-4|2|The current is low so there are fewer power losses
+g12-physics-electromagnetic-induction-and-mains-electricity-4|2|Smaller current, fewer losses
+g12-physics-electromagnetic-induction-and-mains-electricity-4|0|The current is bigger so more heat is lost
+g12-physics-electromagnetic-induction-and-mains-electricity-4|0|There are fewer cables
+g12-physics-electromagnetic-induction-and-mains-electricity-4|2|Low current means fewer heat losses
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|2|Power is shared by three arms so that nobody becomes a dictator
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|2|The three arms each do their own work, so nobody has too much power
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|One person has all the power so he becomes a dictator
+g12-history-and-citizenship-the-national-government-and-the-constitution-4|0|Nobody shares power

@@ -645,6 +645,17 @@ describe("Senior School", () => {
     });
     assert.deepEqual(wrong, []);
   });
+  test("Grade 12 written answers: right ones in other words earn full marks, opposite ones earn none", () => {
+    const lines = readFileSync(new URL("./fixtures/g12-marking.txt", import.meta.url), "utf8").split(/\r?\n/).filter(Boolean).map((l) => l.split("|"));
+    const written = new Map(starterQuestions().filter((q) => q.points && q.grade === "G12").map((q) => [q.key, q]));
+    assert.deepEqual([...new Set(lines.map(([k]) => k))].sort(), [...written.keys()].sort());
+    const wrong = lines.flatMap(([k, marks, text]) => {
+      const x = written.get(k)!;
+      const got = markAnswer(x.kind, key({ accepted: x.accepted, points: x.points, model_answer: x.model_answer }), { text }, x.marks, x.prompt).marks;
+      return got === Number(marks) ? [] : [`${k}: ${text} = ${got}, not ${marks}`];
+    });
+    assert.deepEqual(wrong, []);
+  });
   test("Grade 11 answers are marked fairly", () => {
     const e = "english-", k = "kiswahili-", c = "core-mathematics-", m = "essential-mathematics-";
     const answers: [string, string, number][] = [
