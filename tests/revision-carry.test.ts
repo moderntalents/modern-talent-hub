@@ -144,29 +144,31 @@ describe("what the starter button adds", () => {
     for (const place of ["production", "development", undefined]) assert.deepEqual(startersToAdd(place).map((q) => q.key).sort(), approved);
     assert.equal(startersToAdd("preview").length, all.length);
     const live = grades(startersToAdd("production"));
-    assert.equal(live.G11, 238);
+    assert.equal(live.G11, 278);
     assert.equal(live.G12, undefined);
     const every = grades(all);
     for (const g of ["PP1", "PP2", "G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10"]) assert.equal(live[g], every[g], g);
   });
 
-  test("the Grade 11 questions held back for an expert or for their marking are not among them", () => {
+  test("the Grade 11 questions held back for an expert, or because KICD does not name their topic, are not among them", () => {
     const live = new Set(startersToAdd("production").map((q) => q.key));
     const held = all.filter((q) => q.grade === "G11" && !live.has(q.key)).map((q) => q.key);
-    assert.equal(held.length, 50);
-    for (const k of ["g11-kiswahili-aina-za-maneno-2", "g11-islamic-religious-education-islamic-finance-and-waqf-1", "g11-islamic-religious-education-islamic-finance-and-waqf-4", "g11-english-relative-adverbial-and-noun-clauses-1", "g11-chemistry-the-mole-4", "g11-history-and-citizenship-national-security-in-kenya-4"]) assert.ok(held.includes(k), k);
+    assert.equal(held.length, 10);
+    for (const k of ["g11-kiswahili-aina-za-maneno-2", "g11-islamic-religious-education-islamic-finance-and-waqf-1", "g11-islamic-religious-education-islamic-finance-and-waqf-4", "g11-english-relative-adverbial-and-noun-clauses-1"]) assert.ok(held.includes(k), k);
   });
 
-  test("on a site that already has PP1 to Grade 10, only the new ones are added, and nothing old changes", async () => {
+  test("on a site that already has the first 1,606, only the 40 with stricter marking are added, and nothing old changes", async () => {
     const items = startersToAdd("production");
-    const old = items.filter((q) => q.grade !== "G11");
+    const added = DECISIONS.filter((d) => d.note?.includes("after stricter marking")).map((d) => d.key);
+    const old = items.filter((q) => !added.includes(q.key));
+    assert.equal(old.length, 1606);
     const { db, admin } = await site(old);
     assert.deepEqual(await s.carryDecisions(admin, ID.ADMIN, DECISIONS), { ok: true, done: old.length });
-    const before = async () => (await db.query("select q.* from revision_questions q join revision_topics t on t.id = q.topic_id where t.grade_code <> 'G11' order by q.id")).rows;
+    const before = async () => (await db.query("select * from revision_questions where seed_key <> all($1) order by id", [added])).rows;
     const was = await before();
-    assert.deepEqual(await s.importQuestions(admin, ID.ADMIN, items), { ok: true, added: 238, skipped: old.length });
+    assert.deepEqual(await s.importQuestions(admin, ID.ADMIN, items), { ok: true, added: 40, skipped: old.length });
     assert.equal(await approvedCount(db), old.length);
-    assert.deepEqual(await s.carryDecisions(admin, ID.ADMIN, DECISIONS), { ok: true, done: 238 });
+    assert.deepEqual(await s.carryDecisions(admin, ID.ADMIN, DECISIONS), { ok: true, done: 40 });
     assert.equal(await approvedCount(db), items.length);
     assert.equal((await db.query<{ n: number }>("select count(*)::int n from revision_questions where status <> 'approved'")).rows[0].n, 0);
     assert.deepEqual(await before(), was);

@@ -1,0 +1,482 @@
+g11-english-close-reading-and-clear-sentences-4|2|She thinks it is a terrible place because the roof has holes
+g11-english-close-reading-and-clear-sentences-4|2|Wanjiru does not like it. There is a puddle on the floor
+g11-english-close-reading-and-clear-sentences-4|2|The dormitory is not really a palace, you can see the stars through the roof
+g11-english-close-reading-and-clear-sentences-4|2|She is being sarcastic, the roof leaks
+g11-english-close-reading-and-clear-sentences-4|1|She thinks it is in bad condition
+g11-english-close-reading-and-clear-sentences-4|0|She loves it because it is not bad
+g11-english-close-reading-and-clear-sentences-4|0|She thinks it is a beautiful palace
+g11-english-close-reading-and-clear-sentences-4|0|She is happy to live there
+g11-kiswahili-hali-za-me-hu-ka-na-ukanushaji-4|2|Yalifuatana moja baada ya lingine, wakati uliopita
+g11-kiswahili-hali-za-me-hu-ka-na-ukanushaji-4|2|Matendo yalifanyika kwa mfululizo katika wakati uliopita
+g11-kiswahili-hali-za-me-hu-ka-na-ukanushaji-4|1|Matendo yalifuatana
+g11-kiswahili-hali-za-me-hu-ka-na-ukanushaji-4|1|Yalitendeka zamani
+g11-kiswahili-hali-za-me-hu-ka-na-ukanushaji-4|0|Matendo hayakufuatana na yanafanyika sasa
+g11-kiswahili-hali-za-me-hu-ka-na-ukanushaji-4|0|Yalifanyika kwa wakati mmoja, wakati ujao
+g11-kiswahili-hali-za-me-hu-ka-na-ukanushaji-4|1|Yalifuatana. Yatafanyika wakati ujao
+g11-core-mathematics-functions-and-differentiation-4|2|v = 3t² + 2, v = 14
+g11-core-mathematics-functions-and-differentiation-4|2|ds/dt = 3t^2 + 2; 3(2)^2 + 2 = 14 m/s
+g11-core-mathematics-functions-and-differentiation-4|2|v = 2 + 3t² so after 2 s it is 14
+g11-core-mathematics-functions-and-differentiation-4|2|3t squared plus 2 and 14 metres per second
+g11-core-mathematics-functions-and-differentiation-4|1|v = 3t² + 2, 12 m/s
+g11-core-mathematics-functions-and-differentiation-4|0|v = 3t² − 2, 10 m/s
+g11-core-mathematics-functions-and-differentiation-4|0|v = 3t² + 2t, 16 m/s
+g11-core-mathematics-functions-and-differentiation-4|0|v = t² + 2, 6 m/s
+g11-core-mathematics-functions-and-differentiation-4|0|12 m
+g11-biology-classification-of-living-things-4|2|Genus starts with a capital letter and species with a small letter. Write it in italics
+g11-biology-classification-of-living-things-4|2|Use a capital letter for the genus name. Underline it
+g11-biology-classification-of-living-things-4|2|The genus begins with a capital letter but the species does not. The name is underlined
+g11-biology-classification-of-living-things-4|0|Do not underline it and use capital letters for both names
+g11-biology-classification-of-living-things-4|0|The genus starts with a small letter and the species with a capital letter
+g11-biology-classification-of-living-things-4|1|It should be in italics
+g11-biology-classification-of-living-things-4|0|It must be in English
+g11-biology-ecology-4|2|The leaves are spines to reduce water loss. It has a thick waxy cuticle
+g11-biology-ecology-4|2|Its stem stores water and it has deep roots
+g11-biology-ecology-4|2|It has few stomata and no leaves
+g11-biology-ecology-4|2|Long roots to absorb water and a fleshy stem
+g11-biology-ecology-4|0|It has many large leaves
+g11-biology-ecology-4|0|It loses a lot of water through its stomata
+g11-biology-ecology-4|0|It has a thin cuticle and few roots
+g11-biology-ecology-4|1|It has sunken stomata
+g11-biology-ecology-4|0|It does not store water
+g11-biology-cell-division-4|2|Mitosis makes 2 cells while meiosis makes 4 cells. Mitosis happens in body cells while meiosis happens in sex cells
+g11-biology-cell-division-4|2|Mitosis has one division but meiosis has two divisions. Mitosis cells are identical while meiosis cells are different
+g11-biology-cell-division-4|2|In mitosis two daughter cells are formed, in meiosis four daughter cells are formed. Meiosis halves the number of chromosomes
+g11-biology-cell-division-4|1|Mitosis makes two cells and meiosis makes four
+g11-biology-cell-division-4|0|Mitosis makes four cells and meiosis makes two
+g11-biology-cell-division-4|0|Mitosis makes different cells and meiosis makes identical cells
+g11-biology-cell-division-4|0|Mitosis halves the chromosomes and meiosis keeps the number the same
+g11-biology-cell-division-4|0|Mitosis makes sex cells and meiosis makes body cells
+g11-biology-cell-division-4|1|Mitosis is for growth and meiosis makes gametes
+g11-biology-cell-division-4|1|Mitosis makes four cells and meiosis makes two. Mitosis cells are identical
+g11-biology-reproduction-in-plants-and-animals-4|2|They grow faster than plants from seeds. They have no variation
+g11-biology-reproduction-in-plants-and-animals-4|2|The new plants are identical to the parent but a disease can kill them all
+g11-biology-reproduction-in-plants-and-animals-4|2|Advantage: it is quick. Disadvantage: lack of variation
+g11-biology-reproduction-in-plants-and-animals-4|2|They mature early. Diseases spread easily
+g11-biology-reproduction-in-plants-and-animals-4|2|The plants have the good qualities of the parent but they cannot adapt to changes
+g11-biology-reproduction-in-plants-and-animals-4|0|The plants grow slowly. They have a lot of variation
+g11-biology-reproduction-in-plants-and-animals-4|0|They never get diseases
+g11-biology-reproduction-in-plants-and-animals-4|0|It needs more water
+g11-biology-reproduction-in-plants-and-animals-4|1|They grow quickly and they do not get diseases
+g11-biology-growth-and-development-4|2|It is when a seed does not germinate even if there is water and air. He can scratch the seed coat
+g11-biology-growth-and-development-4|2|The seed is resting. Soak the seeds in warm water
+g11-biology-growth-and-development-4|2|When seeds cannot grow yet. Crack the coat
+g11-biology-growth-and-development-4|0|Seeds sleep at night. Water them daily
+g11-biology-growth-and-development-4|0|It is when a seed germinates fast. Plant it deep
+g11-biology-growth-and-development-4|1|Soaking them
+g11-biology-growth-and-development-4|2|Seed dormancy is when a seed is inactive. The farmer can remove the hard coat
+g11-biology-excretion-and-homeostasis-4|2|Sweat evaporates and cools the skin. Blood vessels dilate
+g11-biology-excretion-and-homeostasis-4|2|The hairs lie flat and we sweat more
+g11-biology-excretion-and-homeostasis-4|2|Vasodilation takes place and the skin produces sweat
+g11-biology-excretion-and-homeostasis-4|0|The hairs stand up and we shiver
+g11-biology-excretion-and-homeostasis-4|0|The blood vessels become narrow and we sweat less
+g11-biology-excretion-and-homeostasis-4|1|Sweating
+g11-biology-excretion-and-homeostasis-4|1|Hairs lie flat. Blood vessels contract
+g11-chemistry-the-mole-4|2|0.1 moles and 0.2 moles per litre
+g11-chemistry-the-mole-4|2|Number of moles = 4/40 = 0.1. Concentration = 0.1/0.5 = 0.2 mol/l
+g11-chemistry-the-mole-4|2|n = 0.1 mol, c = 0.2 M
+g11-chemistry-the-mole-4|2|moles = 0.1 concentration = 0.2
+g11-chemistry-the-mole-4|0|0.2 mole and 0.1 moles per litre
+g11-chemistry-the-mole-4|0|moles 0.2, concentration 0.1
+g11-chemistry-the-mole-4|0|The number of moles is 0.2. The concentration is 0.1
+g11-chemistry-the-mole-4|1|0.1 mole, 0.05 moles per litre
+g11-chemistry-the-mole-4|1|0.1 mole and 0.8 moles per litre
+g11-chemistry-the-mole-4|2|The concentration is 0.2 moles per litre and the number of moles is 0.1
+g11-chemistry-oxygen-nitrogen-and-hydrogen-4|2|Nitrogen because it has a lower boiling point than oxygen
+g11-chemistry-oxygen-nitrogen-and-hydrogen-4|2|Nitrogen boils first since -196 is a lower temperature than -183
+g11-chemistry-oxygen-nitrogen-and-hydrogen-4|2|Nitrogen, not oxygen, because its boiling point is lower
+g11-chemistry-oxygen-nitrogen-and-hydrogen-4|2|Oxygen has a higher boiling point so nitrogen boils off first as it has the lowest boiling point
+g11-chemistry-oxygen-nitrogen-and-hydrogen-4|0|Oxygen, it has the lower boiling point
+g11-chemistry-oxygen-nitrogen-and-hydrogen-4|0|Oxygen because it has the lowest boiling point
+g11-chemistry-oxygen-nitrogen-and-hydrogen-4|0|Oxygen boils off first
+g11-chemistry-oxygen-nitrogen-and-hydrogen-4|1|Nitrogen because it is lighter
+g11-chemistry-oxygen-nitrogen-and-hydrogen-4|1|Nitrogen because it has the higher boiling point
+g11-chemistry-oxygen-nitrogen-and-hydrogen-4|2|Nitrogen. It has a low boiling point
+g11-chemistry-gas-laws-4|2|The particles move faster and collide with the walls more often
+g11-chemistry-gas-laws-4|2|Heat gives the particles more energy so the pressure increases and it bursts
+g11-chemistry-gas-laws-4|2|The gas particles gain kinetic energy. They hit the walls with more force
+g11-chemistry-gas-laws-4|0|The particles move slower and the pressure drops
+g11-chemistry-gas-laws-4|0|The particles lose energy and the pressure falls
+g11-chemistry-gas-laws-4|1|The pressure becomes too high
+g11-chemistry-gas-laws-4|0|The can expands because it is metal
+g11-chemistry-gas-laws-4|1|The particles move faster and the pressure decreases
+g11-physics-heat-transmission-4|2|The vacuum prevents heat loss by conduction and convection. The shiny walls reflect the heat
+g11-physics-heat-transmission-4|2|There are no particles in a vacuum so heat cannot be conducted. Shiny walls reduce radiation
+g11-physics-heat-transmission-4|2|Heat cannot pass through the vacuum by conduction. The silver surface reflects radiation back
+g11-physics-heat-transmission-4|0|The vacuum lets heat pass by conduction and the shiny walls absorb radiation
+g11-physics-heat-transmission-4|0|The vacuum reflects heat and the shiny walls stop conduction
+g11-physics-heat-transmission-4|1|The vacuum stops conduction. The shiny walls keep it clean
+g11-physics-heat-transmission-4|1|The shiny walls are poor emitters of heat
+g11-physics-heat-transmission-4|0|The vacuum is hot and the shiny walls are warm
+g11-physics-heat-transmission-4|2|vacuum stops conduction and convection, shiny walls stop radiation
+g11-physics-electromagnetic-waves-and-x-rays-4|2|Wear a lead apron and stand far away
+g11-physics-electromagnetic-waves-and-x-rays-4|2|Stand behind a wall and wear a badge to measure the radiation
+g11-physics-electromagnetic-waves-and-x-rays-4|2|Use short exposure time and keep a distance
+g11-physics-electromagnetic-waves-and-x-rays-4|2|Do not stand near the machine. Use lead shields
+g11-physics-electromagnetic-waves-and-x-rays-4|0|Stay close to the machine for a long time
+g11-physics-electromagnetic-waves-and-x-rays-4|0|Do not wear a lead apron
+g11-physics-electromagnetic-waves-and-x-rays-4|0|X-rays can lead to cancer
+g11-physics-electromagnetic-waves-and-x-rays-4|1|They should leave the room
+g11-physics-electromagnetic-waves-and-x-rays-4|1|Do not stay there for a long time
+g11-physics-magnetic-effect-of-electric-current-4|2|Soft iron loses its magnetism when the current is off but steel keeps it
+g11-physics-magnetic-effect-of-electric-current-4|2|Iron is a temporary magnet while steel becomes a permanent magnet
+g11-physics-magnetic-effect-of-electric-current-4|2|Soft iron does not keep its magnetism. Steel stays magnetised
+g11-physics-magnetic-effect-of-electric-current-4|2|Iron demagnetises quickly, steel does not lose its magnetism
+g11-physics-magnetic-effect-of-electric-current-4|0|Both metals lose nothing and the bell rings
+g11-physics-magnetic-effect-of-electric-current-4|0|Iron keeps its magnetism and steel loses its magnetism
+g11-physics-magnetic-effect-of-electric-current-4|0|Steel is heavier than iron
+g11-physics-magnetic-effect-of-electric-current-4|1|Soft iron loses its magnetism
+g11-history-and-citizenship-kenyan-responses-to-colonialism-4|2|They had poor weapons and there was no unity
+g11-history-and-citizenship-kenyan-responses-to-colonialism-4|2|They used spears and arrows while the British had guns. Some communities helped the British
+g11-history-and-citizenship-kenyan-responses-to-colonialism-4|2|They were not united. Famine had made them weak
+g11-history-and-citizenship-kenyan-responses-to-colonialism-4|2|They lacked modern weapons. Their soldiers were not trained
+g11-history-and-citizenship-kenyan-responses-to-colonialism-4|0|They had better weapons and were united
+g11-history-and-citizenship-kenyan-responses-to-colonialism-4|1|They were divided
+g11-history-and-citizenship-kenyan-responses-to-colonialism-4|0|They were strong and well organised
+g11-history-and-citizenship-kenyan-responses-to-colonialism-4|2|The British had superior weapons and the communities fought alone
+g11-history-and-citizenship-county-governments-and-public-resources-4|2|From the national government and from taxes on land
+g11-history-and-citizenship-county-governments-and-public-resources-4|2|It gets an equitable share of revenue. It collects parking fees
+g11-history-and-citizenship-county-governments-and-public-resources-4|2|Grants from donors and business permits
+g11-history-and-citizenship-county-governments-and-public-resources-4|2|The national government gives it money and it charges market fees
+g11-history-and-citizenship-county-governments-and-public-resources-4|0|It gives money to the national government and it does not collect taxes
+g11-history-and-citizenship-county-governments-and-public-resources-4|0|It sells maize and prints money
+g11-history-and-citizenship-county-governments-and-public-resources-4|1|Loans
+g11-history-and-citizenship-national-security-in-kenya-4|2|Report suspicious people to the police and obey the law
+g11-history-and-citizenship-national-security-in-kenya-4|2|They can work with the police and avoid tribalism
+g11-history-and-citizenship-national-security-in-kenya-4|2|Follow the rules. Live in peace with neighbours
+g11-history-and-citizenship-national-security-in-kenya-4|2|Be witnesses in court and join community policing
+g11-history-and-citizenship-national-security-in-kenya-4|0|Break the law and promote tribalism
+g11-history-and-citizenship-national-security-in-kenya-4|0|Refuse to report crimes and hide evidence
+g11-history-and-citizenship-national-security-in-kenya-4|1|Do not break the law
+g11-history-and-citizenship-national-security-in-kenya-4|2|Tell the police about criminals. Not taking part in crime
+g11-history-and-citizenship-colonial-administration-and-independent-africa-4|2|Civil wars and poverty
+g11-history-and-citizenship-colonial-administration-and-independent-africa-4|2|They had few educated people and corrupt leaders
+g11-history-and-citizenship-colonial-administration-and-independent-africa-4|2|Coups and border disputes
+g11-history-and-citizenship-colonial-administration-and-independent-africa-4|2|Poor economy and ethnic conflicts
+g11-history-and-citizenship-colonial-administration-and-independent-africa-4|0|There was no war and the economy was good
+g11-history-and-citizenship-colonial-administration-and-independent-africa-4|0|They had many schools and trained doctors
+g11-history-and-citizenship-colonial-administration-and-independent-africa-4|1|Lack of skilled workers
+g11-history-and-citizenship-colonial-administration-and-independent-africa-4|2|Dictators and big debts
+g11-history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4|2|Heavy taxes on the poor and lack of food
+g11-history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4|2|The king was a weak ruler and bread was expensive
+g11-history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4|2|Unfair taxes. New ideas of the Enlightenment
+g11-history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4|2|The government was bankrupt and there was inequality between classes
+g11-history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4|2|Only the poor paid taxes. There was a famine
+g11-history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4|1|The nobles did not pay taxes
+g11-history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4|0|The nobles paid heavy taxes and the poor had plenty of food
+g11-history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4|0|The king was good and everyone was equal
+g11-history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4|2|Hunger and the king's absolute power
+g11-history-and-citizenship-human-rights-and-peace-building-4|2|People lose their lives and houses are destroyed
+g11-history-and-citizenship-human-rights-and-peace-building-4|2|Children lose their parents and people become refugees
+g11-history-and-citizenship-human-rights-and-peace-building-4|2|Schools are closed and there is hunger
+g11-history-and-citizenship-human-rights-and-peace-building-4|2|They live in fear and lose their jobs
+g11-history-and-citizenship-human-rights-and-peace-building-4|0|People become rich and build houses
+g11-history-and-citizenship-human-rights-and-peace-building-4|0|No one dies and the children go to better schools
+g11-history-and-citizenship-human-rights-and-peace-building-4|2|Diseases spread and there is not enough food
+g11-history-and-citizenship-human-rights-and-peace-building-4|1|People run away from their homes
+g11-history-and-citizenship-human-rights-and-peace-building-4|2|Death and destruction of property
+g11-geography-weather-and-climate-4|2|Planting trees and recycling waste
+g11-geography-weather-and-climate-4|2|Use wind power and harvest rainwater
+g11-geography-weather-and-climate-4|2|Plant crops that resist drought. Stop cutting down trees
+g11-geography-weather-and-climate-4|2|Use less charcoal and use irrigation
+g11-geography-weather-and-climate-4|2|Walk instead of driving. Avoid throwing away plastic bags
+g11-geography-weather-and-climate-4|0|Cut down trees and burn more charcoal
+g11-geography-weather-and-climate-4|0|Drive more cars and throw plastic everywhere
+g11-geography-weather-and-climate-4|1|Do not cut down trees
+g11-geography-weather-and-climate-4|2|Afforestation and building dams
+g11-geography-vegetation-4|2|They give us wood and fresh air
+g11-geography-vegetation-4|2|They are water catchment areas and homes for animals
+g11-geography-vegetation-4|2|They prevent soil erosion and attract tourists
+g11-geography-vegetation-4|2|We get medicine and fruits from them
+g11-geography-vegetation-4|0|They cause soil erosion and pollute the air
+g11-geography-vegetation-4|0|They have dangerous animals and stop the rain
+g11-geography-vegetation-4|1|They hold the soil together
+g11-geography-vegetation-4|2|They absorb carbon dioxide and we get timber
+g11-geography-the-water-cycle-and-rivers-4|2|Hard rock lies on top of soft rock. The soft rock is worn away faster
+g11-geography-the-water-cycle-and-rivers-4|2|The river flows over hard rock then soft rock and erodes the soft rock, leaving a step
+g11-geography-the-water-cycle-and-rivers-4|2|The soft rock is eroded but the hard rock is not
+g11-geography-the-water-cycle-and-rivers-4|2|The soft rock is eroded quickly while the hard rock is eroded slowly
+g11-geography-the-water-cycle-and-rivers-4|0|The hard rock is eroded and the soft rock stays
+g11-geography-the-water-cycle-and-rivers-4|1|The river erodes hard rock on top of soft rock faster than the soft rock
+g11-geography-the-water-cycle-and-rivers-4|0|The water falls because of wind
+g11-geography-the-water-cycle-and-rivers-4|1|There is hard rock over soft rock
+g11-geography-wildlife-and-tourism-4|2|Poaching and drought
+g11-geography-wildlife-and-tourism-4|2|People settle on their land. Lack of water
+g11-geography-wildlife-and-tourism-4|2|They are killed for meat and their habitat is destroyed
+g11-geography-wildlife-and-tourism-4|2|Diseases and forest fires
+g11-geography-wildlife-and-tourism-4|0|They are protected and there is plenty of water
+g11-geography-wildlife-and-tourism-4|0|They are not hunted and have a lot of grass
+g11-geography-wildlife-and-tourism-4|1|Human-wildlife conflict
+g11-geography-wildlife-and-tourism-4|2|Climate change and pollution
+g11-geography-transport-and-communication-4|2|They can send money and talk to friends
+g11-geography-transport-and-communication-4|2|Students learn online and traders sell goods
+g11-geography-transport-and-communication-4|2|We use M-Pesa. We can call the police in an emergency
+g11-geography-transport-and-communication-4|2|Communication with family is easy and they get news
+g11-geography-transport-and-communication-4|0|They waste time at school and cost money
+g11-geography-transport-and-communication-4|0|They are expensive and people steal them
+g11-geography-transport-and-communication-4|1|Saving money on the phone
+g11-business-studies-private-and-public-limited-companies-4|2|It can raise more capital by selling shares to the public. It is expensive to start
+g11-business-studies-private-and-public-limited-companies-4|2|Owners have limited liability but decisions are slow
+g11-business-studies-private-and-public-limited-companies-4|2|Advantage: a lot of capital. Disadvantage: no secrecy
+g11-business-studies-private-and-public-limited-companies-4|2|It continues even if an owner dies but it takes a long time to form
+g11-business-studies-private-and-public-limited-companies-4|0|It has little capital but it is cheap and quick to start
+g11-business-studies-private-and-public-limited-companies-4|0|It cannot raise money and it is not expensive
+g11-business-studies-private-and-public-limited-companies-4|1|It must publish its accounts
+g11-business-studies-demand-supply-and-price-4|2|It is the rainy season and people's income has increased
+g11-business-studies-demand-supply-and-price-4|2|The population has grown. Umbrellas are in fashion
+g11-business-studies-demand-supply-and-price-4|2|There is too much sun and raincoats are expensive
+g11-business-studies-demand-supply-and-price-4|2|They expect the price to rise and there was an advert
+g11-business-studies-demand-supply-and-price-4|2|The weather has changed to wet and people have more money
+g11-business-studies-demand-supply-and-price-4|0|People are earning less and it is the dry season
+g11-business-studies-demand-supply-and-price-4|0|The weather is good and umbrellas are not popular
+g11-business-studies-demand-supply-and-price-4|0|More people are buying them
+g11-business-studies-demand-supply-and-price-4|1|Salaries went up
+g11-business-studies-the-ledger-and-trial-balance-4|2|No, a transaction may have been omitted
+g11-business-studies-the-ledger-and-trial-balance-4|2|It does not prove it. Someone may forget to record a sale
+g11-business-studies-the-ledger-and-trial-balance-4|2|No. An error of principle, like posting to the wrong account
+g11-business-studies-the-ledger-and-trial-balance-4|0|Yes, nothing was left out
+g11-business-studies-the-ledger-and-trial-balance-4|0|Yes because both sides are equal
+g11-business-studies-the-ledger-and-trial-balance-4|1|No because people make mistakes
+g11-business-studies-the-ledger-and-trial-balance-4|0|It does not have mistakes
+g11-business-studies-the-ledger-and-trial-balance-4|2|No, both entries could be reversed
+g11-business-studies-cash-books-and-bank-reconciliation-4|2|Bank charges not recorded in the cash book and unpresented cheques
+g11-business-studies-cash-books-and-bank-reconciliation-4|2|The bank added interest and a cheque has not been cleared
+g11-business-studies-cash-books-and-bank-reconciliation-4|2|Errors in the cash book and deposits not yet credited
+g11-business-studies-cash-books-and-bank-reconciliation-4|2|Standing orders paid by the bank. Uncredited cheques
+g11-business-studies-cash-books-and-bank-reconciliation-4|0|There are no bank charges and all cheques reached the bank
+g11-business-studies-cash-books-and-bank-reconciliation-4|0|The cashier is honest and there were no errors
+g11-business-studies-cash-books-and-bank-reconciliation-4|1|The cashier made a mistake
+g11-business-studies-cash-books-and-bank-reconciliation-4|2|The bank deducted fees and some cheques are late
+g11-business-studies-savings-investments-and-financial-markets-4|2|To spread the risk. The offer promises very high returns
+g11-business-studies-savings-investments-and-financial-markets-4|2|You may lose everything if it fails. They ask you to recruit others
+g11-business-studies-savings-investments-and-financial-markets-4|2|So that you do not lose all your money. The company is not licensed
+g11-business-studies-savings-investments-and-financial-markets-4|0|Because banks are far. The company is licensed
+g11-business-studies-savings-investments-and-financial-markets-4|0|There is no risk and the profit is low
+g11-business-studies-savings-investments-and-financial-markets-4|1|If one fails you still have the others
+g11-business-studies-savings-investments-and-financial-markets-4|2|To avoid losing all the money, and it is too good to be true
+g11-business-studies-consumer-protection-and-international-trade-4|2|The expiry date and the price
+g11-business-studies-consumer-protection-and-international-trade-4|2|Check whether the packet is open and the ingredients
+g11-business-studies-consumer-protection-and-international-trade-4|2|The KEBS mark. The weight
+g11-business-studies-consumer-protection-and-international-trade-4|2|If it has not expired and if the seal is broken
+g11-business-studies-consumer-protection-and-international-trade-4|0|The packet is open and the food smells
+g11-business-studies-consumer-protection-and-international-trade-4|0|Do not check the date or the price
+g11-business-studies-consumer-protection-and-international-trade-4|1|The quality mark
+g11-christian-religious-education-joshua-and-the-judges-4|2|He anointed David as king and offered sacrifices
+g11-christian-religious-education-joshua-and-the-judges-4|2|He judged Israel and told them to stop worshipping idols
+g11-christian-religious-education-joshua-and-the-judges-4|2|He gave them God's message. He prayed for them
+g11-christian-religious-education-joshua-and-the-judges-4|2|He chose Saul as king and taught them God's law
+g11-christian-religious-education-joshua-and-the-judges-4|0|Samuel worshipped idols and disobeyed God
+g11-christian-religious-education-joshua-and-the-judges-4|0|He killed Goliath and built the ark
+g11-christian-religious-education-joshua-and-the-judges-4|1|He settled their disputes
+g11-christian-religious-education-kingship-in-israel-and-prophet-jeremiah-4|2|Idol worship and injustice
+g11-christian-religious-education-kingship-in-israel-and-prophet-jeremiah-4|2|Oppressing widows and false prophets
+g11-christian-religious-education-kingship-in-israel-and-prophet-jeremiah-4|2|Sacrificing children and stealing
+g11-christian-religious-education-kingship-in-israel-and-prophet-jeremiah-4|2|Worshipping other gods. Trusting in the temple while doing evil
+g11-christian-religious-education-kingship-in-israel-and-prophet-jeremiah-4|0|Building the temple and praying
+g11-christian-religious-education-kingship-in-israel-and-prophet-jeremiah-4|0|Helping the poor and loving widows
+g11-christian-religious-education-kingship-in-israel-and-prophet-jeremiah-4|1|Telling lies
+g11-christian-religious-education-parables-of-jesus-4|2|He ran to him and hugged him. God loves sinners
+g11-christian-religious-education-parables-of-jesus-4|2|He welcomed him and made a feast. God is always ready to forgive us
+g11-christian-religious-education-parables-of-jesus-4|2|The father celebrated. God never refuses to forgive
+g11-christian-religious-education-parables-of-jesus-4|0|He refused to see him. God does not forgive
+g11-christian-religious-education-parables-of-jesus-4|0|He beat him. God hates sinners
+g11-christian-religious-education-parables-of-jesus-4|1|He gave him a ring and a robe
+g11-christian-religious-education-parables-of-jesus-4|1|He sent him away. God is merciful
+g11-christian-religious-education-prayer-and-faith-4|2|To praise God and ask for his help
+g11-christian-religious-education-prayer-and-faith-4|2|To confess their sins and pray for others
+g11-christian-religious-education-prayer-and-faith-4|2|To be close to God. To ask for protection
+g11-christian-religious-education-prayer-and-faith-4|2|To get strength and to thank God
+g11-christian-religious-education-prayer-and-faith-4|0|To get rich and to beat others
+g11-christian-religious-education-prayer-and-faith-4|0|To curse their enemies
+g11-christian-religious-education-prayer-and-faith-4|1|To talk to God
+g11-christian-religious-education-prayer-and-faith-4|2|To pray for the sick and to worship God
+g11-christian-religious-education-the-early-church-and-missionaries-4|2|They started schools and translated the Bible
+g11-christian-religious-education-the-early-church-and-missionaries-4|2|They helped to end the slave trade and treated people in hospitals
+g11-christian-religious-education-the-early-church-and-missionaries-4|2|They taught people farming. They spread the gospel
+g11-christian-religious-education-the-early-church-and-missionaries-4|2|Education and health care
+g11-christian-religious-education-the-early-church-and-missionaries-4|0|They destroyed schools and brought slavery
+g11-christian-religious-education-the-early-church-and-missionaries-4|0|They took people's land
+g11-christian-religious-education-the-early-church-and-missionaries-4|1|They fought against slavery
+g11-christian-religious-education-christian-views-on-work-money-and-leisure-4|2|Pay them fairly and respect them
+g11-christian-religious-education-christian-views-on-work-money-and-leisure-4|2|Give them good wages. Do not overwork them
+g11-christian-religious-education-christian-views-on-work-money-and-leisure-4|2|Treat them with kindness and give them leave
+g11-christian-religious-education-christian-views-on-work-money-and-leisure-4|2|Pay on time. Provide safe working conditions
+g11-christian-religious-education-christian-views-on-work-money-and-leisure-4|0|Do not pay them and do not respect them
+g11-christian-religious-education-christian-views-on-work-money-and-leisure-4|0|Pay less than agreed and refuse them leave
+g11-christian-religious-education-christian-views-on-work-money-and-leisure-4|1|Pay them without delay
+g11-christian-religious-education-christian-views-on-work-money-and-leisure-4|2|Do not delay their salaries and do not mistreat them
+g11-islamic-religious-education-the-abbasid-and-fatimid-dynasties-4|2|Weak rulers and attack by the Mongols
+g11-islamic-religious-education-the-abbasid-and-fatimid-dynasties-4|2|The empire was too big. Some provinces became independent
+g11-islamic-religious-education-the-abbasid-and-fatimid-dynasties-4|2|Economic problems and rebellions
+g11-islamic-religious-education-the-abbasid-and-fatimid-dynasties-4|2|The caliphs loved luxury and Turkish soldiers took power
+g11-islamic-religious-education-the-abbasid-and-fatimid-dynasties-4|0|The rulers were strong and the army was loyal
+g11-islamic-religious-education-the-abbasid-and-fatimid-dynasties-4|0|They prayed a lot
+g11-islamic-religious-education-the-abbasid-and-fatimid-dynasties-4|1|Corruption
+g11-islamic-religious-education-islam-in-africa-and-muslim-scholars-4|2|Through trade and marriage
+g11-islamic-religious-education-islam-in-africa-and-muslim-scholars-4|2|Muslim teachers and kings who converted
+g11-islamic-religious-education-islam-in-africa-and-muslim-scholars-4|2|By jihad. Traders from North Africa
+g11-islamic-religious-education-islam-in-africa-and-muslim-scholars-4|0|Muslims avoided trade and closed schools
+g11-islamic-religious-education-islam-in-africa-and-muslim-scholars-4|0|By ships from America
+g11-islamic-religious-education-islam-in-africa-and-muslim-scholars-4|1|Scholars opened madrasas
+g11-english-close-reading-and-clear-sentences-4|2|She is mocking the dormitory because rain comes in through the broken roof
+g11-english-close-reading-and-clear-sentences-4|2|It is a dirty and unsafe place. Water on the floor shows this
+g11-english-close-reading-and-clear-sentences-4|1|The roof has holes
+g11-english-close-reading-and-clear-sentences-4|0|She is proud of her school
+g11-kiswahili-hali-za-me-hu-ka-na-ukanushaji-4|2|Kitendo kimoja kilifuata kingine. Ni wakati uliopita
+g11-kiswahili-hali-za-me-hu-ka-na-ukanushaji-4|0|Matendo yanaendelea sasa
+g11-core-mathematics-functions-and-differentiation-4|2|Velocity = 3t²+2 and when t = 2 velocity = 14m/s
+g11-core-mathematics-functions-and-differentiation-4|1|After 2 seconds it is 14 m/s
+g11-core-mathematics-functions-and-differentiation-4|0|velocity = distance / time = 6 m/s
+g11-biology-classification-of-living-things-4|2|The first word begins with an uppercase letter; both words are underlined when handwritten
+g11-biology-classification-of-living-things-4|2|species name is written in lowercase and the name is printed in italics
+g11-biology-classification-of-living-things-4|0|Write the species first
+g11-biology-ecology-4|2|Spines stop animals from eating it and reduce transpiration. Water is stored in the stem
+g11-biology-ecology-4|2|It has waxy skin; its roots spread widely
+g11-biology-ecology-4|0|It has big flowers
+g11-biology-ecology-4|0|Its leaves are broad and it has many stomata
+g11-biology-cell-division-4|2|Meiosis produces four cells but mitosis produces two cells. Meiosis produces gametes
+g11-biology-cell-division-4|2|Mitosis occurs in somatic cells whereas meiosis occurs in the ovaries. Mitosis produces identical cells
+g11-biology-cell-division-4|0|Mitosis is in plants and meiosis is in animals
+g11-biology-cell-division-4|0|Meiosis produces two identical cells
+g11-biology-reproduction-in-plants-and-animals-4|2|It takes a short time to get a harvest. All the plants can be attacked by the same pest
+g11-biology-reproduction-in-plants-and-animals-4|2|The offspring resemble the parent. There is less variety
+g11-biology-reproduction-in-plants-and-animals-4|1|The plants will be uniform
+g11-biology-reproduction-in-plants-and-animals-4|0|Seeds are cheap to buy
+g11-biology-reproduction-in-plants-and-animals-4|0|It takes a long time
+g11-biology-growth-and-development-4|2|The seed does not grow even when conditions are good. He can use hot water
+g11-biology-growth-and-development-4|2|A period when a viable seed is unable to germinate; the coat can be rubbed with sandpaper
+g11-biology-growth-and-development-4|0|It is when the seed is dead. Throw it away
+g11-biology-excretion-and-homeostasis-4|2|When sweat evaporates it takes heat away. More blood flows to the skin
+g11-biology-excretion-and-homeostasis-4|2|The blood vessels widen. Hair lies down on the skin
+g11-biology-excretion-and-homeostasis-4|0|The skin becomes thick and dark
+g11-biology-excretion-and-homeostasis-4|0|The blood vessels do not dilate
+g11-chemistry-the-mole-4|2|0.1 mol; 0.2 mol per litre
+g11-chemistry-the-mole-4|2|4 g / 40 = 0.1 moles then 0.1 / 0.5 litres = 0.2 moles per litre
+g11-chemistry-the-mole-4|1|Moles = 0.1
+g11-chemistry-the-mole-4|0|4 moles and 8 moles per litre
+g11-chemistry-oxygen-nitrogen-and-hydrogen-4|2|It is nitrogen because it needs less heat to boil
+g11-chemistry-oxygen-nitrogen-and-hydrogen-4|1|Nitrogen
+g11-chemistry-oxygen-nitrogen-and-hydrogen-4|0|Oxygen because it is heavier
+g11-chemistry-oxygen-nitrogen-and-hydrogen-4|0|It is oxygen since its boiling point is lower
+g11-chemistry-gas-laws-4|2|The particles speed up when hot and hit the sides of the can harder
+g11-chemistry-gas-laws-4|2|Particles get more kinetic energy, collisions increase and the pressure rises
+g11-chemistry-gas-laws-4|0|The gas becomes a liquid
+g11-chemistry-gas-laws-4|0|There is less pressure inside
+g11-physics-heat-transmission-4|2|Vacuum has no air so there is no convection; shiny surface reflects heat back to the tea
+g11-physics-heat-transmission-4|2|The vacuum minimises conduction while the shiny walls minimise radiation
+g11-physics-heat-transmission-4|1|The shiny walls reflect heat
+g11-physics-heat-transmission-4|0|The walls absorb the heat and the vacuum conducts it
+g11-physics-electromagnetic-waves-and-x-rays-4|2|Use protective clothing and monitor the dose with a badge
+g11-physics-electromagnetic-waves-and-x-rays-4|2|Go out of the room when the X-ray is on. Limit the time of exposure
+g11-physics-electromagnetic-waves-and-x-rays-4|0|Look at the X-rays carefully
+g11-physics-electromagnetic-waves-and-x-rays-4|0|Remove the shield
+g11-physics-magnetic-effect-of-electric-current-4|2|When switched off soft iron becomes demagnetised. Steel retains magnetism
+g11-physics-magnetic-effect-of-electric-current-4|2|The iron loses magnetism easily so the hammer returns; the steel would remain magnetised
+g11-physics-magnetic-effect-of-electric-current-4|0|Steel loses magnetism quickly but iron stays magnetised
+g11-physics-magnetic-effect-of-electric-current-4|1|Steel would stay a magnet
+g11-history-and-citizenship-kenyan-responses-to-colonialism-4|2|Africans had inferior weapons and some chiefs collaborated with the British
+g11-history-and-citizenship-kenyan-responses-to-colonialism-4|2|Lack of unity among communities. The Europeans had machine guns
+g11-history-and-citizenship-kenyan-responses-to-colonialism-4|1|Diseases and hunger weakened them
+g11-history-and-citizenship-kenyan-responses-to-colonialism-4|0|They loved the colonial government
+g11-history-and-citizenship-kenyan-responses-to-colonialism-4|0|The British had poor weapons
+g11-history-and-citizenship-county-governments-and-public-resources-4|2|Property rates and the equitable share
+g11-history-and-citizenship-county-governments-and-public-resources-4|2|Treasury gives them money. Fines paid by drivers
+g11-history-and-citizenship-county-governments-and-public-resources-4|0|From stealing
+g11-history-and-citizenship-county-governments-and-public-resources-4|0|It gets no grants
+g11-history-and-citizenship-national-security-in-kenya-4|2|Give information to the police and keep the law
+g11-history-and-citizenship-national-security-in-kenya-4|2|Be law-abiding and live peacefully with other tribes
+g11-history-and-citizenship-national-security-in-kenya-4|2|Inform the chief about strangers. Cooperate with security officers
+g11-history-and-citizenship-national-security-in-kenya-4|0|Buy guns and fight
+g11-history-and-citizenship-national-security-in-kenya-4|0|Do not obey the law
+g11-history-and-citizenship-colonial-administration-and-independent-africa-4|2|One party rule and tribalism
+g11-history-and-citizenship-colonial-administration-and-independent-africa-4|2|Illiteracy and loans
+g11-history-and-citizenship-colonial-administration-and-independent-africa-4|2|Shortage of trained workers. Leaders embezzled public money
+g11-history-and-citizenship-colonial-administration-and-independent-africa-4|0|They were rich and peaceful
+g11-history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4|2|Financial problems of the government and the privileges of the nobles
+g11-history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4|2|Peasants paid high taxes and there was a shortage of bread
+g11-history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4|2|Poor harvests. The writings of philosophers
+g11-history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4|0|The war with Kenya
+g11-history-and-citizenship-the-french-revolution-and-the-second-industrial-revolution-4|0|Food was cheap and taxes were low
+g11-history-and-citizenship-human-rights-and-peace-building-4|2|Many are injured and many become homeless
+g11-history-and-citizenship-human-rights-and-peace-building-4|2|Education is interrupted. People suffer from trauma
+g11-history-and-citizenship-human-rights-and-peace-building-4|2|Families lose loved ones; there is food shortage
+g11-history-and-citizenship-human-rights-and-peace-building-4|0|They get more jobs and food
+g11-history-and-citizenship-human-rights-and-peace-building-4|0|They become friends
+g11-geography-weather-and-climate-4|2|Planting more trees and using biogas
+g11-geography-weather-and-climate-4|2|Ride bicycles to school and store water in tanks
+g11-geography-weather-and-climate-4|2|Reduce the burning of fuels. Protect forests
+g11-geography-weather-and-climate-4|0|Build more factories
+g11-geography-weather-and-climate-4|0|Burn plastic and destroy forests
+g11-geography-vegetation-4|2|Source of firewood and herbal medicine
+g11-geography-vegetation-4|2|They give off oxygen and conserve soil
+g11-geography-vegetation-4|2|They are habitats for wildlife and help to form rain
+g11-geography-vegetation-4|0|They take up land
+g11-geography-the-water-cycle-and-rivers-4|2|A layer of hard rock is above a layer of soft rock; erosion of the soft rock makes a cliff
+g11-geography-the-water-cycle-and-rivers-4|2|Resistant rock overlies less resistant rock which wears away faster
+g11-geography-the-water-cycle-and-rivers-4|0|Soft rock lies over hard rock and the hard rock wears away
+g11-geography-the-water-cycle-and-rivers-4|1|The river erodes the rock below
+g11-geography-wildlife-and-tourism-4|2|Illegal hunting and encroachment by farmers
+g11-geography-wildlife-and-tourism-4|2|Shortage of pasture and water. Fires
+g11-geography-wildlife-and-tourism-4|2|They are poached for ivory and they get diseases
+g11-geography-wildlife-and-tourism-4|0|Tourists like them
+g11-geography-transport-and-communication-4|2|Paying bills with M-Pesa and getting information quickly
+g11-geography-transport-and-communication-4|2|Easy communication. Online business
+g11-geography-transport-and-communication-4|2|They keep in touch with relatives and call for help in danger
+g11-geography-transport-and-communication-4|0|They spoil children's eyes
+g11-geography-transport-and-communication-4|0|They lose money to thieves
+g11-business-studies-private-and-public-limited-companies-4|2|Shares can be sold to raise money. It is costly to form
+g11-business-studies-private-and-public-limited-companies-4|2|It has perpetual life; formation is a long process
+g11-business-studies-private-and-public-limited-companies-4|1|It can get a lot of capital
+g11-business-studies-private-and-public-limited-companies-4|0|It is small and has one owner
+g11-business-studies-demand-supply-and-price-4|2|It has started raining a lot and they have higher incomes
+g11-business-studies-demand-supply-and-price-4|2|New people moved in so the population increased. Good advertising
+g11-business-studies-demand-supply-and-price-4|2|Umbrellas have become fashionable. People fear that prices will rise in the future
+g11-business-studies-demand-supply-and-price-4|0|The price went down
+g11-business-studies-demand-supply-and-price-4|0|The population has fallen
+g11-business-studies-the-ledger-and-trial-balance-4|2|No it does not. For example an error of omission
+g11-business-studies-the-ledger-and-trial-balance-4|2|No, because a sale may not be recorded at all
+g11-business-studies-the-ledger-and-trial-balance-4|0|Yes it shows that the books are correct
+g11-business-studies-the-ledger-and-trial-balance-4|1|No, it doesn't
+g11-business-studies-cash-books-and-bank-reconciliation-4|2|The bank may make direct payments and there may be errors
+g11-business-studies-cash-books-and-bank-reconciliation-4|2|Cheques that are not yet presented to the bank; bank fees
+g11-business-studies-cash-books-and-bank-reconciliation-4|2|Deposits in transit and interest from the bank
+g11-business-studies-cash-books-and-bank-reconciliation-4|0|The bank is closed
+g11-business-studies-savings-investments-and-financial-markets-4|2|It reduces risk. They guarantee quick profits
+g11-business-studies-savings-investments-and-financial-markets-4|2|If one business fails you still have money in another. The profits promised are too high profits
+g11-business-studies-savings-investments-and-financial-markets-4|0|It is safe to keep all in one place. A fraud has an office
+g11-business-studies-savings-investments-and-financial-markets-4|1|Diversifying protects you
+g11-business-studies-consumer-protection-and-international-trade-4|2|Date of expiry and the quantity
+g11-business-studies-consumer-protection-and-international-trade-4|2|The packet should not be torn. The ingredients
+g11-business-studies-consumer-protection-and-international-trade-4|2|Manufacturing date and standards mark
+g11-business-studies-consumer-protection-and-international-trade-4|0|The colour of the shop
+g11-christian-religious-education-joshua-and-the-judges-4|2|He warned the people against idols and prayed for Israel
+g11-christian-religious-education-joshua-and-the-judges-4|2|He was a judge and he made Saul king
+g11-christian-religious-education-joshua-and-the-judges-4|2|He delivered God's word to them. He offered sacrifices to God
+g11-christian-religious-education-joshua-and-the-judges-4|0|He led them across the Red Sea
+g11-christian-religious-education-joshua-and-the-judges-4|0|He refused to anoint a king
+g11-christian-religious-education-kingship-in-israel-and-prophet-jeremiah-4|2|Mistreating orphans and worshipping Baal
+g11-christian-religious-education-kingship-in-israel-and-prophet-jeremiah-4|2|Adultery. Exploitation of foreigners
+g11-christian-religious-education-kingship-in-israel-and-prophet-jeremiah-4|0|Eating too much
+g11-christian-religious-education-kingship-in-israel-and-prophet-jeremiah-4|0|Caring for orphans
+g11-christian-religious-education-parables-of-jesus-4|2|He embraced and kissed him. We learn that God is loving
+g11-christian-religious-education-parables-of-jesus-4|2|He killed a calf for a party. God accepts sinners who repent
+g11-christian-religious-education-parables-of-jesus-4|0|He chased him away. God punishes
+g11-christian-religious-education-prayer-and-faith-4|2|To express gratitude and to seek guidance
+g11-christian-religious-education-prayer-and-faith-4|2|To ask for forgiveness of sins and to communicate with God
+g11-christian-religious-education-prayer-and-faith-4|2|To intercede for others. To overcome temptation
+g11-christian-religious-education-prayer-and-faith-4|0|To show off
+g11-christian-religious-education-the-early-church-and-missionaries-4|2|They built hospitals and introduced new crops
+g11-christian-religious-education-the-early-church-and-missionaries-4|2|Many people became Christians and converted; they opened clinics
+g11-christian-religious-education-the-early-church-and-missionaries-4|2|They wrote down African languages. They fought against the slave trade
+g11-christian-religious-education-the-early-church-and-missionaries-4|0|They closed hospitals
+g11-christian-religious-education-christian-views-on-work-money-and-leisure-4|2|Give them fair salaries and a day off
+g11-christian-religious-education-christian-views-on-work-money-and-leisure-4|2|Treat all workers equally and protect them from danger
+g11-christian-religious-education-christian-views-on-work-money-and-leisure-4|0|Make them work for long hours
+g11-christian-religious-education-christian-views-on-work-money-and-leisure-4|0|Refuse to pay them
+g11-islamic-religious-education-the-abbasid-and-fatimid-dynasties-4|2|Invasion by Hulagu and incompetent leaders
+g11-islamic-religious-education-the-abbasid-and-fatimid-dynasties-4|2|Provinces broke away. The empire was very large
+g11-islamic-religious-education-the-abbasid-and-fatimid-dynasties-4|2|High taxes and revolts
+g11-islamic-religious-education-the-abbasid-and-fatimid-dynasties-4|0|The empire was rich
+g11-islamic-religious-education-islam-in-africa-and-muslim-scholars-4|2|Merchants crossed the desert and scholars taught people
+g11-islamic-religious-education-islam-in-africa-and-muslim-scholars-4|2|Rulers such as Mansa Musa became Muslims. Intermarriage
+g11-islamic-religious-education-islam-in-africa-and-muslim-scholars-4|0|Kings rejected Islam
+g11-islamic-religious-education-islam-in-africa-and-muslim-scholars-4|2|Pilgrimage and trading
