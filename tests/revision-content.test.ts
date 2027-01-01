@@ -1,5 +1,6 @@
 // The starter questions, marking and maths layout of the Revision & Practice Centre. No database.
 
+import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { starterQuestions } from "@/lib/revision/starter";
@@ -622,6 +623,17 @@ describe("Senior School", () => {
     assert.equal(topics.size, 72);
     assert.ok([...topics.values()].every((n) => n === 4));
   });
+  test("Grade 11 written answers that say the opposite, or swap two things, earn no marks", () => {
+    const lines = readFileSync(new URL("./fixtures/g11-marking.txt", import.meta.url), "utf8").split(/\r?\n/).filter(Boolean).map((l) => l.split("|"));
+    assert.equal(new Set(lines.map(([k]) => k)).size, 40);
+    const wrong = lines.flatMap(([k, marks, text]) => {
+      const x = eleven.find((q) => q.key === k);
+      if (!x) return [`no question ${k}`];
+      const got = markAnswer(x.kind, key({ accepted: x.accepted, points: x.points, model_answer: x.model_answer }), { text }, x.marks, x.prompt).marks;
+      return got === Number(marks) ? [] : [`${k}: ${text} = ${got}, not ${marks}`];
+    });
+    assert.deepEqual(wrong, []);
+  });
   test("Grade 11 answers are marked fairly", () => {
     const e = "english-", k = "kiswahili-", c = "core-mathematics-", m = "essential-mathematics-";
     const answers: [string, string, number][] = [
@@ -659,7 +671,7 @@ describe("Senior School", () => {
       ["biology-growth-and-development-4","The seed is alive but cannot germinate. Soak it in warm water",2],
       ["biology-growth-and-development-4","rub them with sand paper",1],
       ["biology-excretion-and-homeostasis-4","We sweat and the blood vessels dilate",2],
-      ["biology-excretion-and-homeostasis-4","The hairs stand up",1],
+      ["biology-excretion-and-homeostasis-4","The hairs stand up",0],
       ["chemistry-the-mole-2","0.10",1],
       ["chemistry-the-mole-4","moles = 4/40 = 0.1, conc = 0.2M",2],
       ["chemistry-the-mole-4","0.1 mol, 0.2 mol/dm³",2],
