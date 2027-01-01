@@ -49,9 +49,9 @@ describe("updating the marking words of approved questions", () => {
   beforeEach(() => db.exec("begin"));
   afterEach(() => db.exec("rollback"));
 
-  test("the list holds exactly the 44, and each really differs in its marking words only", () => {
-    assert.equal(N, 44);
-    assert.equal(changed.size, 44);
+  test("the list holds exactly the 138, and each really differs in its marking words only", () => {
+    assert.equal(N, 138); // 44 on 31 December 2026, then 115 more, 21 of them for a second time
+    assert.equal(changed.size, 138);
     for (const { key, was } of MARKING_CHANGES) {
       const q = all.find((x) => x.key === key)!;
       assert.equal(q.points!.length, was.length, key);
@@ -66,7 +66,7 @@ describe("updating the marking words of approved questions", () => {
     assert.deepEqual([await rest(), await others()], h);
   });
 
-  test("it changes the 44 and nothing else, and all of them stay approved with an honest note", async () => {
+  test("it changes those and nothing else, and all of them stay approved with an honest note", async () => {
     const h = [await rest(), await others()], n = await approved();
     assert.deepEqual(await update(), { ok: true, done: N, left: 0 });
     assert.deepEqual(await look(), { old: 0, new: N, different: 0, missing: 0 });

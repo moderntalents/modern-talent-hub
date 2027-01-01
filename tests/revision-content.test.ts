@@ -151,7 +151,7 @@ describe("written answers", () => {
       ["g10-essential-mathematics-commercial-arithmetic-4", "Commission KSh 24,000, total KSh 4,000", 0],
       ["g4-agriculture-soil-and-its-care-4", "Remove the trees and let many animals graze", 0],
       ["g10-kiswahili-aina-za-maneno-4", "Kivumishi husimama badala ya nomino. Kiwakilishi hueleza sifa ya nomino", 0],
-      ["g8-pre-technical-studies-computer-systems-and-safety-4", "Give your password to strangers", 1],
+      ["g8-pre-technical-studies-computer-systems-and-safety-4", "Give your password to strangers", 0],
       ["g6-creative-arts-string-instruments-4", "Play it in the rain", 0],
       ["g10-english-phrases-4", "Noun: dangerous. Adjective phrase: old bridge", 0],
     ];
@@ -394,7 +394,7 @@ describe("written answers", () => {
       ["g4-mathematics-place-value-4", "smallest is 8,520 and largest is 2,058", /swapped/],
       ["g8-kiswahili-ushairi-4", "Vina ni idadi ya silabi, mizani ni sauti zinazofanana", /swapped/],
       ["g8-kiswahili-ushairi-4", "Mizani ni idadi ya silabi, vina ni sauti zinazofanana", /difference/],
-      ["g5-science-technology-heat-and-light-4", "Light does not travel in straight lines and my body blocks it", /opposite/],
+      ["g7-mathematics-pythagorean-relationship-4", "The height is not 4 m", /opposite/],
       ["g4-science-technology-parts-of-a-plant-4", "roots suck drinks from the ground for the plant", /other words/],
       ["g4-english-the-lost-goat-4", "She took her torch at once and followed small hoof prints to the river", /quotation/],
     ];
@@ -629,6 +629,17 @@ describe("Senior School", () => {
     const wrong = lines.flatMap(([k, marks, text]) => {
       const x = eleven.find((q) => q.key === k);
       if (!x) return [`no question ${k}`];
+      const got = markAnswer(x.kind, key({ accepted: x.accepted, points: x.points, model_answer: x.model_answer }), { text }, x.marks, x.prompt).marks;
+      return got === Number(marks) ? [] : [`${k}: ${text} = ${got}, not ${marks}`];
+    });
+    assert.deepEqual(wrong, []);
+  });
+  test("Grade 4 to 10 written answers: right ones in other words earn full marks, opposite ones earn none", () => {
+    const lines = readFileSync(new URL("./fixtures/g4-g10-marking.txt", import.meta.url), "utf8").split(/\r?\n/).filter(Boolean).map((l) => l.split("|"));
+    const written = new Map(starterQuestions().filter((q) => q.points && /^G([4-9]|10)$/.test(q.grade)).map((q) => [q.key, q]));
+    assert.deepEqual([...new Set(lines.map(([k]) => k))].sort(), [...written.keys()].sort());
+    const wrong = lines.flatMap(([k, marks, text]) => {
+      const x = written.get(k)!;
       const got = markAnswer(x.kind, key({ accepted: x.accepted, points: x.points, model_answer: x.model_answer }), { text }, x.marks, x.prompt).marks;
       return got === Number(marks) ? [] : [`${k}: ${text} = ${got}, not ${marks}`];
     });

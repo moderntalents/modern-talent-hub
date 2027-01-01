@@ -1,0 +1,1040 @@
+g4-mathematics-place-value-4|2|Largest 8,520. Smallest 2,058
+g4-mathematics-place-value-4|0|The largest is 2058 and the smallest is 8520
+g4-mathematics-place-value-4|1|largest 8520, smallest 0258
+g4-mathematics-area-and-time-in-daily-life-4|2|81 m2 and 36 m
+g4-mathematics-area-and-time-in-daily-life-4|0|Area is 36 and the perimeter is 81
+g4-mathematics-area-and-time-in-daily-life-4|0|Area = 18, distance = 27
+g5-mathematics-operations-on-whole-numbers-4|2|18, I multiplied first
+g5-mathematics-operations-on-whole-numbers-4|1|18. I did subtraction first
+g5-mathematics-operations-on-whole-numbers-4|1|The answer is 18. I subtracted first and did not multiply first
+g5-mathematics-operations-on-whole-numbers-4|0|212. I subtracted before I multiplied
+g5-mathematics-operations-on-whole-numbers-4|0|212, I did not do times first
+g6-mathematics-adding-and-subtracting-fractions-4|2|3/6 + 4/6 = 7/6, so 4 1/6 kg
+g6-mathematics-adding-and-subtracting-fractions-4|1|The common denominator is 6. Answer 3 3/5
+g6-mathematics-adding-and-subtracting-fractions-4|0|3 3/5 kg, denominator 5
+g7-mathematics-factors-lcm-and-gcd-4|2|LCM is 36 so 8:36 am
+g7-mathematics-factors-lcm-and-gcd-4|0|After 30 minutes at 8:30
+g7-mathematics-factors-lcm-and-gcd-4|0|12 x 18 = 216 minutes, 11:36
+g7-mathematics-linear-equations-4|2|x + x + 5 = 27, Kiprop is 11
+g7-mathematics-linear-equations-4|1|x + x + 5 = 27, Kiprop is 16 and Chebet is 11
+g7-mathematics-linear-equations-4|0|Kiprop is 16
+g7-mathematics-pythagorean-relationship-4|2|25 - 9 = 16, root is 4 m
+g7-mathematics-pythagorean-relationship-4|0|5 + 3 = 8 m
+g7-mathematics-pythagorean-relationship-4|0|25 + 9 = 34, so 5.8 m
+g8-mathematics-rates-ratio-and-proportion-4|2|15 days because there are fewer people to do the work
+g8-mathematics-rates-ratio-and-proportion-4|0|6.7 days because fewer workers work faster
+g8-mathematics-rates-ratio-and-proportion-4|1|15 days. It is smaller because few workers finish quickly
+g8-mathematics-rates-ratio-and-proportion-4|0|8 days. Fewer workers do not take longer
+g8-mathematics-circles-4|2|22/7 x 70 = 220 cm, x10 = 2200 cm = 22 m
+g8-mathematics-circles-4|0|70 x 10 = 700 cm = 7 m
+g9-mathematics-simultaneous-equations-4|3|3x - x = 16 - 8, 2x = 8, x = 4, y = 2
+g9-mathematics-simultaneous-equations-4|1|I subtracted. x = 2, y = 4
+g9-mathematics-simultaneous-equations-4|0|x = 2, y = 4
+g9-mathematics-simultaneous-equations-4|3|I subtracted the equations. x = 4 and y = 2
+g4-english-simple-past-tense-4|2|She bought milk and drank it
+g4-english-simple-past-tense-4|0|She buyed milk and drinked it
+g4-english-simple-past-tense-4|1|She bought milk and drunk it
+g4-english-the-lost-goat-4|2|She is responsible because she counted the goats every evening
+g4-english-the-lost-goat-4|2|She is caring. She went to find the missing goat
+g4-english-the-lost-goat-4|0|She is lazy and careless
+g4-english-the-lost-goat-4|0|She is not caring because she lost the goat
+g4-english-the-lost-goat-4|0|She is careless because she did not count her goats well
+g5-english-conjunctions-and-punctuation-4|2|We arrived on time although the road was muddy
+g5-english-conjunctions-and-punctuation-4|1|Although we arrived on time, the road was muddy
+g5-english-conjunctions-and-punctuation-4|0|The road was muddy but we arrived on time
+g6-english-direct-and-indirect-speech-4|2|The teacher asked where my book was
+g6-english-direct-and-indirect-speech-4|0|The teacher asked where is my book
+g6-english-direct-and-indirect-speech-4|1|The teacher asked me where was my book
+g6-english-friendly-letters-4|5|Hi Ann, Our sports day is on Saturday at the school field. There will be races. I hope you can come. Your friend, Joy
+g6-english-friendly-letters-4|0|I do not like sports
+g6-english-friendly-letters-4|2|Dear Ann, there will be races
+g7-english-active-and-passive-voice-4|2|The hall is being cleaned by the students. To focus on the action
+g7-english-active-and-passive-voice-4|0|The hall was cleaned by the students. To make it short
+g7-english-active-and-passive-voice-4|1|The hall is being cleaned by the students. To make the doer the most important
+g7-english-poetry-and-figures-of-speech-4|2|Personification. The stream is given human actions like laughing
+g7-english-poetry-and-figures-of-speech-4|0|Simile, because it is compared using like
+g7-english-poetry-and-figures-of-speech-4|1|Simile. The stream laughs like a person
+g8-english-conditional-sentences-4|2|If they had left early, they would have arrived on time. They didn't leave early
+g8-english-conditional-sentences-4|1|they would have caught the bus. Yes, they left early
+g8-english-conditional-sentences-4|0|they will catch the bus. Yes they left early
+g8-english-conditional-sentences-4|1|they would not have missed the bus. They left early
+g8-english-formal-letters-4|5|Dear Sir, I am writing to ask for permission to start a reading club. It will help us learn new words. We will meet on Fridays. Yours faithfully, Ali
+g8-english-formal-letters-4|2|Hello, I want a reading club. It will improve our reading. Bye
+g9-english-summary-and-inference-4|2|The trees made the hill green and brought water back
+g9-english-summary-and-inference-4|0|He planted for each grandchild
+g9-english-summary-and-inference-4|0|The trees dried the stream and made the hill bare
+g9-english-summary-and-inference-4|1|The hill became a forest but the stream dried up
+g9-english-paragraphs-and-essays-4|5|Every student should do sports. It keeps the body fit. It also teaches teamwork. For example, our football team works together. In conclusion, sports are good for students
+g9-english-paragraphs-and-essays-4|0|I like music and reading books at home
+g4-kiswahili-nomino-na-vitenzi-4|2|Nomino: paka. Kitenzi: amelala
+g4-kiswahili-nomino-na-vitenzi-4|0|Nomino ni amelala na kitenzi ni paka
+g5-kiswahili-vivumishi-4|2|Mtoto mdogo na watoto wadogo
+g5-kiswahili-vivumishi-4|0|Mtoto dogo, watoto madogo
+g5-kiswahili-vivumishi-4|0|Umoja: watoto wadogo. Wingi: mtoto mdogo
+g5-kiswahili-methali-4|2|Tuweke pesa ili zitusaidie siku za usoni
+g5-kiswahili-methali-4|0|Chakula huharibika haraka
+g5-kiswahili-methali-4|0|Si vizuri kuweka akiba kwa sababu itaoza
+g5-kiswahili-methali-4|0|Tusiweke akiba, tutumie pesa zote leo
+g6-kiswahili-ngeli-za-nomino-4|2|Kuta zimeanguka. Ngeli ya U-ZI
+g6-kiswahili-ngeli-za-nomino-4|0|Ukuta umeanguka. LI-YA
+g6-kiswahili-ngeli-za-nomino-4|1|Kuta zimeanguka. Ngeli ya U-I
+g6-kiswahili-barua-ya-kirafiki-4|5|Mpendwa Ali, hujambo? Nakualika Jumapili nyumbani kwetu. Tutaimba na kula. Rafiki yako Juma
+g6-kiswahili-barua-ya-kirafiki-4|0|Sipendi sherehe
+g7-kiswahili-mnyambuliko-wa-vitenzi-4|2|Kitabu kinasomwa na Ali. Mama anamsomesha mtoto
+g7-kiswahili-mnyambuliko-wa-vitenzi-4|0|Ali anasoma kitabu. Ali amesoma
+g7-kiswahili-mnyambuliko-wa-vitenzi-4|0|Kutendwa: Mwalimu anasomesha. Kutendesha: Kitabu kinasomwa
+g7-kiswahili-ufahamu-bustani-ya-shule-4|2|Wana bidii. Walizimwagilia mboga maji kila siku
+g7-kiswahili-ufahamu-bustani-ya-shule-4|2|Ni wenye kujituma kwa kuwa walipanda na kuuza mboga
+g7-kiswahili-ufahamu-bustani-ya-shule-4|0|Ni wavivu
+g7-kiswahili-ufahamu-bustani-ya-shule-4|0|Hawana bidii kwa sababu hawakufanya kazi
+g8-kiswahili-aina-za-sentensi-4|2|Mgeni ambaye alifika jana ni daktari
+g8-kiswahili-aina-za-sentensi-4|0|Mgeni alifika jana na yeye ni mwalimu
+g8-kiswahili-aina-za-sentensi-4|1|Mgeni alifika jana na ni daktari
+g8-kiswahili-ushairi-4|2|Mizani ni jumla ya silabi katika mstari. Vina ni sauti zinazofanana mwishoni
+g8-kiswahili-ushairi-4|0|Vina ni idadi ya silabi na mizani ni silabi zinazofanana
+g9-kiswahili-barua-rasmi-na-insha-4|5|Kwa Mwalimu Mkuu, ninaomba ruhusa ya kuanzisha chama cha mazingira. Kitasaidia kuweka shule safi. Tutakutana Ijumaa. Wako mwaminifu, Ali
+g9-kiswahili-barua-rasmi-na-insha-4|0|Sijui la kuandika
+g9-kiswahili-hadithi-fupi-na-tamathali-za-usemi-4|2|Tashbihi hutumia kama, sitiari haitumii maneno ya kulinganisha
+g9-kiswahili-hadithi-fupi-na-tamathali-za-usemi-4|0|Sitiari hutumia kama na tashbihi haitumii kama
+g9-kiswahili-hadithi-fupi-na-tamathali-za-usemi-4|0|Tashbihi hulinganisha moja kwa moja. Sitiari hutumia kama
+g4-science-technology-parts-of-a-plant-4|2|They absorb water. They hold the plant in the ground
+g4-science-technology-parts-of-a-plant-4|0|They make food and flowers
+g4-science-technology-parts-of-a-plant-4|0|They lose water and make the plant fall
+g4-science-technology-parts-of-a-plant-4|0|They do not hold the plant or take in water
+g4-science-technology-parts-of-a-plant-4|1|They store food
+g5-science-technology-vertebrates-4|2|They have feathers and lay eggs
+g5-science-technology-vertebrates-4|0|They have fur and give birth to live young
+g5-science-technology-vertebrates-4|0|They have no feathers and no wings
+g5-science-technology-vertebrates-4|1|They have feathers and four legs
+g5-science-technology-heat-and-light-4|2|Light moves in straight lines and my body stops it
+g5-science-technology-heat-and-light-4|0|Light bends around my body
+g5-science-technology-heat-and-light-4|0|Light does not travel in straight lines and my body does not block it
+g5-science-technology-heat-and-light-4|0|My body is transparent and lets light through
+g6-science-technology-the-breathing-system-4|2|Do not smoke. Sleep in a room with open windows
+g6-science-technology-the-breathing-system-4|2|Wear a mask in dusty places and do exercise
+g6-science-technology-the-breathing-system-4|0|Smoke cigarettes and sit in dust
+g6-science-technology-the-breathing-system-4|0|Stay in polluted air and do not exercise
+g6-science-technology-the-breathing-system-4|0|Close all windows and avoid fresh air
+g6-science-technology-food-chains-and-conservation-4|2|They give oxygen and prevent soil erosion
+g6-science-technology-food-chains-and-conservation-4|2|Trees bring rain. Trees give shade
+g6-science-technology-food-chains-and-conservation-4|0|They cause soil erosion and pollute the air
+g6-science-technology-food-chains-and-conservation-4|0|They stop rain and chase away animals
+g7-integrated-science-laboratory-safety-and-apparatus-4|3|Rinse with a lot of water so the acid does not burn the skin. Report to the teacher
+g7-integrated-science-laboratory-safety-and-apparatus-4|0|Wipe it on your shirt and keep quiet
+g7-integrated-science-laboratory-safety-and-apparatus-4|0|Do not wash it with water and do not tell the teacher
+g7-integrated-science-laboratory-safety-and-apparatus-4|2|Wash with water and tell the teacher
+g7-integrated-science-mixtures-and-separation-4|3|Put the mixture in water and stir. Filter the sand. Evaporate the water
+g7-integrated-science-mixtures-and-separation-4|0|Use a magnet to pick the salt
+g7-integrated-science-mixtures-and-separation-4|0|Pick the salt with your hands
+g7-integrated-science-mixtures-and-separation-4|1|Add water, then the sand dissolves and the salt stays. Filter to remove the salt
+g8-integrated-science-elements-compounds-and-changes-4|2|A chemical change forms a new substance but a physical change does not. A physical change is reversible but a chemical change is not
+g8-integrated-science-elements-compounds-and-changes-4|0|A physical change forms a new substance and a chemical change does not
+g8-integrated-science-elements-compounds-and-changes-4|0|A chemical change is easily reversed and a physical change is not reversible
+g8-integrated-science-elements-compounds-and-changes-4|0|They are the same and both give new substances
+g8-integrated-science-pressure-and-energy-changes-4|3|The wide tyres give a big area so there is less pressure and it does not sink
+g8-integrated-science-pressure-and-energy-changes-4|0|To increase pressure so that it sinks
+g8-integrated-science-pressure-and-energy-changes-4|1|They have a large area which increases the pressure
+g8-integrated-science-pressure-and-energy-changes-4|0|The small area reduces pressure
+g9-integrated-science-the-atom-and-the-periodic-table-4|3|Group 1, period 3, positive because it loses one electron
+g9-integrated-science-the-atom-and-the-periodic-table-4|0|Group 3, period 1, negative because it gains one electron
+g9-integrated-science-the-atom-and-the-periodic-table-4|2|Group 1 and period 3. It forms a negative ion by gaining an electron
+g9-integrated-science-the-atom-and-the-periodic-table-4|2|Group 1, period 3. It is positive because it gains an electron, it does not lose one
+g9-integrated-science-nutrition-in-plants-4|5|It is broad to trap light. It is thin for gases to diffuse. It has chloroplasts. It has stomata to let in carbon dioxide
+g9-integrated-science-nutrition-in-plants-4|0|It is thick and small and brown
+g9-integrated-science-nutrition-in-plants-4|0|It is not broad, not thin and not green
+g4-social-studies-physical-features-of-kenya-4|2|We get water to drink. We catch fish
+g4-social-studies-physical-features-of-kenya-4|2|Boats carry people. Farmers irrigate crops
+g4-social-studies-physical-features-of-kenya-4|0|They flood houses and drown people
+g4-social-studies-physical-features-of-kenya-4|0|They destroy farms and kill animals
+g4-social-studies-physical-features-of-kenya-4|0|They flood crops and carry away cattle
+g4-social-studies-rights-and-responsibilities-4|2|Tell a teacher. Be kind to the classmate
+g4-social-studies-rights-and-responsibilities-4|0|Laugh and join in the bullying
+g4-social-studies-rights-and-responsibilities-4|0|Do not tell the teacher and do not help
+g4-social-studies-rights-and-responsibilities-4|0|Keep quiet and help the bully
+g4-social-studies-rights-and-responsibilities-4|0|Tell others to join in and support the bully
+g5-social-studies-farming-in-kenya-4|2|People get jobs. We get food to eat
+g5-social-studies-farming-in-kenya-4|0|It causes hunger and poverty
+g5-social-studies-farming-in-kenya-4|0|It wastes money and brings no food
+g5-social-studies-farming-in-kenya-4|2|Crops are exported and farmers earn money
+g5-social-studies-national-symbols-and-unity-4|2|Play games together and share food
+g5-social-studies-national-symbols-and-unity-4|0|Fight each other and insult other tribes
+g5-social-studies-national-symbols-and-unity-4|0|Do not respect each other and do not share
+g5-social-studies-national-symbols-and-unity-4|0|Refuse to help others and hate their culture
+g5-social-studies-national-symbols-and-unity-4|2|Avoid tribalism and marry from other communities
+g6-social-studies-population-distribution-4|3|Slums and crime. Create jobs in villages
+g6-social-studies-population-distribution-4|1|Traffic jams
+g6-social-studies-population-distribution-4|0|More people move to town to enjoy clean water
+g6-social-studies-population-distribution-4|2|Unemployment and pollution. Bring more people to the town
+g7-social-studies-maps-and-scale-4|2|45/15 = 3, 12 + 3 = 3 pm
+g7-social-studies-maps-and-scale-4|1|45 ÷ 15 = 3 hours, so 9:00 a.m.
+g7-social-studies-maps-and-scale-4|0|12 + 45 = 12:45 pm
+g7-social-studies-human-rights-and-the-constitution-4|2|Teach learners about their rights. Have fair rules
+g7-social-studies-human-rights-and-the-constitution-4|0|Beat learners and insult them
+g7-social-studies-human-rights-and-the-constitution-4|0|Allow bullying and unfair punishment
+g7-social-studies-human-rights-and-the-constitution-4|0|Do not listen to learners and treat them unequally
+g7-social-studies-human-rights-and-the-constitution-4|2|Stop caning and treat everyone equally
+g8-social-studies-earthquakes-and-volcanoes-4|2|Good soil for crops. Tourists come to see them
+g8-social-studies-earthquakes-and-volcanoes-4|0|They destroy farms and kill people
+g8-social-studies-earthquakes-and-volcanoes-4|0|The soil is not fertile and tourists run away
+g8-social-studies-earthquakes-and-volcanoes-4|0|They burn crops and destroy buildings
+g8-social-studies-the-trans-atlantic-slave-trade-4|2|The population fell and families were broken up
+g8-social-studies-the-trans-atlantic-slave-trade-4|0|It brought peace and wealth to Africa
+g8-social-studies-the-trans-atlantic-slave-trade-4|0|Africa became rich and the population increased
+g8-social-studies-the-trans-atlantic-slave-trade-4|0|It developed Africa and ended wars
+g8-social-studies-trade-and-transport-in-africa-4|2|More customers and cheaper goods
+g8-social-studies-trade-and-transport-in-africa-4|0|Prices go up and people lose jobs
+g8-social-studies-trade-and-transport-in-africa-4|0|It makes countries fight and the economy falls
+g8-social-studies-trade-and-transport-in-africa-4|0|There are fewer markets and less variety
+g9-social-studies-climate-change-4|3|Plant trees and recycle waste. Trees take in carbon dioxide
+g9-social-studies-climate-change-4|0|Cut down trees and burn plastic
+g9-social-studies-climate-change-4|0|Use more electricity and drive cars which make more smoke
+g9-social-studies-climate-change-4|2|Plant trees and use solar panels
+g9-social-studies-climate-change-4|0|Do not plant trees and do not use solar power
+g9-social-studies-climate-change-4|3|Walk to school. Switch off lights to use less fuel
+g9-social-studies-population-structure-4|2|To build enough schools and hospitals
+g9-social-studies-population-structure-4|0|To know who will vote
+g9-social-studies-population-structure-4|0|To close schools
+g9-social-studies-citizenship-and-global-cooperation-4|2|Attend barazas. Write to the MCA
+g9-social-studies-citizenship-and-global-cooperation-4|0|Stay at home and ignore leaders
+g9-social-studies-citizenship-and-global-cooperation-4|0|Refuse to attend meetings and break the law
+g9-social-studies-citizenship-and-global-cooperation-4|0|Avoid paying tax and burn offices
+g4-agriculture-soil-and-its-care-4|2|Plant grass. Build terraces
+g4-agriculture-soil-and-its-care-4|0|Cut down trees and remove the grass
+g4-agriculture-soil-and-its-care-4|0|Plough down the slope and overgraze
+g4-agriculture-soil-and-its-care-4|0|Leave the soil without cover and do not plant grass
+g4-agriculture-animals-and-their-products-4|2|To stop diseases. To keep the milk clean
+g4-agriculture-animals-and-their-products-4|0|To make the animals sick and to bring flies
+g4-agriculture-animals-and-their-products-4|0|So that germs can grow
+g4-agriculture-animals-and-their-products-4|1|So the animals do not fall sick
+g5-agriculture-compost-manure-and-pests-4|2|Use traps and ash
+g5-agriculture-compost-manure-and-pests-4|0|Spray chemicals and leave weeds to grow
+g5-agriculture-compost-manure-and-pests-4|0|Kill all the birds and never weed the farm
+g5-agriculture-keeping-poultry-and-rabbits-4|2|Hay and clean water
+g5-agriculture-keeping-poultry-and-rabbits-4|0|Dirty water and a wet cage
+g5-agriculture-keeping-poultry-and-rabbits-4|0|No food and no water
+g6-agriculture-harvesting-and-storage-4|2|Sweep it and seal the holes
+g6-agriculture-harvesting-and-storage-4|0|Leave old grain in and let rats in
+g6-agriculture-harvesting-and-storage-4|0|Wet the floor and make holes in the roof
+g6-agriculture-harvesting-and-storage-4|0|Do not clean it and do not repair leaks
+g6-agriculture-records-and-marketing-4|2|Grade the tomatoes and sell in groups
+g6-agriculture-records-and-marketing-4|0|Mix good and rotten tomatoes and sell them late
+g6-agriculture-records-and-marketing-4|0|Sell dirty tomatoes of poor quality
+g6-agriculture-records-and-marketing-4|0|Wait until they rot and throw them to buyers
+g7-agriculture-and-nutrition-preparing-land-and-planting-4|2|To remove weeds. To be ready to plant when it rains
+g7-agriculture-and-nutrition-preparing-land-and-planting-4|0|To let weeds grow
+g7-agriculture-and-nutrition-preparing-land-and-planting-4|0|To waste water and harden the soil
+g7-agriculture-and-nutrition-preparing-land-and-planting-4|2|The soil becomes loose and manure can rot
+g7-agriculture-and-nutrition-nutrients-and-balanced-diet-4|3|Rice, fish and cabbage
+g7-agriculture-and-nutrition-nutrients-and-balanced-diet-4|0|Energy: cabbage. Body building: rice. Protection: beans
+g7-agriculture-and-nutrition-nutrients-and-balanced-diet-4|1|Ugali, rice and bread
+g7-agriculture-and-nutrition-nutrients-and-balanced-diet-4|0|Soda, sweets and biscuits
+g8-agriculture-and-nutrition-caring-for-farm-animals-4|2|They grow well and do not get hurt
+g8-agriculture-and-nutrition-caring-for-farm-animals-4|0|So that they feel pain and bite people
+g8-agriculture-and-nutrition-caring-for-farm-animals-4|0|To make them sick and give less milk
+g9-agriculture-and-nutrition-organic-and-integrated-farming-4|2|Manure from animals feeds crops. The farmer earns from many products
+g9-agriculture-and-nutrition-organic-and-integrated-farming-4|0|It costs more and is more risky
+g9-agriculture-and-nutrition-organic-and-integrated-farming-4|0|It wastes money and gives less income
+g9-agriculture-and-nutrition-planning-meals-for-different-people-4|4|Age, budget, season and number of people
+g9-agriculture-and-nutrition-planning-meals-for-different-people-4|0|The colour of the kitchen walls
+g9-agriculture-and-nutrition-planning-meals-for-different-people-4|0|Nothing matters
+g7-pre-technical-studies-safety-in-the-workplace-4|2|Careless people and blunt tools
+g7-pre-technical-studies-safety-in-the-workplace-4|2|Not wearing goggles. Spilt oil on the floor
+g7-pre-technical-studies-safety-in-the-workplace-4|0|Wearing goggles and keeping the floor clean
+g7-pre-technical-studies-safety-in-the-workplace-4|0|Good light and careful workers
+g7-pre-technical-studies-safety-in-the-workplace-4|0|A dry floor and training the workers
+g7-pre-technical-studies-safety-in-the-workplace-4|0|Following rules and not running
+g8-pre-technical-studies-computer-systems-and-safety-4|2|Use strong passwords. Do not open strange links
+g8-pre-technical-studies-computer-systems-and-safety-4|0|Share your password and talk to strangers
+g8-pre-technical-studies-computer-systems-and-safety-4|0|Click every link and meet a stranger
+g8-pre-technical-studies-computer-systems-and-safety-4|0|Give your photos to strangers and hide it from your parents
+g8-pre-technical-studies-business-and-money-4|2|Hardworking and honest
+g8-pre-technical-studies-business-and-money-4|2|Takes risks and plans well
+g8-pre-technical-studies-business-and-money-4|0|Lazy and dishonest
+g8-pre-technical-studies-business-and-money-4|0|Fears risks and is not creative
+g8-pre-technical-studies-business-and-money-4|0|Gives up easily and has no goals
+g9-pre-technical-studies-fire-safety-and-first-aid-4|3|Shout fire, walk out to the assembly point and call the fire brigade
+g9-pre-technical-studies-fire-safety-and-first-aid-4|0|Hide under the table and keep quiet
+g9-pre-technical-studies-fire-safety-and-first-aid-4|0|Do not raise the alarm, do not leave and do not call anyone
+g9-pre-technical-studies-fire-safety-and-first-aid-4|0|Go back for your bag and lock the exit
+g9-pre-technical-studies-financial-services-and-business-plans-4|2|To know its goals and to get a loan
+g9-pre-technical-studies-financial-services-and-business-plans-4|0|To waste money and lose customers
+g9-pre-technical-studies-financial-services-and-business-plans-4|0|To have no direction and make a loss
+g4-christian-religious-education-god-the-creator-4|2|Plant trees and water the flowers
+g4-christian-religious-education-god-the-creator-4|0|Burn trees and kill animals
+g4-christian-religious-education-god-the-creator-4|0|Throw litter and beat animals
+g4-christian-religious-education-god-the-creator-4|2|Picking up litter and feeding birds
+g4-christian-religious-education-parts-of-the-bible-4|2|Read it every day and do not tear it
+g4-christian-religious-education-parts-of-the-bible-4|0|Tear it and throw it on the floor
+g4-christian-religious-education-parts-of-the-bible-4|0|Make it dirty and never read it
+g4-christian-religious-education-parts-of-the-bible-4|0|Do not obey it
+g5-christian-religious-education-faith-and-courage-4|2|Trust God and be brave
+g5-christian-religious-education-faith-and-courage-4|0|To be afraid and stop praying
+g5-christian-religious-education-faith-and-courage-4|0|God does not help or protect us
+g5-christian-religious-education-faith-and-courage-4|0|Do not trust God and do not pray
+g5-christian-religious-education-baptism-and-miracles-of-jesus-4|2|He has power over nature. We should have faith
+g5-christian-religious-education-baptism-and-miracles-of-jesus-4|0|He had no power over the wind. We should fear storms
+g5-christian-religious-education-baptism-and-miracles-of-jesus-4|1|He controls nature. We should not trust Him
+g5-christian-religious-education-baptism-and-miracles-of-jesus-4|0|He was afraid of the waves
+g5-christian-religious-education-helping-people-in-need-4|2|Give them clothes and pray for them
+g5-christian-religious-education-helping-people-in-need-4|0|Laugh at them and take their food
+g5-christian-religious-education-helping-people-in-need-4|0|Steal their money and refuse to visit them
+g5-christian-religious-education-helping-people-in-need-4|0|Do not share food
+g6-christian-religious-education-the-ten-commandments-4|2|They forbid killing and they teach us to tell the truth
+g6-christian-religious-education-the-ten-commandments-4|0|They teach people to steal and kill
+g6-christian-religious-education-the-ten-commandments-4|0|They teach us to lie and be jealous
+g6-christian-religious-education-leisure-alcohol-and-drugs-4|2|Parents quarrel. Children miss school fees
+g6-christian-religious-education-leisure-alcohol-and-drugs-4|0|The family gets more money and lives in peace
+g6-christian-religious-education-leisure-alcohol-and-drugs-4|0|It stops fights and makes people healthy
+g7-christian-religious-education-the-creation-accounts-and-care-of-the-earth-4|3|Cutting trees and throwing rubbish in rivers. Planting trees
+g7-christian-religious-education-the-creation-accounts-and-care-of-the-earth-4|0|Planting trees and cleaning rivers. Christians can pollute
+g7-christian-religious-education-the-creation-accounts-and-care-of-the-earth-4|2|Burning forests and poaching. Christians should not plant trees
+g7-christian-religious-education-moses-as-a-leader-4|2|Humble and brave
+g7-christian-religious-education-moses-as-a-leader-4|0|Proud and cruel
+g7-christian-religious-education-moses-as-a-leader-4|0|He was not patient and not brave
+g8-christian-religious-education-the-fall-and-its-results-4|2|They were chased from Eden. Women give birth in pain
+g8-christian-religious-education-the-fall-and-its-results-4|0|They stayed in the garden and lived forever
+g8-christian-religious-education-the-fall-and-its-results-4|0|They did not die and had no pain
+g8-christian-religious-education-abraham-and-the-covenant-4|2|He agreed to sacrifice Isaac. He left his home
+g8-christian-religious-education-abraham-and-the-covenant-4|0|He refused to leave his home and refused to offer Isaac
+g8-christian-religious-education-abraham-and-the-covenant-4|0|He did not believe God
+g9-christian-religious-education-the-prophet-elijah-4|2|He told the king that God would punish him. We should defend the poor
+g9-christian-religious-education-the-prophet-elijah-4|0|He helped the king to take it. We should take from the poor
+g9-christian-religious-education-the-prophet-elijah-4|0|He did not warn the king and kept quiet
+g9-christian-religious-education-the-death-and-resurrection-of-jesus-4|2|Celebrate Easter and sing hymns
+g9-christian-religious-education-the-death-and-resurrection-of-jesus-4|0|Celebrate Christmas and give gifts
+g9-christian-religious-education-the-death-and-resurrection-of-jesus-4|0|They do not celebrate Easter
+g9-christian-religious-education-the-holy-spirit-and-the-early-church-4|2|They ate together and worshipped
+g9-christian-religious-education-the-holy-spirit-and-the-early-church-4|0|They fought and hid their property
+g9-christian-religious-education-the-holy-spirit-and-the-early-church-4|0|They refused to share and did not pray
+g4-islamic-religious-education-reading-and-respecting-the-qur-an-4|2|Make ablution and keep it in a high place
+g4-islamic-religious-education-reading-and-respecting-the-qur-an-4|0|Talk loudly and put it on the floor
+g4-islamic-religious-education-reading-and-respecting-the-qur-an-4|0|Read without wudhu
+g4-islamic-religious-education-wudhu-and-swalah-4|2|Hands and mouth
+g4-islamic-religious-education-wudhu-and-swalah-4|0|Stomach and back
+g5-islamic-religious-education-greetings-and-seeking-knowledge-4|2|It brings peace and friendship
+g5-islamic-religious-education-greetings-and-seeking-knowledge-4|0|It brings hatred and enmity
+g5-islamic-religious-education-greetings-and-seeking-knowledge-4|0|It destroys love and friendship
+g5-islamic-religious-education-greetings-and-seeking-knowledge-4|2|It removes hatred and brings blessings
+g5-islamic-religious-education-fasting-in-ramadhan-4|2|Old people and pregnant women
+g5-islamic-religious-education-fasting-in-ramadhan-4|0|Healthy adults and rich people
+g6-islamic-religious-education-taqwa-tawakkul-and-tawbah-4|2|Regret the sin and never do it again
+g6-islamic-religious-education-taqwa-tawakkul-and-tawbah-4|0|Continue sinning and feel proud
+g6-islamic-religious-education-taqwa-tawakkul-and-tawbah-4|0|Do not stop the sin and do not feel sorry
+g6-islamic-religious-education-taqwa-tawakkul-and-tawbah-4|1|Stop the sin for a day and then repeat it
+g6-islamic-religious-education-zakat-and-sadaqa-4|2|The needy and new Muslims
+g6-islamic-religious-education-zakat-and-sadaqa-4|0|The rich and kings
+g7-islamic-religious-education-the-revelation-of-the-qur-an-4|2|People could memorise it and understand it
+g7-islamic-religious-education-the-revelation-of-the-qur-an-4|0|It was hard to memorise and hard to understand
+g7-islamic-religious-education-the-revelation-of-the-qur-an-4|0|It made people forget it
+g7-islamic-religious-education-tawheed-and-shirk-4|2|He prays only to Allah and has hope
+g7-islamic-religious-education-tawheed-and-shirk-4|0|He worships idols and trusts in charms
+g7-islamic-religious-education-tawheed-and-shirk-4|0|He stops praying and becomes proud
+g7-islamic-religious-education-halal-and-haram-earnings-4|2|It is cheating and it can harm people
+g7-islamic-religious-education-halal-and-haram-earnings-4|0|It is honest and allowed
+g7-islamic-religious-education-halal-and-haram-earnings-4|0|He makes no profit
+g8-islamic-religious-education-the-performance-of-hajj-4|2|Being a Muslim and having enough money
+g8-islamic-religious-education-the-performance-of-hajj-4|0|Being a child and being poor
+g8-islamic-religious-education-the-performance-of-hajj-4|0|Being sick and not able to afford
+g8-islamic-religious-education-justice-honesty-and-wastefulness-4|2|Say the truth. Do not copy in exams
+g8-islamic-religious-education-justice-honesty-and-wastefulness-4|0|Lie to teachers and cheat in exams
+g8-islamic-religious-education-justice-honesty-and-wastefulness-4|0|Keep lost things and hide mistakes
+g8-islamic-religious-education-justice-honesty-and-wastefulness-4|0|Steal things from the owner and never admit it
+g9-islamic-religious-education-the-parts-and-collection-of-hadith-4|2|It explains the Qur'an and teaches good character
+g9-islamic-religious-education-the-parts-and-collection-of-hadith-4|0|It replaces the Qur'an
+g9-islamic-religious-education-the-parts-and-collection-of-hadith-4|0|It makes the meaning unclear and is not a source of law
+g9-islamic-religious-education-marriage-in-islam-4|2|To have children and avoid zina
+g9-islamic-religious-education-marriage-in-islam-4|0|To gain wealth and show off
+g9-islamic-religious-education-marriage-in-islam-4|0|To bring hatred and encourage adultery
+g4-creative-arts-colours-and-montage-4|2|Hold the scissors well and wash hands after
+g4-creative-arts-colours-and-montage-4|0|Run with scissors and throw waste on the floor
+g4-creative-arts-colours-and-montage-4|0|Put glue in the mouth and leave litter on the table
+g4-creative-arts-netball-and-athletics-4|2|To avoid injuries and loosen the joints
+g4-creative-arts-netball-and-athletics-4|0|To get injured and tired
+g4-creative-arts-netball-and-athletics-4|0|To make the muscles stiff and cause injuries
+g5-creative-arts-football-skills-and-rules-4|2|Follows the rules and helps an injured player
+g5-creative-arts-football-skills-and-rules-4|0|Breaks the rules and insults the referee
+g5-creative-arts-football-skills-and-rules-4|0|Cheats to win and kicks others
+g5-creative-arts-football-skills-and-rules-4|0|Argues with the referee and refuses to accept defeat
+g6-creative-arts-string-instruments-4|2|Clean it and keep it in its case
+g6-creative-arts-string-instruments-4|0|Leave it in the sun and rain
+g6-creative-arts-string-instruments-4|0|Never clean it and throw it on the floor
+g6-creative-arts-string-instruments-4|0|Wash it in water and keep it dusty
+g6-creative-arts-balances-and-rolls-4|2|Use mats and have a coach
+g6-creative-arts-balances-and-rolls-4|0|Push others and wear jewellery
+g6-creative-arts-balances-and-rolls-4|0|Do not use a mat and do not warm up
+g6-creative-arts-balances-and-rolls-4|2|Remove watches. Take turns
+g7-creative-arts-and-sports-handball-skills-and-rules-4|2|Stronger muscles and less stress
+g7-creative-arts-and-sports-handball-skills-and-rules-4|0|It makes you sick and weak
+g7-creative-arts-and-sports-handball-skills-and-rules-4|0|It adds fat and weakens the heart
+g8-creative-arts-and-sports-first-aid-and-safety-4|2|Stretch first and wear shin guards
+g8-creative-arts-and-sports-first-aid-and-safety-4|0|Play on stones and break the rules
+g8-creative-arts-and-sports-first-aid-and-safety-4|0|Do not warm up and wear no shoes
+g8-creative-arts-and-sports-making-pots-4|2|So it does not crack or burst
+g8-creative-arts-and-sports-making-pots-4|0|So that it cracks and breaks
+g8-creative-arts-and-sports-making-pots-4|0|To keep water in it
+g9-creative-arts-and-sports-careers-and-copyright-4|2|Sing at concerts and sell crafts
+g9-creative-arts-and-sports-careers-and-copyright-4|0|Stealing and begging
+g9-creative-arts-and-sports-careers-and-copyright-4|0|Farming and fishing
+g9-creative-arts-and-sports-drama-and-the-stage-4|2|Costumes show the job of a person. Lights show the mood
+g9-creative-arts-and-sports-drama-and-the-stage-4|0|They hide the stage
+g9-creative-arts-and-sports-drama-and-the-stage-4|0|They confuse the audience about the character and the time
+g10-english-nouns-quantifiers-and-pronouns-4|2|Few means hardly any but a few means some
+g10-english-nouns-quantifiers-and-pronouns-4|0|Few means some and a few means almost none
+g10-english-nouns-quantifiers-and-pronouns-4|0|A few is negative and few is positive
+g10-english-phrases-4|2|extremely dangerous to cyclists, bridge
+g10-english-phrases-4|0|The noun is cyclists and the phrase is the old bridge
+g10-english-active-and-passive-voice-and-agreement-4|2|The letter will be posted tomorrow by the secretary
+g10-english-active-and-passive-voice-and-agreement-4|0|The secretary will be posting the letter tomorrow
+g10-english-active-and-passive-voice-and-agreement-4|1|The letter will be posted tomorrow
+g10-english-reading-and-summary-skills-4|6|They use phones at night and have too much homework. They forget things and get angry. They should switch off phones early and sleep at a regular time
+g10-english-reading-and-summary-skills-4|0|Students sleep well and are happy
+g10-kiswahili-aina-za-maneno-4|2|Kivumishi huelezea sifa za nomino na kiwakilishi husimama badala ya nomino
+g10-kiswahili-aina-za-maneno-4|0|Kiwakilishi hutoa sifa na kivumishi hutumika badala ya nomino
+g10-kiswahili-mnyambuliko-wa-vitenzi-4|2|Kazi ilisahihishwa na mwalimu
+g10-kiswahili-mnyambuliko-wa-vitenzi-4|0|Mwalimu anasahihisha kazi
+g10-kiswahili-mnyambuliko-wa-vitenzi-4|1|Kazi ilisahihishwa na mwanafunzi
+g10-kiswahili-uundaji-wa-maneno-na-vinyume-4|2|toka, fupi
+g10-kiswahili-uundaji-wa-maneno-na-vinyume-4|0|ingia - fupi, refu - toka
+g10-core-mathematics-quadratic-expressions-and-equations-4|2|x(x+3)=40, width 5 m
+g10-core-mathematics-quadratic-expressions-and-equations-4|0|x + 3 = 40, width 37
+g10-core-mathematics-quadratic-expressions-and-equations-4|1|x(x+3)=40, width 8 m
+g10-core-mathematics-vectors-and-linear-motion-4|3|100 km, 5 h, 20 km/h
+g10-core-mathematics-vectors-and-linear-motion-4|1|100 km in 4 hours, so 25 km/h
+g10-core-mathematics-vectors-and-linear-motion-4|0|(20 + 40) ÷ 2 = 30 km/h
+g10-essential-mathematics-quadratic-equations-4|3|(x+3)(x+4)=0, x=-3 or x=-4
+g10-essential-mathematics-quadratic-equations-4|1|(x+3)(x+4)=0, x=3 or x=4
+g10-essential-mathematics-quadratic-equations-4|0|(x+2)(x+6)=0, x=-2 or -6
+g10-essential-mathematics-area-surface-area-and-volume-4|2|3 m3, 3000 litres
+g10-essential-mathematics-area-surface-area-and-volume-4|1|3 cubic metres, 300 litres
+g10-essential-mathematics-area-surface-area-and-volume-4|0|4.5 and 4500
+g10-essential-mathematics-commercial-arithmetic-4|2|4,000 and 24,000
+g10-essential-mathematics-commercial-arithmetic-4|0|9,000 and 29,000
+g10-biology-cell-structure-4|2|It is long with a big surface area. The wall is thin
+g10-biology-cell-structure-4|0|It is short and has a thick wall
+g10-biology-cell-structure-4|0|It has a small surface area and a thick cell wall
+g10-biology-cell-structure-4|0|It does not have a large surface area and it is not long
+g10-biology-chemicals-of-life-4|2|At 5 it is inactive. When boiled it is denatured
+g10-biology-chemicals-of-life-4|0|At 5 °C it is denatured. When boiled it has more energy and works faster
+g10-biology-chemicals-of-life-4|1|At 5 °C it is killed. Boiling changes its shape
+g10-biology-nutrition-in-plants-and-animals-4|2|They are thin and have many blood capillaries
+g10-biology-nutrition-in-plants-and-animals-4|0|They are thick and few
+g10-biology-nutrition-in-plants-and-animals-4|0|They have a small surface area and no blood supply
+g10-biology-transport-in-animals-4|2|It pumps blood to all parts of the body so it needs more force
+g10-biology-transport-in-animals-4|0|It pumps blood to the lungs only
+g10-biology-transport-in-animals-4|0|The right ventricle pumps to the whole body and needs more force
+g10-biology-transport-in-animals-4|0|It needs less force because it pumps to the lungs
+g10-chemistry-the-atom-4|2|0.75 x 35 + 0.25 x 37 = 35.5
+g10-chemistry-the-atom-4|0|(35 + 37) / 2 = 36
+g10-chemistry-chemical-bonding-4|2|Graphite has free electrons. Diamond uses all its outer electrons in bonds
+g10-chemistry-chemical-bonding-4|0|Diamond has free electrons and graphite has none
+g10-chemistry-chemical-bonding-4|0|Graphite is black and diamond is hard
+g10-chemistry-periodicity-4|2|Its outer electron is further away so it is lost easily
+g10-chemistry-periodicity-4|0|Potassium is smaller and holds its electron strongly
+g10-chemistry-periodicity-4|0|Sodium is larger and loses electrons more easily
+g10-chemistry-periodicity-4|0|Its outer electron is not far from the nucleus and is not lost easily
+g10-chemistry-introduction-to-salts-4|3|Barium nitrate and sodium sulphate. Filter, wash and dry
+g10-chemistry-introduction-to-salts-4|0|Sodium chloride and water. Evaporate
+g10-chemistry-introduction-to-salts-4|1|Barium chloride and sodium sulphate. Evaporate the water to get crystals
+g10-physics-pressure-4|2|20 N/cm2, 4000 N
+g10-physics-pressure-4|0|500 and 2.5 N
+g10-physics-pressure-4|0|The pressure is 4000 and the force is 20
+g10-physics-temperature-and-expansion-4|2|They shrink when cold and would break if tight
+g10-physics-temperature-and-expansion-4|0|They expand when cold and get longer
+g10-physics-temperature-and-expansion-4|0|Cables contract when it is hot so they need space
+g10-physics-temperature-and-expansion-4|0|To make them look nice
+g10-physics-energy-work-power-and-machines-4|2|3.2 and 80%
+g10-physics-energy-work-power-and-machines-4|0|MA = 80, efficiency = 3.2
+g10-physics-electrostatics-and-current-electricity-4|2|12 ohms, 1.5 A
+g10-physics-electrostatics-and-current-electricity-4|0|resistance 1.5, current 12
+g10-history-and-citizenship-peoples-of-kenya-4|2|They fought over land. They intermarried
+g10-history-and-citizenship-peoples-of-kenya-4|0|People stopped trading and never met
+g10-history-and-citizenship-peoples-of-kenya-4|0|There was no war and no trade
+g10-history-and-citizenship-early-humans-and-african-civilisations-4|2|They lived in one place. They had enough food
+g10-history-and-citizenship-early-humans-and-african-civilisations-4|0|They moved from place to place and had less food
+g10-history-and-citizenship-early-humans-and-african-civilisations-4|0|They did not settle and the population fell
+g10-history-and-citizenship-colonial-rule-in-kenya-and-africa-4|2|To get raw materials and to spread Christianity
+g10-history-and-citizenship-colonial-rule-in-kenya-and-africa-4|0|To give Kenya independence
+g10-history-and-citizenship-colonial-rule-in-kenya-and-africa-4|0|To help Kenyans keep their land
+g10-history-and-citizenship-african-nationalism-and-the-global-wars-4|2|African soldiers saw that white men could be killed. European countries were poor after the war
+g10-history-and-citizenship-african-nationalism-and-the-global-wars-4|0|Britain became stronger and richer
+g10-history-and-citizenship-african-nationalism-and-the-global-wars-4|0|The war made the economy of Britain strong and Africans lost hope
+g10-history-and-citizenship-public-participation-and-elections-4|2|Attend a baraza and sign a petition
+g10-history-and-citizenship-public-participation-and-elections-4|0|Keep quiet and stay at home
+g10-history-and-citizenship-public-participation-and-elections-4|0|Refuse to attend meetings and burn the market
+g10-history-and-citizenship-industrial-revolution-and-the-commonwealth-4|2|Europe took raw materials and sold goods to Africans
+g10-history-and-citizenship-industrial-revolution-and-the-commonwealth-4|0|Africa became free from colonies
+g10-history-and-citizenship-industrial-revolution-and-the-commonwealth-4|0|It stopped Europeans from coming for raw materials and markets
+g10-geography-map-reading-4|2|2 km and 1:10
+g10-geography-map-reading-4|0|200 m and 10:1
+g10-geography-map-reading-4|1|2000 m, gradient 10:1
+g10-geography-statistical-methods-4|2|The letters may get lost. Farmers may be unable to read
+g10-geography-statistical-methods-4|0|It is cheap and quick
+g10-geography-statistical-methods-4|0|It takes no time and costs little money
+g10-geography-rocks-4|2|For building houses and they have minerals
+g10-geography-rocks-4|0|They damage roads and stop farming
+g10-geography-folding-volcanoes-and-earthquakes-4|2|Build strong houses and do drills
+g10-geography-folding-volcanoes-and-earthquakes-4|0|Build weak houses and do nothing
+g10-geography-folding-volcanoes-and-earthquakes-4|0|Stand near tall buildings and ignore warnings
+g10-geography-folding-volcanoes-and-earthquakes-4|0|Do not practise drills and do not take cover
+g10-geography-agriculture-4|2|Use irrigation and grow sorghum
+g10-geography-agriculture-4|0|Wait for rain and plant tea
+g10-geography-agriculture-4|0|Avoid irrigation and never use manure
+g10-geography-mining-energy-and-industry-4|2|To reduce transport costs. The dust causes air pollution
+g10-geography-mining-energy-and-industry-4|0|It is near town. It cleans the air
+g10-geography-mining-energy-and-industry-4|0|To increase transport costs. It does not pollute the air
+g10-business-studies-money-and-banking-4|2|Do not share the PIN. Log out after use
+g10-business-studies-money-and-banking-4|0|Share the PIN with friends and send money to strangers
+g10-business-studies-money-and-banking-4|0|Write the PIN on the phone and open any link
+g10-business-studies-business-goals-and-budgeting-4|2|Spend less and sell more
+g10-business-studies-business-goals-and-budgeting-4|0|Spend more and buy a car
+g10-business-studies-business-goals-and-budgeting-4|0|Reduce sales and increase costs
+g10-business-studies-business-goals-and-budgeting-4|0|Stop advertising and chase customers away
+g10-business-studies-business-activities-and-ownership-4|2|They get loans and cheaper feeds
+g10-business-studies-business-activities-and-ownership-4|0|They get lower prices and pay more
+g10-business-studies-business-activities-and-ownership-4|0|They lose the market and get no loans
+g10-business-studies-entrepreneurship-and-production-4|2|Workers become fast. Work is boring
+g10-business-studies-entrepreneurship-and-production-4|0|The advantage is that it is boring. The disadvantage is that it is fast
+g10-business-studies-entrepreneurship-and-production-4|0|Advantage: it is slow. Disadvantage: it is interesting
+g10-business-studies-public-finance-and-international-trade-4|2|Building roads and paying police
+g10-business-studies-public-finance-and-international-trade-4|0|It buys cars for leaders
+g10-business-studies-public-finance-and-international-trade-4|0|It closes schools and hospitals
+g10-business-studies-business-transactions-and-records-4|2|The bank goes down by 20,000 and the debt reduces by 20,000
+g10-business-studies-business-transactions-and-records-4|0|The bank increases and the amount it owes increases
+g10-business-studies-business-transactions-and-records-4|1|Bank decreases by 20,000 but it still owes the same amount
+g10-christian-religious-education-the-holy-bible-4|2|The writers were guided by the Holy Spirit so what they wrote is true
+g10-christian-religious-education-the-holy-bible-4|0|People made it up and it is not true
+g10-christian-religious-education-the-holy-bible-4|0|The Holy Spirit did not guide the writers
+g10-christian-religious-education-the-exodus-and-the-sinai-covenant-4|2|He sent quails. He led them with a pillar of cloud
+g10-christian-religious-education-the-exodus-and-the-sinai-covenant-4|0|He left them without food and water
+g10-christian-religious-education-the-exodus-and-the-sinai-covenant-4|0|He made them die of thirst
+g10-christian-religious-education-elijah-and-amos-4|2|Bribes in court and oppressing the poor
+g10-christian-religious-education-elijah-and-amos-4|0|Helping the poor and being honest
+g10-christian-religious-education-elijah-and-amos-4|0|Feeding the poor and praying
+g10-christian-religious-education-early-life-of-jesus-and-the-galilean-ministry-4|2|Turn the other cheek and forgive
+g10-christian-religious-education-early-life-of-jesus-and-the-galilean-ministry-4|0|Hate your enemies and take revenge
+g10-christian-religious-education-early-life-of-jesus-and-the-galilean-ministry-4|0|Do not love your enemies and do not forgive them
+g10-christian-religious-education-early-life-of-jesus-and-the-galilean-ministry-4|0|Curse them and judge them
+g10-christian-religious-education-the-holy-spirit-and-spiritual-gifts-4|2|Comfort them and guide them
+g10-christian-religious-education-the-holy-spirit-and-spiritual-gifts-4|0|Leave them alone and make them forget
+g10-christian-religious-education-the-holy-spirit-and-spiritual-gifts-4|0|Lead them into sin and lies
+g10-christian-religious-education-christian-ethics-and-family-life-4|2|Pray with them and give them food
+g10-christian-religious-education-christian-ethics-and-family-life-4|0|Gossip about them and chase them from church
+g10-christian-religious-education-christian-ethics-and-family-life-4|0|Refuse to visit them and take their money
+g10-islamic-religious-education-compilation-of-the-qur-an-4|2|People were reading it differently. He sent copies to other towns
+g10-islamic-religious-education-compilation-of-the-qur-an-4|0|Everyone agreed. He burnt the approved copies
+g10-islamic-religious-education-compilation-of-the-qur-an-4|0|There were no differences and he did not send the copies
+g10-islamic-religious-education-study-of-hadith-4|2|Honest and with a strong memory
+g10-islamic-religious-education-study-of-hadith-4|0|Forgetful and a liar
+g10-islamic-religious-education-study-of-hadith-4|0|Dishonest with a poor memory
+g10-islamic-religious-education-study-of-hadith-4|0|Not honest and not pious
+g10-islamic-religious-education-special-prayers-and-funeral-rites-4|2|If some people do it the others are free. If nobody does it everyone sins
+g10-islamic-religious-education-special-prayers-and-funeral-rites-4|0|Every Muslim must do it personally
+g10-islamic-religious-education-special-prayers-and-funeral-rites-4|0|It is optional and there is no sin if nobody does it
+g10-islamic-religious-education-zakat-4|2|It reduces poverty and brings unity
+g10-islamic-religious-education-zakat-4|0|It makes the poor poorer and the rich greedy
+g10-islamic-religious-education-zakat-4|0|It increases poverty and crime
+g10-islamic-religious-education-virtues-and-prohibitions-4|2|Use correct scales and tell the truth
+g10-islamic-religious-education-virtues-and-prohibitions-4|0|Cheat on weight and hide damaged goods
+g10-islamic-religious-education-virtues-and-prohibitions-4|0|Lie about the price and break promises
+g10-islamic-religious-education-virtues-and-prohibitions-4|0|Reduce the weight and overcharge buyers
+g10-islamic-religious-education-the-umayyad-dynasty-and-muslim-scholars-4|2|He built the Dome of the Rock and made new coins
+g10-islamic-religious-education-the-umayyad-dynasty-and-muslim-scholars-4|0|He removed Arabic and destroyed mosques
+g5-mathematics-operations-on-whole-numbers-4|2|18. Multiplication first because of BODMAS
+g5-mathematics-operations-on-whole-numbers-4|2|40 - 30 + 8 = 18. I started with times
+g7-mathematics-factors-lcm-and-gcd-4|2|They ring after 36 min. 8:36 am
+g8-mathematics-rates-ratio-and-proportion-4|2|60/4 = 15. Bigger because less workers take more days
+g8-mathematics-rates-ratio-and-proportion-4|1|15 days
+g4-english-the-lost-goat-4|2|Kendi is a kind girl. She followed the hoof prints
+g4-english-the-lost-goat-4|2|Hardworking, because she counts them each day
+g4-english-the-lost-goat-4|2|She is a loving person since she looked for her goat and did not sleep
+g5-english-conjunctions-and-punctuation-4|2|Although the road was muddy we arrived on time.
+g7-english-active-and-passive-voice-4|2|The hall is being cleaned by the students. When the doer is not known
+g7-english-active-and-passive-voice-4|2|The hall is being cleaned. To put focus on the hall instead of the doer
+g7-english-active-and-passive-voice-4|2|The hall is being cleaned by the students. When we do not want to say who did it
+g7-english-active-and-passive-voice-4|1|The hall is being cleaned by the students. I don't know
+g8-english-formal-letters-4|5|Dear Madam, I would like to request permission to begin a reading club. Students will improve their vocabulary. We shall meet on Monday. Yours sincerely, Otieno
+g9-english-summary-and-inference-4|2|His trees turned the bare hill into a forest and the dry stream flows again
+g9-english-summary-and-inference-4|2|The bare hill became green and the river came back
+g9-english-summary-and-inference-4|2|There are now many trees on the hill and the stream flows again
+g5-kiswahili-methali-4|2|Ukiweka akiba itakufaa wakati wa shida
+g5-kiswahili-methali-4|2|Ni muhimu kuhifadhi kitu kwa matumizi ya kesho
+g7-kiswahili-ufahamu-bustani-ya-shule-4|2|Walikuwa na ushirikiano kwani walipanda mboga pamoja
+g7-kiswahili-ufahamu-bustani-ya-shule-4|2|Wanafunzi ni hodari. Walinunua vitabu vya maktaba
+g9-kiswahili-hadithi-fupi-na-tamathali-za-usemi-4|2|Tashbihi hutumia maneno kama mithili ya. Sitiari hulinganisha moja kwa moja
+g9-kiswahili-hadithi-fupi-na-tamathali-za-usemi-4|2|Tashbihi ina neno kama lakini sitiari haina
+g4-science-technology-parts-of-a-plant-4|2|To absorb water and minerals. To support the plant so that it does not fall
+g4-science-technology-parts-of-a-plant-4|2|They keep the plant from falling. They suck water
+g4-science-technology-parts-of-a-plant-4|2|They anchor the plant and absorb nutrients
+g5-science-technology-vertebrates-4|2|All birds have wings and a beak
+g5-science-technology-vertebrates-4|2|They lay eggs. They are warm blooded
+g5-science-technology-heat-and-light-4|2|My body does not let light pass and light travels in a straight line
+g5-science-technology-heat-and-light-4|2|Light goes in straight lines so it cannot pass through me
+g5-science-technology-heat-and-light-4|2|Sunlight travels straight but I stop it from reaching the ground
+g6-science-technology-the-breathing-system-4|2|Avoiding smoke and dust
+g6-science-technology-the-breathing-system-4|2|Not smoking and playing sports
+g6-science-technology-the-breathing-system-4|2|Opening windows to let in fresh air. Covering the mouth when coughing
+g6-science-technology-the-breathing-system-4|2|Do not stay in dusty places. Eat fruits
+g6-science-technology-food-chains-and-conservation-4|2|They stop soil erosion. They are homes for birds
+g6-science-technology-food-chains-and-conservation-4|2|They reduce pollution and help to bring rain
+g6-science-technology-food-chains-and-conservation-4|2|Trees hold the soil together. They take in carbon dioxide from the air
+g7-integrated-science-laboratory-safety-and-apparatus-4|3|Wash the hand with water. This washes away the acid. Tell the teacher
+g7-integrated-science-mixtures-and-separation-4|3|Dissolve the mixture in water, filter it and then heat to evaporate the water
+g7-integrated-science-mixtures-and-separation-4|3|Add water. The salt dissolves but the sand does not. Filter and leave it in the sun
+g8-integrated-science-elements-compounds-and-changes-4|2|In a physical change no new substance is formed but in a chemical change a new one is formed. Physical changes can be reversed
+g8-integrated-science-pressure-and-energy-changes-4|3|Wide tyres have a large surface area which reduces pressure so the tractor will not sink
+g8-integrated-science-pressure-and-energy-changes-4|2|A large area lowers the pressure. Lower pressure on soil
+g9-integrated-science-the-atom-and-the-periodic-table-4|3|It is in group 1 and period 3. Positive, it loses an electron
+g9-integrated-science-the-atom-and-the-periodic-table-4|3|Group 1, period 3, a positive ion since it loses one electron and does not gain
+g9-integrated-science-nutrition-in-plants-4|5|Leaves are flat to get more sunlight. They are thin so gases move in quickly. They are green because of chlorophyll. They have veins to carry water
+g4-social-studies-physical-features-of-kenya-4|2|Animals drink the water and people use it to irrigate farms
+g4-social-studies-physical-features-of-kenya-4|2|For fishing and for making electricity
+g4-social-studies-physical-features-of-kenya-4|2|Washing clothes and giving water to cattle
+g4-social-studies-physical-features-of-kenya-4|2|We swim in them and use boats to travel
+g4-social-studies-rights-and-responsibilities-4|2|I will report to the class teacher and help him
+g4-social-studies-rights-and-responsibilities-4|2|Tell the bully to stop. Be a friend to the one being bullied
+g4-social-studies-rights-and-responsibilities-4|2|Inform an adult. Comfort the child
+g5-social-studies-farming-in-kenya-4|2|It provides employment. It brings foreign money from exports
+g5-social-studies-farming-in-kenya-4|2|It reduces hunger and gives raw materials to factories
+g5-social-studies-farming-in-kenya-4|2|Farmers sell crops and get income. Kenyans get food
+g5-social-studies-national-symbols-and-unity-4|2|By intermarrying and by speaking Kiswahili
+g5-social-studies-national-symbols-and-unity-4|2|They should not discriminate others. They should help each other
+g5-social-studies-national-symbols-and-unity-4|2|Respecting other cultures and doing business together
+g7-social-studies-maps-and-scale-4|2|45 ÷ 15 = 3 hours ahead. It is 3:00 p.m.
+g7-social-studies-human-rights-and-the-constitution-4|2|Students should report abuse. Teachers should not cane them
+g7-social-studies-human-rights-and-the-constitution-4|2|Stop bullying and let learners express their opinions
+g7-social-studies-human-rights-and-the-constitution-4|2|Making school rules that are fair. Punishing those who bully others
+g7-social-studies-human-rights-and-the-constitution-4|2|Educating students on their rights and no discrimination
+g8-social-studies-earthquakes-and-volcanoes-4|2|The soil is rich for farming. Geothermal power is made there
+g8-social-studies-earthquakes-and-volcanoes-4|2|They attract tourists and give building stones
+g8-social-studies-earthquakes-and-volcanoes-4|2|Hot springs attract visitors and steam makes electricity
+g8-social-studies-the-trans-atlantic-slave-trade-4|2|Many people died. Families were separated
+g8-social-studies-the-trans-atlantic-slave-trade-4|2|There were many wars between communities. The economy became weak
+g8-social-studies-the-trans-atlantic-slave-trade-4|2|It reduced the population and it caused fear
+g8-social-studies-the-trans-atlantic-slave-trade-4|2|Africa lost strong workers. Farming was neglected
+g8-social-studies-trade-and-transport-in-africa-4|2|Goods become cheap and people get jobs
+g8-social-studies-trade-and-transport-in-africa-4|2|They live in peace and their economies grow
+g8-social-studies-trade-and-transport-in-africa-4|2|A wider market for goods. People have more choices
+g8-social-studies-trade-and-transport-in-africa-4|2|Low prices. People can move freely
+g9-social-studies-climate-change-4|3|Planting trees and using solar energy. Trees absorb carbon dioxide from the air
+g9-social-studies-climate-change-4|3|Stop burning waste and switch off lights. Burning gives out harmful gases
+g9-social-studies-climate-change-4|3|Recycle paper and avoid cutting trees. Trees clean the air
+g9-social-studies-population-structure-4|2|To plan how many teachers are needed. To buy medicine
+g9-social-studies-citizenship-and-global-cooperation-4|2|Paying taxes and obeying the law
+g9-social-studies-citizenship-and-global-cooperation-4|2|Giving their opinions on social media and joining peaceful demonstrations
+g9-social-studies-citizenship-and-global-cooperation-4|2|Taking part in public participation. Vying for a seat
+g4-agriculture-soil-and-its-care-4|2|Planting trees and mulching
+g4-agriculture-soil-and-its-care-4|2|Not cutting trees and making terraces
+g4-agriculture-soil-and-its-care-4|2|Planting cover crops. Ploughing across the slope
+g4-agriculture-soil-and-its-care-4|2|Avoid overgrazing. Build gabions
+g4-agriculture-animals-and-their-products-4|2|To prevent pests and diseases and get clean milk
+g4-agriculture-animals-and-their-products-4|2|So that the animals stay healthy. To avoid a bad smell
+g4-agriculture-animals-and-their-products-4|2|To keep away flies. Animals will not get sick
+g4-agriculture-animals-and-their-products-4|2|It kills germs and makes the animals comfortable
+g5-agriculture-compost-manure-and-pests-4|2|Keeping chickens to eat them and weeding
+g5-agriculture-compost-manure-and-pests-4|2|Picking them by hand. Using a scarecrow
+g5-agriculture-compost-manure-and-pests-4|2|Crop rotation and planting early
+g5-agriculture-keeping-poultry-and-rabbits-4|2|Give them vegetables and a clean hutch
+g5-agriculture-keeping-poultry-and-rabbits-4|2|Enough water and space to move
+g6-agriculture-harvesting-and-storage-4|2|Clean it and repair the roof
+g6-agriculture-harvesting-and-storage-4|2|Remove old grain. Block all holes so rats do not enter
+g6-agriculture-harvesting-and-storage-4|2|Make sure it is dry. Spray it with insecticide
+g6-agriculture-harvesting-and-storage-4|2|Sweep the store and set traps for rats
+g6-agriculture-records-and-marketing-4|2|Sell to hotels. Advertise on social media
+g6-agriculture-records-and-marketing-4|2|Make tomato sauce and sell good quality tomatoes
+g6-agriculture-records-and-marketing-4|2|Grow them when few farmers have them. Join a cooperative
+g6-agriculture-records-and-marketing-4|2|Pack them well. Wait until prices go up
+g7-agriculture-and-nutrition-preparing-land-and-planting-4|2|To kill weeds and pests in the soil
+g7-agriculture-and-nutrition-preparing-land-and-planting-4|2|So that weeds dry up. So that seeds are planted on time
+g7-agriculture-and-nutrition-preparing-land-and-planting-4|2|Rain water can soak into the soil. Plants remains rot to make manure
+g7-agriculture-and-nutrition-preparing-land-and-planting-4|2|To clear the bushes and weeds and make the soil soft
+g8-agriculture-and-nutrition-caring-for-farm-animals-4|2|Animals feel pain like us. They will produce more eggs
+g8-agriculture-and-nutrition-caring-for-farm-animals-4|2|To avoid injuries and stress. They become calm and easy to handle
+g8-agriculture-and-nutrition-caring-for-farm-animals-4|2|So that they don't kick you. So that they stay healthy
+g9-agriculture-and-nutrition-organic-and-integrated-farming-4|2|It saves money. The farmer gets different sources of income
+g9-agriculture-and-nutrition-organic-and-integrated-farming-4|2|Cow dung is used as manure. If one crop fails he has others
+g9-agriculture-and-nutrition-organic-and-integrated-farming-4|2|Less risk and more food for the family
+g9-agriculture-and-nutrition-planning-meals-for-different-people-4|4|Their ages, the cost of food, what they like, and the time for cooking
+g7-pre-technical-studies-safety-in-the-workplace-4|2|Running in the workshop and not wearing gloves
+g7-pre-technical-studies-safety-in-the-workplace-4|2|Broken tools. Poor lighting
+g7-pre-technical-studies-safety-in-the-workplace-4|2|Not paying attention and breaking rules
+g7-pre-technical-studies-safety-in-the-workplace-4|2|Slippery floors and tools left on the ground
+g8-pre-technical-studies-computer-systems-and-safety-4|2|Never give your password to anyone. Don't talk to strangers
+g8-pre-technical-studies-computer-systems-and-safety-4|2|Keep your personal information private and install antivirus
+g8-pre-technical-studies-computer-systems-and-safety-4|2|Avoid clicking unknown links. Log out after using
+g8-pre-technical-studies-computer-systems-and-safety-4|2|Tell your parents if someone bothers you. Block strangers
+g8-pre-technical-studies-business-and-money-4|2|Creativity and good planning
+g8-pre-technical-studies-business-and-money-4|2|Confident and a good leader
+g8-pre-technical-studies-business-and-money-4|2|He never gives up and takes risks
+g8-pre-technical-studies-business-and-money-4|2|Should be honest. Should have patience
+g9-pre-technical-studies-fire-safety-and-first-aid-4|3|Ring the bell. Go out through the nearest exit. Inform the teacher
+g9-pre-technical-studies-fire-safety-and-first-aid-4|3|Alert others, leave the building without running and call 999
+g9-pre-technical-studies-financial-services-and-business-plans-4|2|It guides the owner and shows how much money is needed
+g9-pre-technical-studies-financial-services-and-business-plans-4|2|To avoid losses and to understand the market
+g9-pre-technical-studies-financial-services-and-business-plans-4|2|To set targets. To attract investors
+g4-christian-religious-education-god-the-creator-4|2|Not cutting down trees and not killing animals
+g4-christian-religious-education-god-the-creator-4|2|Keeping rivers clean. Watering plants
+g4-christian-religious-education-god-the-creator-4|2|By taking care of animals and putting litter in the bin
+g4-christian-religious-education-parts-of-the-bible-4|2|Covering it and keeping it in a safe place. Reading it
+g4-christian-religious-education-parts-of-the-bible-4|2|Do not put it on the floor. Follow its teachings
+g4-christian-religious-education-parts-of-the-bible-4|2|Not tearing it and not making it dirty
+g5-christian-religious-education-faith-and-courage-4|2|We should have faith in God. We should not be afraid to do what is right
+g5-christian-religious-education-faith-and-courage-4|2|God protects those who trust him
+g5-christian-religious-education-faith-and-courage-4|2|Pray always. God saves us
+g5-christian-religious-education-baptism-and-miracles-of-jesus-4|2|Jesus can control the wind. Christians learn not to be afraid
+g5-christian-religious-education-baptism-and-miracles-of-jesus-4|2|Even the waves obey him. We should pray when we have problems
+g5-christian-religious-education-helping-people-in-need-4|2|Taking food to them and praying with them
+g5-christian-religious-education-helping-people-in-need-4|2|Helping with chores like washing clothes. Giving them money
+g6-christian-religious-education-the-ten-commandments-4|2|They tell us not to steal and not to kill
+g6-christian-religious-education-the-ten-commandments-4|2|We respect our parents. We do not tell lies
+g6-christian-religious-education-the-ten-commandments-4|2|They stop people from killing each other. They teach honesty
+g6-christian-religious-education-the-ten-commandments-4|2|People learn that stealing is wrong. Married people stay faithful
+g6-christian-religious-education-leisure-alcohol-and-drugs-4|2|It causes violence and sickness
+g6-christian-religious-education-leisure-alcohol-and-drugs-4|2|Divorce. Children go hungry
+g6-christian-religious-education-leisure-alcohol-and-drugs-4|2|The family becomes poor and there are conflicts
+g6-christian-religious-education-leisure-alcohol-and-drugs-4|2|Money is spent on beer. Parents separate
+g7-christian-religious-education-the-creation-accounts-and-care-of-the-earth-4|3|Pollution of water and deforestation. Christians can plant more trees
+g7-christian-religious-education-the-creation-accounts-and-care-of-the-earth-4|3|People hunt wild animals and burn forests. They can teach others to care
+g7-christian-religious-education-moses-as-a-leader-4|2|He was obedient to God and he cared for his people
+g7-christian-religious-education-moses-as-a-leader-4|2|Faithful and wise
+g8-christian-religious-education-the-fall-and-its-results-4|2|They felt shame and hid. Death came to people
+g8-christian-religious-education-the-fall-and-its-results-4|2|The ground was cursed. God sent them away
+g8-christian-religious-education-abraham-and-the-covenant-4|2|He left his land. He was willing to sacrifice his son
+g8-christian-religious-education-abraham-and-the-covenant-4|2|He built altars and believed God's promise
+g8-christian-religious-education-abraham-and-the-covenant-4|2|He did not refuse to offer Isaac. He moved to Canaan
+g9-christian-religious-education-the-prophet-elijah-4|2|He warned the king. Christians should not be greedy
+g9-christian-religious-education-the-prophet-elijah-4|2|He spoke against what they did. Christians should fight for justice
+g9-christian-religious-education-the-prophet-elijah-4|2|He told Ahab he would be punished. We should not take what belongs to others
+g9-christian-religious-education-the-death-and-resurrection-of-jesus-4|2|They go to church on Good Friday and take part in communion
+g9-christian-religious-education-the-death-and-resurrection-of-jesus-4|2|Fasting during Lent and carrying the cross
+g9-christian-religious-education-the-holy-spirit-and-the-early-church-4|2|They shared their property and broke bread
+g9-christian-religious-education-the-holy-spirit-and-the-early-church-4|2|They listened to the apostles and praised God
+g4-islamic-religious-education-reading-and-respecting-the-qur-an-4|2|He makes sure he is clean and sits quietly
+g4-islamic-religious-education-reading-and-respecting-the-qur-an-4|2|Do not put it on the floor. Dress well
+g4-islamic-religious-education-reading-and-respecting-the-qur-an-4|2|Taking wudhu and reading slowly
+g5-islamic-religious-education-greetings-and-seeking-knowledge-4|2|It ends hatred and makes people love each other
+g5-islamic-religious-education-greetings-and-seeking-knowledge-4|2|They get thawab and live in harmony
+g6-islamic-religious-education-taqwa-tawakkul-and-tawbah-4|2|He should leave the sin and promise not to return to it
+g6-islamic-religious-education-taqwa-tawakkul-and-tawbah-4|2|Feeling regret. Giving back what was stolen
+g7-islamic-religious-education-the-revelation-of-the-qur-an-4|2|It was easy to remember. It comforted the Prophet
+g7-islamic-religious-education-the-revelation-of-the-qur-an-4|2|So that it would not be hard to memorise. People could change slowly
+g7-islamic-religious-education-tawheed-and-shirk-4|2|He does not worship idols. He trusts Allah
+g7-islamic-religious-education-tawheed-and-shirk-4|2|He becomes humble and avoids sin
+g7-islamic-religious-education-tawheed-and-shirk-4|2|It gives him peace and he obeys Allah
+g7-islamic-religious-education-halal-and-haram-earnings-4|2|Islam teaches honesty. The fruit can make people ill
+g7-islamic-religious-education-halal-and-haram-earnings-4|2|He is deceiving buyers and his earnings are haram
+g7-islamic-religious-education-halal-and-haram-earnings-4|2|People will lose trust in him. Allah will not bless his money
+g8-islamic-religious-education-the-performance-of-hajj-4|2|He should be sane and healthy
+g8-islamic-religious-education-the-performance-of-hajj-4|2|One who can afford it. One who has reached puberty
+g8-islamic-religious-education-justice-honesty-and-wastefulness-4|2|Giving back lost pens to the owner. Not cheating in exams
+g8-islamic-religious-education-justice-honesty-and-wastefulness-4|2|Doing your own work and accepting your mistakes
+g8-islamic-religious-education-justice-honesty-and-wastefulness-4|2|Not telling lies. Returning what you borrow
+g9-islamic-religious-education-the-parts-and-collection-of-hadith-4|2|It gives details of how to pray. It shows the example of the Prophet
+g9-islamic-religious-education-the-parts-and-collection-of-hadith-4|2|It explains verses and it is the second source of sharia
+g9-islamic-religious-education-marriage-in-islam-4|2|To get children and to live with love
+g9-islamic-religious-education-marriage-in-islam-4|2|It protects people from sin. It builds the family
+g9-islamic-religious-education-marriage-in-islam-4|2|To follow the sunnah and to prevent adultery
+g4-creative-arts-colours-and-montage-4|2|Hold the scissors safely. Cover the table with old newspaper
+g4-creative-arts-colours-and-montage-4|2|Do not run with scissors. Wash your hands
+g4-creative-arts-colours-and-montage-4|2|Collect the waste paper and keep glue away from the eyes
+g4-creative-arts-colours-and-montage-4|2|Do not put glue in your mouth. Clean the table
+g4-creative-arts-netball-and-athletics-4|2|So that we don't get hurt. To make the body flexible
+g4-creative-arts-netball-and-athletics-4|2|To reduce muscle pulls. To increase the heart rate
+g4-creative-arts-netball-and-athletics-4|2|To prepare the body and to prevent injury
+g5-creative-arts-football-skills-and-rules-4|2|Respecting the referee. Not insulting others
+g5-creative-arts-football-skills-and-rules-4|2|Accepting defeat and congratulating the winners
+g5-creative-arts-football-skills-and-rules-4|2|Not breaking the rules. Helping a player who has fallen
+g5-creative-arts-football-skills-and-rules-4|2|Does not argue with the referee and plays by the rules
+g6-creative-arts-string-instruments-4|2|Keep it away from water. Dust it
+g6-creative-arts-string-instruments-4|2|Do not leave it in the sun. Replace broken strings
+g6-creative-arts-string-instruments-4|2|Keep it in a dry place and wipe it
+g6-creative-arts-balances-and-rolls-4|2|Do not wear a watch. Do not push others
+g6-creative-arts-balances-and-rolls-4|2|Wear the right clothes and have a teacher nearby
+g6-creative-arts-balances-and-rolls-4|2|Warm up first. Take off jewellery
+g7-creative-arts-and-sports-handball-skills-and-rules-4|2|It reduces body fat and improves breathing
+g7-creative-arts-and-sports-handball-skills-and-rules-4|2|It helps you lose weight. It makes bones strong
+g7-creative-arts-and-sports-handball-skills-and-rules-4|2|It removes stress and builds stamina
+g7-creative-arts-and-sports-handball-skills-and-rules-4|2|Prevents obesity and improves balance
+g8-creative-arts-and-sports-first-aid-and-safety-4|2|Check the field for stones and holes. Follow the rules
+g8-creative-arts-and-sports-first-aid-and-safety-4|2|Wearing proper boots and resting well
+g8-creative-arts-and-sports-first-aid-and-safety-4|2|Use good equipment and train well
+g8-creative-arts-and-sports-making-pots-4|2|To prevent cracking and to keep its shape
+g8-creative-arts-and-sports-making-pots-4|2|If it dries fast it will crack. The water must come out
+g8-creative-arts-and-sports-making-pots-4|2|So that it will not break in the fire. So that all moisture is removed
+g8-creative-arts-and-sports-making-pots-4|2|To avoid warping and bursting
+g9-creative-arts-and-sports-drama-and-the-stage-4|2|Costumes show if a person is rich or poor. Dim light shows sadness
+g9-creative-arts-and-sports-drama-and-the-stage-4|2|Clothes show the time of the story. Light makes us focus on one actor
+g10-english-nouns-quantifiers-and-pronouns-4|2|Few friends means not many, it is negative. A few friends means some, it is positive
+g10-core-mathematics-vectors-and-linear-motion-4|3|Total distance 100 km. Total time 5 h. Speed 100/5 = 20
+g10-biology-cell-structure-4|2|Its extension increases the surface area. Cell sap is more concentrated than the soil water
+g10-biology-cell-structure-4|2|It has a large surface area and thin walls so water enters easily
+g10-biology-nutrition-in-plants-and-animals-4|2|They are numerous to increase the surface area. They have a good blood supply
+g10-biology-nutrition-in-plants-and-animals-4|2|One cell thick. Have lacteals to absorb fats
+g10-biology-transport-in-animals-4|2|The left pumps blood around the body so it needs high pressure but the right pumps to the lungs
+g10-biology-transport-in-animals-4|2|It has to pump blood to the rest of the body with a lot of force
+g10-biology-transport-in-animals-4|2|Left sends blood to all parts of the body. Right needs less pressure because lungs are near
+g10-chemistry-periodicity-4|2|Potassium is bigger than sodium so it loses its electron more easily
+g10-chemistry-periodicity-4|2|The outer electron of potassium is far from the nucleus so the attraction is weak
+g10-chemistry-periodicity-4|2|Potassium has more shells. Sodium does not lose its electron as easily
+g10-history-and-citizenship-peoples-of-kenya-4|2|There were wars over land and some were pushed out
+g10-history-and-citizenship-peoples-of-kenya-4|2|They borrowed customs and exchanged goods
+g10-history-and-citizenship-early-humans-and-african-civilisations-4|2|They stopped moving from place to place. They could store food
+g10-history-and-citizenship-early-humans-and-african-civilisations-4|2|They built villages and the number of people increased so population rose
+g10-history-and-citizenship-early-humans-and-african-civilisations-4|2|They traded extra food and made pots
+g10-history-and-citizenship-colonial-rule-in-kenya-and-africa-4|2|They wanted land for settlers and a market for their goods
+g10-history-and-citizenship-colonial-rule-in-kenya-and-africa-4|2|To stop the slave trade. To compete with Germany
+g10-history-and-citizenship-colonial-rule-in-kenya-and-africa-4|2|To control the source of the Nile and take the fertile land
+g10-history-and-citizenship-african-nationalism-and-the-global-wars-4|2|Soldiers who returned demanded freedom. The Atlantic Charter promised self-determination
+g10-history-and-citizenship-african-nationalism-and-the-global-wars-4|2|Africans learnt that Europeans could be defeated. The USA supported independence
+g10-history-and-citizenship-african-nationalism-and-the-global-wars-4|2|The war weakened the colonial powers. Africans fought and learnt military skills
+g10-history-and-citizenship-public-participation-and-elections-4|2|Write letters to the county. Talk to their MCA
+g10-history-and-citizenship-public-participation-and-elections-4|2|Attending meetings and filling in questionnaires
+g10-history-and-citizenship-industrial-revolution-and-the-commonwealth-4|2|It led to colonisation. Africa provided cotton
+g10-history-and-citizenship-industrial-revolution-and-the-commonwealth-4|2|The slave trade was abolished. Railways were built
+g10-geography-statistical-methods-4|2|It takes a long time. Some farmers may give wrong answers
+g10-geography-statistical-methods-4|2|Posting costs a lot of money. Some will not reply
+g10-geography-statistical-methods-4|2|Farmers may not understand the language. Answers come late
+g10-geography-rocks-4|2|They are used for making roads. They attract tourists
+g10-geography-rocks-4|2|Soapstone is carved. Rocks break down to form soil
+g10-geography-rocks-4|2|They store underground water and give us cement
+g10-geography-folding-volcanoes-and-earthquakes-4|2|Train people on what to do and listen to warnings
+g10-geography-folding-volcanoes-and-earthquakes-4|2|Avoid building tall houses. Keep emergency supplies
+g10-geography-folding-volcanoes-and-earthquakes-4|2|Hide under a table. Move away from the area
+g10-geography-agriculture-4|2|Dig a dam to keep water. Plant drought-resistant crops
+g10-geography-agriculture-4|2|Mulching the soil and adding manure
+g10-geography-agriculture-4|2|Drip irrigation and a greenhouse
+g10-geography-mining-energy-and-industry-4|2|Limestone is heavy to carry. Trees are cut and holes are left
+g10-geography-mining-energy-and-industry-4|2|It reduces the cost of moving limestone. Smoke pollutes the air
+g10-geography-mining-energy-and-industry-4|2|So that they do not transport limestone far. It makes noise
+g10-business-studies-money-and-banking-4|2|Keep your password secret. Check the number before sending
+g10-business-studies-money-and-banking-4|2|Never tell anyone your PIN. Do not open links from strangers
+g10-business-studies-money-and-banking-4|2|Lock the phone and report lost phones to the bank
+g10-business-studies-business-goals-and-budgeting-4|2|Reduce expenses. Take a loan
+g10-business-studies-business-goals-and-budgeting-4|2|Cut the number of workers. Attract more customers
+g10-business-studies-business-goals-and-budgeting-4|2|Reduce costs and increase sales
+g10-business-studies-business-goals-and-budgeting-4|2|Buy in bulk and increase prices of goods
+g10-business-studies-business-activities-and-ownership-4|2|The cooperative markets their milk. They get training
+g10-business-studies-business-activities-and-ownership-4|2|They share the profits. Milk is transported for them
+g10-business-studies-business-activities-and-ownership-4|2|Members can borrow loans and buy feeds at a low price
+g10-business-studies-public-finance-and-international-trade-4|2|Paying teachers' salaries and giving medicine
+g10-business-studies-public-finance-and-international-trade-4|2|Building schools. Helping the poor
+g10-business-studies-public-finance-and-international-trade-4|2|Supplying water and electricity. Security
+g10-christian-religious-education-the-holy-bible-4|2|God's Spirit directed the writers. The message is from God
+g10-christian-religious-education-the-holy-bible-4|2|The Holy Spirit helped people to write it, so it has no mistakes
+g10-christian-religious-education-the-exodus-and-the-sinai-covenant-4|2|He fed them with manna and protected them from enemies
+g10-christian-religious-education-the-exodus-and-the-sinai-covenant-4|2|God gave them laws. Their clothes did not wear out
+g10-christian-religious-education-the-exodus-and-the-sinai-covenant-4|2|He gave them water to drink. He healed them with the bronze snake
+g10-christian-religious-education-elijah-and-amos-4|2|Exploiting the poor. Corruption in courts
+g10-christian-religious-education-elijah-and-amos-4|2|Idol worship and greed
+g10-christian-religious-education-elijah-and-amos-4|2|The poor were sold as slaves. Judges took bribes
+g10-christian-religious-education-early-life-of-jesus-and-the-galilean-ministry-4|2|Do good to those who hate you and bless those who curse you
+g10-christian-religious-education-early-life-of-jesus-and-the-galilean-ministry-4|2|Do not judge others. Be merciful
+g10-christian-religious-education-early-life-of-jesus-and-the-galilean-ministry-4|2|Do not take revenge. Love your enemies
+g10-christian-religious-education-early-life-of-jesus-and-the-galilean-ministry-4|2|Pray for your enemies and forgive them
+g10-christian-religious-education-the-holy-spirit-and-spiritual-gifts-4|2|Help them and live in them
+g10-christian-religious-education-the-holy-spirit-and-spiritual-gifts-4|2|Convict the world of sin. Teach them all things
+g10-christian-religious-education-christian-ethics-and-family-life-4|2|Visiting the family and paying school fees
+g10-christian-religious-education-christian-ethics-and-family-life-4|2|Helping them to forgive each other. Offering advice
+g10-islamic-religious-education-compilation-of-the-qur-an-4|2|There were disputes about how to read it. Copies were distributed to the provinces
+g10-islamic-religious-education-compilation-of-the-qur-an-4|2|To stop confusion among Muslims. He sent them to Kufa and Basra
+g10-islamic-religious-education-study-of-hadith-4|2|He should be pious and have good knowledge of Arabic
+g10-islamic-religious-education-study-of-hadith-4|2|He must not be a liar. He must not forget easily
+g10-islamic-religious-education-study-of-hadith-4|2|Trustworthy and able to memorise well
+g10-islamic-religious-education-special-prayers-and-funeral-rites-4|2|A few Muslims can do it for the rest. If no one does it then all are sinful
+g10-islamic-religious-education-zakat-4|2|It helps the needy. It removes greed from the rich
+g10-islamic-religious-education-zakat-4|2|It closes the gap between rich and poor. It reduces crime
+g10-islamic-religious-education-zakat-4|2|It purifies wealth and builds schools for orphans
+g10-islamic-religious-education-zakat-4|2|Poor people get food. People start businesses
+g10-islamic-religious-education-virtues-and-prohibitions-4|2|Not hiding defects. Giving the correct weight
+g10-islamic-religious-education-virtues-and-prohibitions-4|2|Keeping his promises and not overcharging
+g10-islamic-religious-education-virtues-and-prohibitions-4|2|Not reducing the weight and giving the right change
+g10-islamic-religious-education-the-umayyad-dynasty-and-muslim-scholars-4|2|Arabic became the official language. He set up a postal service
+g10-islamic-religious-education-the-umayyad-dynasty-and-muslim-scholars-4|2|He united the empire and introduced a currency
+g4-english-the-lost-goat-4|0|Kendi is unkind because she hated her goats
+g4-science-technology-parts-of-a-plant-4|0|They make the plant weak and dry
+g4-science-technology-parts-of-a-plant-4|0|They attract insects and make seeds
+g5-science-technology-vertebrates-4|0|They have gills and scales
+g5-science-technology-heat-and-light-4|0|Light passes through my body
+g6-science-technology-the-breathing-system-4|0|Sleep in a closed room and smoke
+g6-science-technology-the-breathing-system-4|0|Breathe in dust and never exercise
+g6-science-technology-food-chains-and-conservation-4|0|They increase erosion and destroy animal homes
+g6-science-technology-food-chains-and-conservation-4|0|They make the soil bare
+g8-integrated-science-elements-compounds-and-changes-4|0|Both changes can be reversed
+g4-social-studies-physical-features-of-kenya-4|0|They drown animals and sweep away crops
+g4-social-studies-rights-and-responsibilities-4|0|Support the bully and laugh
+g4-social-studies-rights-and-responsibilities-4|0|Run away and never tell anyone
+g5-social-studies-farming-in-kenya-4|0|Farmers lose money and people lose jobs
+g5-social-studies-national-symbols-and-unity-4|0|Insult other cultures and refuse to share
+g5-social-studies-national-symbols-and-unity-4|0|Encourage tribalism and fight
+g7-social-studies-human-rights-and-the-constitution-4|0|Cane learners and give harsh punishment
+g7-social-studies-human-rights-and-the-constitution-4|0|Break rules and abuse others
+g8-social-studies-earthquakes-and-volcanoes-4|0|Lava burns farms and ash kills animals
+g8-social-studies-earthquakes-and-volcanoes-4|0|Rocks fall and destroy buildings
+g8-social-studies-the-trans-atlantic-slave-trade-4|0|Families became rich and united
+g8-social-studies-the-trans-atlantic-slave-trade-4|0|It increased the population and brought development
+g8-social-studies-trade-and-transport-in-africa-4|0|Markets become small and jobs are lost
+g8-social-studies-trade-and-transport-in-africa-4|0|Goods become expensive and people cannot travel
+g9-social-studies-climate-change-4|0|Burn waste and use more fuel
+g9-social-studies-citizenship-and-global-cooperation-4|0|Insult leaders and destroy offices
+g9-social-studies-citizenship-and-global-cooperation-4|0|Evade tax and disobey the law
+g4-agriculture-soil-and-its-care-4|0|Burn the grass and cut all trees
+g4-agriculture-soil-and-its-care-4|0|Keep too many animals and destroy terraces
+g4-agriculture-animals-and-their-products-4|0|To spread diseases and attract flies
+g5-agriculture-compost-manure-and-pests-4|0|Use pesticides and leave weeds
+g5-agriculture-keeping-poultry-and-rabbits-4|0|Rotten food and a wet hutch
+g6-agriculture-harvesting-and-storage-4|0|Leave it dirty and wet
+g6-agriculture-records-and-marketing-4|0|Sell rotten tomatoes and cheat buyers
+g7-agriculture-and-nutrition-preparing-land-and-planting-4|0|To plant late and lose water
+g8-agriculture-and-nutrition-caring-for-farm-animals-4|0|So that they produce less milk and get stressed
+g9-agriculture-and-nutrition-organic-and-integrated-farming-4|0|It has high costs and low income
+g7-pre-technical-studies-safety-in-the-workplace-4|0|Wearing gloves and following rules
+g8-pre-technical-studies-computer-systems-and-safety-4|0|Tell strangers your address and phone number
+g8-pre-technical-studies-business-and-money-4|0|Lacks confidence and is not patient
+g9-pre-technical-studies-fire-safety-and-first-aid-4|0|Lock the exits, ignore the alarm
+g9-pre-technical-studies-financial-services-and-business-plans-4|0|So that it fails
+g4-christian-religious-education-god-the-creator-4|0|Cut trees and hunt animals
+g4-christian-religious-education-god-the-creator-4|0|Dump waste in the river
+g4-christian-religious-education-parts-of-the-bible-4|0|Never study it and tear pages
+g5-christian-religious-education-faith-and-courage-4|0|God did not save Daniel and we should not believe
+g5-christian-religious-education-baptism-and-miracles-of-jesus-4|0|He was weak. We should give up
+g5-christian-religious-education-helping-people-in-need-4|0|Refuse to share and insult them
+g6-christian-religious-education-the-ten-commandments-4|0|They encourage murder and theft
+g6-christian-religious-education-leisure-alcohol-and-drugs-4|0|The family becomes rich and happy
+g7-christian-religious-education-moses-as-a-leader-4|0|He was a coward and foolish
+g8-christian-religious-education-the-fall-and-its-results-4|0|God praised them and gave them gifts
+g8-christian-religious-education-abraham-and-the-covenant-4|0|He worshipped idols and disobeyed
+g9-christian-religious-education-the-prophet-elijah-4|0|He praised the king. We should join evil people
+g9-christian-religious-education-the-holy-spirit-and-the-early-church-4|0|They fought over money
+g4-islamic-religious-education-reading-and-respecting-the-qur-an-4|0|Sit in a dirty place and shout
+g5-islamic-religious-education-greetings-and-seeking-knowledge-4|0|It causes enmity and breaks friendship
+g6-islamic-religious-education-taqwa-tawakkul-and-tawbah-4|0|Enjoy the sin and do it again
+g7-islamic-religious-education-the-revelation-of-the-qur-an-4|0|It made it difficult to memorise
+g7-islamic-religious-education-tawheed-and-shirk-4|0|He worships many gods and fears magic
+g7-islamic-religious-education-halal-and-haram-earnings-4|0|It is good for health and it is lawful
+g8-islamic-religious-education-the-performance-of-hajj-4|0|A person who is not a Muslim and has no money
+g8-islamic-religious-education-justice-honesty-and-wastefulness-4|0|Copy from a friend and hide the truth
+g9-islamic-religious-education-the-parts-and-collection-of-hadith-4|0|It is not important
+g9-islamic-religious-education-marriage-in-islam-4|0|To break families and cause hatred
+g4-creative-arts-colours-and-montage-4|0|Point scissors at friends and leave waste on the floor
+g4-creative-arts-netball-and-athletics-4|0|To cause sprains and make us weak
+g5-creative-arts-football-skills-and-rules-4|0|Refuses to shake hands and fights
+g6-creative-arts-string-instruments-4|0|Leave it dirty and wet
+g6-creative-arts-balances-and-rolls-4|0|Roll on hard ground without a teacher
+g7-creative-arts-and-sports-handball-skills-and-rules-4|0|It increases stress and causes heart problems
+g8-creative-arts-and-sports-first-aid-and-safety-4|0|Ignore the rules and play on a field with holes
+g8-creative-arts-and-sports-making-pots-4|0|To make it crack and change shape
+g9-creative-arts-and-sports-drama-and-the-stage-4|0|They do not help anyone
+g10-biology-cell-structure-4|0|It has thick walls and few extensions
+g10-biology-nutrition-in-plants-and-animals-4|0|They are few and thick with little blood
+g10-biology-transport-in-animals-4|0|The left ventricle pumps to the lungs with low pressure
+g10-chemistry-periodicity-4|0|Potassium holds its electron more strongly
+g10-history-and-citizenship-peoples-of-kenya-4|0|They stayed far apart and never married or traded
+g10-history-and-citizenship-early-humans-and-african-civilisations-4|0|They had no food and moved all the time
+g10-history-and-citizenship-colonial-rule-in-kenya-and-africa-4|0|To help Africans become free
+g10-history-and-citizenship-african-nationalism-and-the-global-wars-4|0|Britain grew strong and kept all its colonies
+g10-history-and-citizenship-public-participation-and-elections-4|0|Avoid meetings and fight the MCA
+g10-history-and-citizenship-industrial-revolution-and-the-commonwealth-4|0|Africa sold machines to Europe
+g10-geography-statistical-methods-4|0|All farmers reply quickly and honestly
+g10-geography-rocks-4|0|Falling rocks block roads and make soil bad
+g10-geography-folding-volcanoes-and-earthquakes-4|0|Live on steep slopes and ignore warnings
+g10-geography-agriculture-4|0|Stop using manure and irrigation
+g10-geography-mining-energy-and-industry-4|0|Limestone is light. The factory plants trees
+g10-business-studies-money-and-banking-4|0|Give a stranger your PIN and password
+g10-business-studies-business-goals-and-budgeting-4|0|Hire more workers and give free goods
+g10-business-studies-business-activities-and-ownership-4|0|They sell at lower prices and lose milk
+g10-business-studies-public-finance-and-international-trade-4|0|Leaders steal it and poor people pay more
+g10-christian-religious-education-the-holy-bible-4|0|It is a false book written by men
+g10-christian-religious-education-the-exodus-and-the-sinai-covenant-4|0|He gave them no water and let them starve
+g10-christian-religious-education-elijah-and-amos-4|0|Giving to the poor and praying
+g10-christian-religious-education-early-life-of-jesus-and-the-galilean-ministry-4|0|Fight your enemies and do not pray for them
+g10-christian-religious-education-the-holy-spirit-and-spiritual-gifts-4|0|Punish them and make them sin
+g10-christian-religious-education-christian-ethics-and-family-life-4|0|Ignore them and refuse to give food
+g10-islamic-religious-education-compilation-of-the-qur-an-4|0|All people agreed and he burned the approved copies
+g10-islamic-religious-education-study-of-hadith-4|0|A liar who is careless
+g10-islamic-religious-education-zakat-4|0|It increases hunger and destroys unity
+g10-islamic-religious-education-virtues-and-prohibitions-4|0|Use false weights and hide faults
+g10-islamic-religious-education-the-umayyad-dynasty-and-muslim-scholars-4|0|He banned Arabic and removed coins
+g6-science-technology-the-breathing-system-4|2|Keep away from smoke and get enough exercise
+g6-science-technology-the-breathing-system-4|2|Avoid dust and smoke
+g6-science-technology-food-chains-and-conservation-4|0|They bring floods and disease
+g4-social-studies-physical-features-of-kenya-4|0|They cause floods and diseases
+g5-social-studies-farming-in-kenya-4|0|It destroys forests and makes people poor
+g7-social-studies-human-rights-and-the-constitution-4|0|Send learners home without reason
+g8-social-studies-earthquakes-and-volcanoes-4|0|People die and their homes burn
+g8-social-studies-the-trans-atlantic-slave-trade-4|0|Africans got good jobs and better lives
+g8-social-studies-trade-and-transport-in-africa-4|0|Prices rise and there is less income
+g9-social-studies-citizenship-and-global-cooperation-4|0|Insult leaders on the road
+g4-agriculture-soil-and-its-care-4|0|Remove all plants and dig down the slope
+g4-agriculture-animals-and-their-products-4|0|So that the animals become dirty
+g5-agriculture-compost-manure-and-pests-4|0|Do nothing and wait
+g6-agriculture-harvesting-and-storage-4|0|Put new grain on top of the old grain
+g6-agriculture-records-and-marketing-4|0|Sell them cheaply when they are rotten
+g8-agriculture-and-nutrition-caring-for-farm-animals-4|0|So that they fear us
+g9-agriculture-and-nutrition-organic-and-integrated-farming-4|0|It needs more work and more money
+g7-pre-technical-studies-safety-in-the-workplace-4|0|Repairing broken tools and cleaning the floor
+g8-pre-technical-studies-computer-systems-and-safety-4|0|Post your password and meet people you do not know
+g8-pre-technical-studies-business-and-money-4|0|Dishonest and rude
+g9-pre-technical-studies-financial-services-and-business-plans-4|0|It wastes time
+g4-christian-religious-education-parts-of-the-bible-4|0|Write in it and sell it
+g5-christian-religious-education-faith-and-courage-4|0|We should fear lions
+g5-christian-religious-education-helping-people-in-need-4|0|Avoid them and call them names
+g6-christian-religious-education-the-ten-commandments-4|0|They cause people to fight
+g6-christian-religious-education-leisure-alcohol-and-drugs-4|0|Parents love each other more
+g8-christian-religious-education-abraham-and-the-covenant-4|0|He stayed at home and doubted God
+g5-islamic-religious-education-greetings-and-seeking-knowledge-4|0|It wastes time and brings quarrels
+g7-islamic-religious-education-tawheed-and-shirk-4|0|He prays to idols and disobeys Allah
+g9-islamic-religious-education-marriage-in-islam-4|0|To be rich and famous
+g4-creative-arts-netball-and-athletics-4|0|To make the heart stop
+g5-creative-arts-football-skills-and-rules-4|0|Pushes players and shouts at the referee
+g6-creative-arts-string-instruments-4|0|Hit it hard and leave it in the rain
+g8-creative-arts-and-sports-first-aid-and-safety-4|0|Play without shoes and without warming up
+g8-creative-arts-and-sports-making-pots-4|0|So that it becomes wet and weak
+g10-biology-nutrition-in-plants-and-animals-4|0|They are thick to stop food passing
+g10-history-and-citizenship-early-humans-and-african-civilisations-4|0|They hunted more and lived in caves
+g10-history-and-citizenship-african-nationalism-and-the-global-wars-4|0|Africans were happy to be ruled
+g10-geography-rocks-4|0|They make farming hard and break roads
+g10-geography-agriculture-4|0|Cut trees and grow crops that need a lot of water
+g10-business-studies-money-and-banking-4|0|Tell your friend your PIN
+g10-business-studies-business-goals-and-budgeting-4|0|Increase expenses and lose customers
+g10-business-studies-business-activities-and-ownership-4|0|They lose money and get bad prices
+g10-business-studies-public-finance-and-international-trade-4|0|It destroys roads and bridges
+g10-christian-religious-education-early-life-of-jesus-and-the-galilean-ministry-4|0|Pay back evil and hate them
+g10-islamic-religious-education-study-of-hadith-4|0|He forgets easily and tells lies
+g10-islamic-religious-education-zakat-4|0|It makes people lazy
+g10-islamic-religious-education-virtues-and-prohibitions-4|0|Cheat buyers and sell expired goods
+g8-integrated-science-pressure-and-energy-changes-4|0|The big wheels give higher pressure
+g4-social-studies-physical-features-of-kenya-4|0|Washing away houses
+g10-business-studies-business-goals-and-budgeting-4|0|Reducing sales
+g4-agriculture-animals-and-their-products-4|2|So that the place smells good. To stop diseases
+g6-science-technology-the-breathing-system-4|0|We should not do any exercise and not open the windows
+g6-science-technology-the-breathing-system-4|0|Don't eat fruits and don't play sports
+g7-integrated-science-laboratory-safety-and-apparatus-4|0|Do not pour water on it and don't tell the teacher
+g7-pre-technical-studies-safety-in-the-workplace-4|0|No slippery floors and no broken tools
+g8-islamic-religious-education-justice-honesty-and-wastefulness-4|0|Do not tell the truth and don't return things
+g8-islamic-religious-education-justice-honesty-and-wastefulness-4|0|Never return lost items and do not admit mistakes
+g10-geography-mining-energy-and-industry-4|0|Limestone is not heavy. The quarry does not produce dust
+g10-business-studies-money-and-banking-4|0|Do not log out and do not report a lost phone
+g5-social-studies-national-symbols-and-unity-4|0|They should not help or share
+g9-pre-technical-studies-fire-safety-and-first-aid-4|0|Do not shout, do not go out, do not switch off the power
+g5-christian-religious-education-faith-and-courage-4|0|We should not have faith and should not do what is right
+g6-christian-religious-education-the-ten-commandments-4|0|They do not teach respect and they allow killing
+g6-christian-religious-education-the-ten-commandments-4|0|Children do not respect parents and people do not tell the truth
+g8-christian-religious-education-abraham-and-the-covenant-4|0|He never left his home and did not build an altar
+g9-christian-religious-education-the-prophet-elijah-4|0|He did not rebuke Ahab. We should steal land
+g4-islamic-religious-education-reading-and-respecting-the-qur-an-4|0|Do not cover the head and do not read slowly
+g7-islamic-religious-education-the-revelation-of-the-qur-an-4|0|People could not apply it and forgot it
+g7-islamic-religious-education-tawheed-and-shirk-4|0|He does not trust Allah and does not pray
+g4-creative-arts-colours-and-montage-4|0|Do not wash your hands and do not clean up
+g4-creative-arts-netball-and-athletics-4|0|It does not make the body flexible and does not warm the muscles
+g5-creative-arts-football-skills-and-rules-4|0|Does not help others and does not shake hands
+g6-creative-arts-string-instruments-4|0|Do not clean it and do not put it in a case
+g10-geography-statistical-methods-4|0|It does not cost anything and it is not slow
+g10-christian-religious-education-the-exodus-and-the-sinai-covenant-4|0|God did not give them laws and did not protect them
+g10-christian-religious-education-early-life-of-jesus-and-the-galilean-ministry-4|0|Do not love them and do not show mercy
+g10-islamic-religious-education-virtues-and-prohibitions-4|0|Do not weigh goods correctly and do not tell the truth
+g7-social-studies-human-rights-and-the-constitution-4|0|Do not treat learners equally and do not teach them their rights
+g8-pre-technical-studies-computer-systems-and-safety-4|0|Do not tell your parents and do not install antivirus
+g10-biology-transport-in-animals-4|0|The right ventricle pumps blood to the body with high pressure
+g10-business-studies-business-goals-and-budgeting-4|0|Do not cut costs and do not advertise
+g10-geography-folding-volcanoes-and-earthquakes-4|0|People should not practise and should not take cover
+g5-science-technology-heat-and-light-4|1|Light does not travel in straight lines and my body blocks it
+g5-social-studies-national-symbols-and-unity-4|2|By helping one another and sharing food
