@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { WithdrawForm } from "./WithdrawForm";
 import { PAYMENT_VISIBLE_COLUMNS } from "@/lib/payment-columns";
 import { PaymentBreakdown } from "@/components/payments/PaymentBreakdown";
+import { kenyaDate, kenyaDateTime } from "@/lib/kenya-time";
 
 const WITHDRAWAL_TONE = {
   pending: "warning",
@@ -86,7 +87,7 @@ export default async function TeacherWalletPage() {
                 <div>
                   <p className="font-mono text-sm font-semibold">{formatKes(w.amount)}</p>
                   <p className="text-xs text-ink-faint">
-                    {new Date(w.requested_at).toLocaleString("en-KE")} · {w.method} · {w.destination}
+                    {kenyaDateTime(w.requested_at)} · {w.method} · {w.destination}
                   </p>
                 </div>
                 <Badge tone={WITHDRAWAL_TONE[w.status]}>{w.status}</Badge>
@@ -107,7 +108,7 @@ export default async function TeacherWalletPage() {
             {transactions.map((t) => (
               <Card key={t.id} className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs text-ink-faint">{new Date(t.completed_at ?? t.created_at).toLocaleDateString("en-KE")}</p>
+                  <p className="text-xs text-ink-faint">{kenyaDate(t.completed_at ?? t.created_at)}</p>
                   <Badge tone="success">{t.status}</Badge>
                 </div>
                 {t.provider_reference && <p className="break-words font-mono text-xs text-ink-faint">Ref {t.provider_reference}</p>}

@@ -8,6 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { Card, Badge } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PAYMENT_VISIBLE_COLUMNS } from "@/lib/payment-columns";
+import { kenyaDateTime } from "@/lib/kenya-time";
 
 const STATUS_TONE = {
   active: "success",
@@ -80,7 +81,7 @@ export default async function SubscriptionsPage() {
                 <div>
                   <p className="font-mono text-sm font-semibold">{formatKes(t.amount)}</p>
                   <p className="text-xs text-ink-faint">
-                    {new Date(t.created_at).toLocaleString("en-KE")}
+                    {kenyaDateTime(t.created_at)}
                     {t.provider_reference ? ` · ${t.provider_reference}` : ""}
                   </p>
                 </div>
