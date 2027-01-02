@@ -80,6 +80,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|manifest.json|sw.js|icons/|.*\\.(?:svg|png|jpg|jpeg|webp|apk)$).*)",
+    // api/games checks the sign-in itself, and is asked often during a game: once is enough.
+    "/((?!api/games|_next/static|_next/image|favicon.ico|manifest.json|sw.js|icons/|.*\\.(?:svg|png|jpg|jpeg|webp|apk)$).*)",
   ],
 };

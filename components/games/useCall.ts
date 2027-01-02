@@ -30,6 +30,9 @@ interface Connection {
   timer?: ReturnType<typeof setTimeout>;
   slow?: ReturnType<typeof setTimeout>;
   restarts: number;
+  /** The other device ended the call or closed the page. Known at once, even if the server hears of it later. */
+  gone: boolean;
+  lostAt: number;
 }
 
 const deviceProblem = (err: unknown, what: "microphone" | "camera"): string => {
@@ -47,18 +50,19 @@ export function useCall(view: RoomView, ask: (body: object) => Promise<Answer>, 
   const [muted, setMuted] = useState(false);
   const [camera, setCamera] = useState(false);
   const [own, setOwn] = useState<MediaStream | null>(null);
-  const [links, setLinks] = useState<Record<string, { link: Link; stream: MediaStream }>>({});
+  const [links, setLinks] = useState<Record<string, { link: Link; stream: MediaStream; gone: boolean }>>({});
   const peers = useRef(new Map<string, Connection>());
   const tracks = useRef<{ audio: MediaStreamTrack | null; video: MediaStreamTrack | null }>({ audio: null, video: null });
   const alive = useRef(true);
   const members = view.call.members;
 
-  const publish = useCallback(() => setLinks(Object.fromEntries([...peers.current].map(([id, c]) => [id, { link: c.link, stream: c.stream }]))), []);
+  const publish = useCallback(() => setLinks(Object.fromEntries([...peers.current].map(([id, c]) => [id, { link: c.link, stream: c.stream, gone: c.gone }]))), []);
   const drop = useCallback((id: string) => {
     const c = peers.current.get(id);
     if (!c) return;
     clearTimeout(c.timer);
     clearTimeout(c.slow);
+    c.gone = true; // so that closing our own side isn't taken for theirs
     c.pc.onconnectionstatechange = c.pc.onicecandidate = c.pc.ontrack = null;
     c.pc.close();
     peers.current.delete(id);
@@ -89,7 +93,7 @@ export function useCall(view: RoomView, ask: (body: object) => Promise<Answer>, 
   const connect = useCallback((id: string): Connection => {
     const pc = new RTCPeerConnection(HELPERS);
     // One of the two makes the offer: the one whose number comes first. So both never offer at once.
-    const c: Connection = { pc, stream: new MediaStream(), link: "connecting", offers: wire.place()! < id, queue: Promise.resolve(), waiting: [], found: [], restarts: 0 };
+    const c: Connection = { pc, stream: new MediaStream(), link: "connecting", offers: wire.place()! < id, queue: Promise.resolve(), waiting: [], found: [], restarts: 0, gone: false, lostAt: 0 };
     peers.current.set(id, c);
     const late = () => {
       clearTimeout(c.slow);
@@ -111,8 +115,19 @@ export function useCall(view: RoomView, ask: (body: object) => Promise<Answer>, 
       if (!c.stream.getTracks().includes(track)) c.stream.addTrack(track);
       publish();
     };
+    // Nothing is ever sent on this line. It closes the moment the other device hangs up or closes the page; a lost
+    // connection doesn't close it until much later, and that is shown as "Reconnecting".
+    const line = pc.createDataChannel("here", { negotiated: true, id: 0 });
+    line.onclose = () => {
+      if (c.gone || (c.lostAt && Date.now() - c.lostAt > 3000)) return;
+      c.gone = true;
+      clearTimeout(c.slow);
+      publish();
+    };
     pc.onconnectionstatechange = () => {
       const state = pc.connectionState;
+      if (state === "connected") c.lostAt = 0;
+      else if (!c.lostAt) c.lostAt = Date.now();
       if (state === "connected") {
         c.link = "connected";
         c.restarts = 0;
@@ -125,7 +140,7 @@ export function useCall(view: RoomView, ask: (body: object) => Promise<Answer>, 
           c.restarts++;
           c.link = "reconnecting";
           late();
-          if (c.offers) void offer(id, c, true).catch(() => {});
+          if (c.offers && !c.gone) void offer(id, c, true).catch(() => {});
         } else c.link = "failed";
       }
       publish();
@@ -314,7 +329,7 @@ export function useCall(view: RoomView, ask: (body: object) => Promise<Answer>, 
     };
   }, [roomId, wire]);
 
-  const others: Peer[] = members.filter((m: CallMember) => m.session !== me).map((m) => ({
+  const others: Peer[] = members.filter((m: CallMember) => m.session !== me && !links[m.session]?.gone).map((m) => ({
     session: m.session, id: m.id, muted: m.muted, camera: m.camera, link: links[m.session]?.link ?? "connecting", stream: links[m.session]?.stream ?? EMPTY,
   }));
   return { inCall: me !== null, busy, note, muted, camera, own, others, join, leave, mute, switchCamera, retry };

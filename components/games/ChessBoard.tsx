@@ -65,7 +65,7 @@ export function ChessBoard({ position, view, side, last, onMove }: { position: P
 
   return (
     <div className="relative mx-auto w-full max-w-[min(100%,34rem,calc(100dvh-13rem))] min-w-[min(100%,17rem)] select-none">
-      <div className="grid aspect-square w-full grid-cols-8 overflow-hidden rounded-xl border-2 border-[#3f6b86]" role="group" aria-label="Chess board">
+      <div className="grid aspect-square w-full grid-cols-8 grid-rows-8 overflow-hidden rounded-xl border-2 border-[#3f6b86]" role="group" aria-label="Chess board">
         {order.map((i, n) => {
           const piece = position.board[i];
           const dark = ((i >> 3) + (i & 7)) % 2 === 1;

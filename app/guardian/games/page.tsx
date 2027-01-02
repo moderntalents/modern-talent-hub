@@ -13,7 +13,7 @@ const ANSWERS: Record<string, [string, string]> = {
   video: ["Saved: voice and video calls", "Your child may use voice and video calls while playing with other students."],
   audio: ["Saved: voice calls only", "Your child may use voice calls while playing with other students. Their camera stays off."],
   declined: ["Saved: no calls", "Your child can play Chess and Ludo, but can't join calls. Nothing else about their account has changed."],
-  used: ["Already answered", "This request has already been answered. Thank you."],
+  used: ["There is a newer answer", "You answered a newer email about this. Please use the link in that one."],
   expired: ["This link has expired", "Ask the young person to open Games in Modern Talent Hub and send the email again. Only the newest email works."],
   invalid: ["This link isn't valid", "Please use the newest email we sent you."],
   error: ["Something went wrong", `We couldn't record your answer. Please try the link in the email again, or write to ${CONTACT_EMAIL}.`],
@@ -21,7 +21,7 @@ const ANSWERS: Record<string, [string, string]> = {
 
 export default async function GuardianGamesPage({ searchParams }: { searchParams: Promise<{ token?: string | string[]; r?: string | string[] }> }) {
   const { token, r } = await searchParams;
-  const asked: { state: string; child?: string } =
+  const asked: { state: string; child?: string; answer?: string | null } =
     typeof r === "string" && Object.hasOwn(ANSWERS, r) ? { state: r }
       : typeof token === "string" && token && token.length <= 200 ? await call(createAdminClient(), "game_consent_view", { p_token_hash: hashToken(token) })
         : { state: "invalid" };
@@ -30,7 +30,7 @@ export default async function GuardianGamesPage({ searchParams }: { searchParams
     return (
       <LegalPage title={title}>
         <P>{body}</P>
-        {["video", "audio", "declined"].includes(asked.state) && <P>To change your answer later, your child can send you a new email from the Games page, or you can write to {CONTACT_EMAIL}.</P>}
+        {["video", "audio", "declined"].includes(asked.state) && <P>You can change your answer at any time: open the link in the email again. Please keep that email. You can also write to {CONTACT_EMAIL}.</P>}
       </LegalPage>
     );
   }
@@ -40,6 +40,7 @@ export default async function GuardianGamesPage({ searchParams }: { searchParams
       <P>
         <strong>{asked.child}</strong> plays Chess or Ludo with other students on Modern Talent Hub, and would like to talk to them in calls while playing. Because they are under 18, we need your permission first.
       </P>
+      {asked.answer && <P><strong>Your answer now: {{ video: "voice and video calls", audio: "voice calls only", declined: "no calls" }[asked.answer]}.</strong> You can change it below.</P>}
       <H2>Good to know</H2>
       <UL>
         <li>Everything in Games is free. There is nothing to buy.</li>

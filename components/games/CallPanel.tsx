@@ -37,6 +37,10 @@ export function CallPanel({ view, ask, wire }: { view: RoomView; ask: (body: obj
   const call = useCall(view, ask, wire);
   const [asking, setAsking] = useState(false); // the short explanation before a device is ever asked for
   const { right, members } = view.call;
+  const join = async (camera: boolean) => {
+    await call.join(camera);
+    setAsking(false);
+  };
   const nameOf = (id: string) => view.players.find((p) => p.id === id)?.name ?? "Player";
   const others = view.players.filter((p) => !p.left && p.seat !== view.me);
 
@@ -60,8 +64,8 @@ export function CallPanel({ view, ask, wire }: { view: RoomView; ask: (body: obj
               <li>The call goes straight to the other player&apos;s device, so that device can see your internet (IP) address.</li>
             </ul>
             <div className="flex flex-wrap gap-2">
-              <Button compact loading={call.busy} onClick={() => call.join(false)}>🎙️ {waiting ? "Join" : "Start"} audio call</Button>
-              {right === "video" && <Button compact loading={call.busy} onClick={() => call.join(true)}>🎥 {waiting ? "Join" : "Start"} video call</Button>}
+              <Button compact loading={call.busy} onClick={() => join(false)}>🎙️ {waiting ? "Join" : "Start"} audio call</Button>
+              {right === "video" && <Button compact loading={call.busy} onClick={() => join(true)}>🎥 {waiting ? "Join" : "Start"} video call</Button>}
               <Button compact variant="outline" onClick={() => setAsking(false)}>Not now</Button>
             </div>
             {right === "audio" && <p className="text-xs text-ink-faint">Your parent or guardian allowed voice calls only.</p>}

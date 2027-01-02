@@ -305,7 +305,7 @@ begin
   perform public.game_check(p_user);
   perform public.game_tidy();
   perform 1 from public.profiles p where p.id = p_user for update; -- one at a time, so the limit holds
-  if (select count(*) from public.game_rooms r where r.host_id = p_user and r.status <> 'closed'
+  if (select count(*) from public.game_rooms r where r.host_id = p_user and r.status in ('waiting', 'playing')
       and exists (select 1 from public.game_players g where g.room_id = r.id and g.profile_id = p_user and g.left_at is null)) >= 5 then
     raise exception 'games:You have five open rooms already. Leave one first.';
   end if;
@@ -576,7 +576,8 @@ begin
     'rooms', (select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'game', r.game, 'status', r.status,
         'with', (select coalesce(jsonb_agg(public.game_first_name(o.profile_id) order by o.seat), '[]'::jsonb) from public.game_players o
           where o.room_id = r.id and o.left_at is null and o.profile_id <> p_user)) order by r.active_at desc), '[]'::jsonb)
-      from public.game_rooms r join public.game_players p on p.room_id = r.id and p.profile_id = p_user and p.left_at is null where r.status <> 'closed'),
+      from public.game_rooms r join public.game_players p on p.room_id = r.id and p.profile_id = p_user and p.left_at is null
+      where r.status in ('waiting', 'playing') or (r.status = 'finished' and r.active_at > now() - interval '30 minutes')),
     'challenges', (select coalesce(jsonb_agg(jsonb_build_object('id', i.id, 'game', r.game, 'from', public.game_first_name(i.created_by)) order by i.created_at desc), '[]'::jsonb)
       from public.game_invites i join public.game_rooms r on r.id = i.room_id
       where i.to_profile = p_user and i.answered is null and i.expires_at > now() and r.status = 'waiting' and public.game_may_meet(p_user, i.created_by)),
@@ -689,9 +690,12 @@ declare v public.game_call_consents;
 begin
   select c.* into v from public.game_call_consents c where c.token_hash = p_token_hash;
   if v.id is null then return jsonb_build_object('state', 'invalid'); end if;
-  if v.decision is not null then return jsonb_build_object('state', 'used'); end if;
-  if v.expires_at <= now() then return jsonb_build_object('state', 'expired'); end if;
-  return jsonb_build_object('state', 'open', 'child', (select p.full_name from public.profiles p where p.id = v.profile_id));
+  -- The link of the newest answer keeps working, so that a parent can change their mind, or take a yes back, at any time.
+  if v.decision is not null and exists (select 1 from public.game_call_consents n where n.profile_id = v.profile_id and n.decided_at > v.decided_at) then
+    return jsonb_build_object('state', 'used');
+  end if;
+  if v.decision is null and v.expires_at <= now() then return jsonb_build_object('state', 'expired'); end if;
+  return jsonb_build_object('state', 'open', 'answer', v.decision, 'child', (select p.full_name from public.profiles p where p.id = v.profile_id));
 end $$;
 
 create function game_consent_decide(p_token_hash text, p_decision text) returns text
@@ -699,13 +703,16 @@ language plpgsql security definer set search_path = '' as $$
 declare
   v public.game_call_consents;
   v_state text := public.game_consent_view(p_token_hash)->>'state';
+  v_room uuid;
 begin
   if v_state <> 'open' then return v_state; end if;
   update public.game_call_consents c set decision = p_decision, decided_at = now()
-    where c.token_hash = p_token_hash and c.decision is null and c.expires_at > now() returning * into v;
+    where c.token_hash = p_token_hash returning * into v;
   if v.id is null then return 'used'; end if;
   -- A smaller permission than before takes effect at once.
-  if p_decision <> 'video' then delete from public.game_call_members m where m.profile_id = v.profile_id; end if;
+  if p_decision <> 'video' then
+    for v_room in delete from public.game_call_members m where m.profile_id = v.profile_id returning m.room_id loop perform public.game_ping(v_room); end loop;
+  end if;
   return p_decision;
 end $$;
 
@@ -835,11 +842,12 @@ end $$;
 
 create function game_admin_settings(p_actor uuid, p_games boolean, p_calls boolean, p_minors_calls boolean) returns void
 language plpgsql security definer set search_path = '' as $$
+declare v_room uuid;
 begin
   perform public.game_admin_check(p_actor);
   update public.game_settings s set games_on = p_games, calls_on = p_calls, minors_calls_on = p_minors_calls, updated_at = now() where s.only_row;
-  if not p_games or not p_calls then delete from public.game_call_members m where true;
-  elsif not p_minors_calls then delete from public.game_call_members m where public.game_is_minor(m.profile_id); end if;
+  for v_room in delete from public.game_call_members m where not p_games or not p_calls or (not p_minors_calls and public.game_is_minor(m.profile_id)) returning m.room_id
+  loop perform public.game_ping(v_room); end loop;
   insert into public.game_events (actor_id, action) values (p_actor,
     format('settings: games %s, calls %s, calls for under-18s %s', case when p_games then 'on' else 'off' end, case when p_calls then 'on' else 'off' end, case when p_minors_calls then 'on' else 'off' end));
 end $$;

@@ -29,7 +29,7 @@ export const askGuardianAboutCalls = (admin: Admin, user: string): Promise<Resul
       const { child } = await call<{ child: string }>(admin, "game_consent_view", { p_token_hash: hash });
       const link = `${getSiteUrl()}/guardian/games?token=${token}`;
       const ask = "plays Chess or Ludo with other students on Modern Talent Hub and would like to talk to them in voice or video calls while playing. Because they are under 18, we need your permission first.";
-      const rest = `The link works for 7 days. If you do nothing, they can still play, but without calls. Questions? Write to ${CONTACT_EMAIL}.`;
+      const rest = `Please answer within 7 days, and keep this email: the same link lets you change your answer later. If you do nothing, they can still play, but without calls. Questions? Write to ${CONTACT_EMAIL}.`;
       await sendMail({
         to: email,
         subject: "Your permission is needed on Modern Talent Hub",

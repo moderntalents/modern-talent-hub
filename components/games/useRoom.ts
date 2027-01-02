@@ -34,6 +34,7 @@ export function useRoom(room: string, first: RoomView) {
   const onSignals = useRef<(s: Signal[]) => void>(() => {});
   const order = useRef({ sent: 0, shown: 0 });
   const latest = useRef(first);
+  const changedAt = useRef(0); // when something last happened in the room
   const path = `/api/games/${room}`;
 
   /** Shows an answer, unless a newer one is on the screen already. */
@@ -45,6 +46,7 @@ export function useRoom(room: string, first: RoomView) {
     }
     if (n < order.current.shown || next.version < latest.current.version) return;
     order.current.shown = n;
+    if (next.version !== latest.current.version || !changedAt.current) changedAt.current = Date.now();
     latest.current = next;
     setOffset(next.now - Date.now());
     setView(next);
@@ -109,16 +111,22 @@ export function useRoom(room: string, first: RoomView) {
   }, [room, refresh]);
 
   // Asking by itself: seldom when notices arrive, often when they don't, and at the moment someone's time runs out.
+  // Every question costs the website a little of its free allowance, so a room where nothing happens asks less and less.
   const over = stopped !== null || view.status === "closed";
   useEffect(() => {
     if (over) return;
     let timer: ReturnType<typeof setTimeout>;
+    const pause = () => {
+      const quiet = Date.now() - changedAt.current;
+      if (live && online) return view.status !== "playing" && quiet > 300_000 && !session.current ? 60_000 : 15_000;
+      return quiet > 300_000 && view.status !== "playing" ? 15_000 : quiet > 60_000 ? 5000 : 2500;
+    };
     const again = () => {
       const due = view.status === "playing" && view.state && offset !== null ? nextDeadline(view.state as unknown as MatchState) - (Date.now() + offset) + 300 : Infinity;
       timer = setTimeout(async () => {
         await refresh();
         again();
-      }, Math.max(400, Math.min(live && online ? 12_000 : 2500, due)));
+      }, Math.max(400, Math.min(pause(), due)));
     };
     again();
     const back = () => document.visibilityState === "visible" && void refresh();

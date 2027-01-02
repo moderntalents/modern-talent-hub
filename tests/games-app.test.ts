@@ -143,6 +143,14 @@ describe("rooms and invitations", () => {
     assert.equal((await view(S7, room)).status, "closed");
     no(await inRoom(S7, room, { type: "start" }), /closed/);
   });
+  test("five open rooms are the most, and finished games don't count", async () => {
+    for (let i = 0; i < 5; i++) { const room = await playing([S1, S5]); await chess(room, [S1, S5], MATE); }
+    for (let i = 0; i < 5; i++) await create(S1);
+    no(await games(S1, { type: "create", game: "ludo", players: 2 }), /five open rooms/);
+    assert.equal(((await gamesHome(admin, S1)) as HomeView).rooms.length, 10);
+    await db.exec("update game_rooms set active_at = now() - interval '1 hour' where status = 'finished'");
+    assert.equal(((await gamesHome(admin, S1)) as HomeView).rooms.length, 5, "old finished games leave the list");
+  });
   test("bad requests are refused in plain words", async () => {
     no(await games(S1, { type: "create", game: "poker" }), /Choose a game/);
     no(await games(S1, { type: "create", game: "ludo", players: 5 }), /2, 3 or 4/);
@@ -397,7 +405,11 @@ describe("calls", () => {
     fine(await inRoom(S3, room, { type: "call_join", session: B, camera: true }));
     const [, hash] = await consent(S2, "declined"); // a parent may change their mind
     assert.deepEqual([await right(S2), (await view(S3, room)).call.members.map((m) => m.session)], ["declined", [B]]);
-    assert.equal(await call(admin, "game_consent_decide", { p_token_hash: hash, p_decision: "video" }), "used");
+    assert.equal(await call(admin, "game_consent_decide", { p_token_hash: hash, p_decision: "audio" }), "audio", "the same link lets a parent change their mind");
+    const [, newer] = await consent(S2, "audio");
+    assert.equal(await call(admin, "game_consent_decide", { p_token_hash: hash, p_decision: "video" }), "used", "but not once there is a newer answer");
+    assert.equal(await call(admin, "game_consent_decide", { p_token_hash: newer, p_decision: "declined" }), "declined", "and a yes can be taken back");
+    assert.equal(((await gamesHome(admin, S2)) as HomeView).call_right, "declined");
     assert.equal(await call(admin, "game_consent_decide", { p_token_hash: "guess", p_decision: "video" }), "invalid");
     await assert.rejects(call(admin, "game_consent_start", { p_user: S1, p_token_hash: "adult" }), /No permission is needed/);
   });
