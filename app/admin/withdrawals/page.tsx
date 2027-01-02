@@ -3,6 +3,7 @@ import { formatKes } from "@/lib/constants";
 import { Card, Badge } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { WithdrawalActions } from "./WithdrawalActions";
+import { kenyaDateTime } from "@/lib/kenya-time";
 
 const TONE = {
   pending: "warning",
@@ -42,7 +43,7 @@ export default async function AdminWithdrawalsPage() {
                   </p>
                   <p className="font-mono text-sm">{formatKes(w.amount)}</p>
                   <p className="text-xs text-ink-faint">
-                    {w.method} · {w.destination} · {new Date(w.requested_at).toLocaleString("en-KE")}
+                    {w.method} · {w.destination} · {kenyaDateTime(w.requested_at)}
                   </p>
                   {w.provider_reference && <p className="text-xs text-ink-faint">Ref: {w.provider_reference}</p>}
                 </div>

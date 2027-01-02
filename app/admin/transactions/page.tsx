@@ -3,6 +3,7 @@ import { Card, Badge } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PAYMENT_VISIBLE_COLUMNS } from "@/lib/payment-columns";
 import { PaymentBreakdown } from "@/components/payments/PaymentBreakdown";
+import { kenyaDateTime } from "@/lib/kenya-time";
 
 export default async function AdminTransactionsPage() {
   const supabase = await createClient();
@@ -30,7 +31,7 @@ export default async function AdminTransactionsPage() {
                       {student?.full_name} → {teacher?.full_name}
                     </p>
                     <p className="break-words text-xs text-ink-faint">
-                      {new Date(t.created_at).toLocaleString("en-KE")}
+                      {kenyaDateTime(t.created_at)}
                       {t.provider_reference ? ` · Ref ${t.provider_reference}` : " · No reference yet"}
                     </p>
                   </div>

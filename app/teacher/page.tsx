@@ -12,6 +12,7 @@ import { ShareProfile } from "@/components/share/ShareProfile";
 import { getCoachTotals } from "@/lib/reactions/service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isCoachApproved } from "@/lib/coach-approval";
+import { kenyaDate } from "@/lib/kenya-time";
 
 export default async function TeacherHome() {
   const session = await getSessionProfile();
@@ -144,7 +145,7 @@ export default async function TeacherHome() {
           <div className="flex flex-col gap-2">
             {recentTx.map((t) => (
               <Card key={t.id} className="flex items-center justify-between">
-                <p className="text-sm">{new Date(t.created_at).toLocaleDateString("en-KE")}</p>
+                <p className="text-sm">{kenyaDate(t.created_at)}</p>
                 <p className="font-mono text-sm font-semibold">
                   {t.status === "completed" ? `+${formatKes(t.teacher_share)}` : t.status}
                 </p>
