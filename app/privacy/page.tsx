@@ -63,6 +63,11 @@ export default function PrivacyPolicyPage() {
           name only, and an adult’s first name and initial. The organiser sees your name and whether you are under 18.
           When you buy a printed book, its seller also sees the name, phone number and place you give for it.
         </li>
+        <li>
+          The Chess and Ludo games you play with other students: the moves, results, who you played with, players you
+          block, any report you send us and, if you are under 18, your parent or guardian’s answer about calls. Other
+          players see your first name only.
+        </li>
       </UL>
       <P><strong>Teachers and coaches</strong></P>
       <UL>
@@ -71,6 +76,18 @@ export default function PrivacyPolicyPage() {
         <li>The messages you exchange with students, including homework you send and the PDF files students hand in.</li>
         <li>Payout details you enter to withdraw earnings (an M-Pesa number or bank account details) and your wallet and payout records.</li>
         <li>Live classes you host, and the list of students who joined.</li>
+      </UL>
+      <P><strong>Calls in games</strong></P>
+      <UL>
+        <li>
+          Players in the same private game room may choose to talk, with or without their camera. Under-18s need their
+          parent or guardian’s yes first. We don’t listen to, record or keep these calls.
+        </li>
+        <li>
+          Calls go straight from one player’s device to the other’s, so those devices can see each other’s internet (IP)
+          address. To set up a call, the device also contacts a public connection helper run by Cloudflare or Google,
+          which sees that address too, but never the call itself.
+        </li>
       </UL>
       <P><strong>Live classes (video and audio)</strong></P>
       <UL>

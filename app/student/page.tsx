@@ -60,6 +60,15 @@ export default async function StudentHome({
             </div>
           </Card>
         </Link>
+        <Link href="/student/games" className="col-span-2 md:col-span-3">
+          <Card className="flex items-center gap-3">
+            <span aria-hidden="true" className="text-2xl">🎮</span>
+            <div className="min-w-0">
+              <p className="font-semibold">Games</p>
+              <p className="text-xs text-ink-faint">Chess and Ludo with friends, always free</p>
+            </div>
+          </Card>
+        </Link>
         <Link href="/student/progress" className="col-span-2 md:col-span-3">
           <Card className="flex items-center gap-3">
             <span className="text-2xl">📈</span>

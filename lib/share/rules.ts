@@ -8,14 +8,16 @@ export const coachPath = (id: string) => `/coach/${id}`;
 export const activityPath = (id: string) => `/activity/${id}`;
 export const lessonPath = (id: string) => `/lesson/${id}`;
 export const hubPath = (id: string) => `/hub/${id}`;
+/** A private invitation to a game room: the "id" is the link's secret (lib/games/service.ts). */
+export const gamePath = (token: string) => `/game/${token}`;
 
 /**
- * Where to go back to after login: ONLY a shared coach, activity, lesson or hub page, or null. Anything else (another
+ * Where to go back to after login: ONLY a shared coach, activity, lesson or hub page, a game invitation, or null. Anything else (another
  * site, another part of the app, extra text) is refused, so a crafted login link can't send anyone elsewhere.
  */
 export function sharedPath(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
-  const match = /^\/(coach|activity|lesson|hub)\/([0-9a-f-]{36})$/i.exec(raw);
+  const match = /^\/(coach|activity|lesson|hub|game)\/([0-9a-f-]{36})$/i.exec(raw);
   return match && isUuid(match[2]) ? `/${match[1].toLowerCase()}/${match[2].toLowerCase()}` : null;
 }
 

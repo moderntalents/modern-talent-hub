@@ -11,6 +11,8 @@ export interface NavItem {
   label: string;
   /** Used where there is room for it: the sidebar on tablets and computers. */
   fullLabel?: string;
+  /** Only in the sidebar: on a phone the bottom bar has no room for it, and Home links to it. */
+  sidebarOnly?: boolean;
   icon: string;
 }
 
@@ -114,7 +116,7 @@ export function AppShell({
 
         {/* Mobile bottom tabs */}
         <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t border-line bg-surface pb-[var(--inset-bottom)] md:hidden print:hidden">
-          {navItems.map((item) => {
+          {navItems.filter((item) => !item.sidebarOnly).map((item) => {
             const active = pathname === item.href;
             return (
               <Link

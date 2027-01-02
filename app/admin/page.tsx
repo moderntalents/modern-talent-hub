@@ -79,6 +79,15 @@ export default async function AdminHome() {
           </div>
         </Card>
       </Link>
+      <Link href="/admin/games">
+        <Card className="flex items-center gap-3 hover:border-brand-cyan-deep">
+          <span aria-hidden="true" className="text-2xl">🎮</span>
+          <div className="min-w-0">
+            <p className="font-semibold">Games</p>
+            <p className="text-xs text-ink-faint">Answer reports, and switch games and calls on or off</p>
+          </div>
+        </Card>
+      </Link>
       <Link href="/admin/revision">
         <Card className="flex items-center gap-3 hover:border-brand-cyan-deep">
           <span aria-hidden="true" className="text-2xl">🧠</span>
