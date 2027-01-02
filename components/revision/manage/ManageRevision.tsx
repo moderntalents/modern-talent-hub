@@ -11,9 +11,10 @@ import * as s from "@/lib/revision/service";
 import { lookAtMarking } from "@/lib/revision/marking-update";
 import { starterQuestions } from "@/lib/revision/starter";
 import { DECISIONS } from "@/lib/revision/starter/decisions";
+import { mayPrint } from "@/lib/revision/paper";
 import { one, revisionContext, whenReady } from "@/lib/revision/pages";
 import { ORIGIN_SHORT, STATUSES, assessmentLabel, durationText, markText, percentOf, type Origin } from "@/lib/revision/rules";
-import { GradeTabs, NotReady, Pager, PercentBar, ProgressView, RevisionHeader, dayText } from "../shared";
+import { GradeTabs, NotReady, Pager, PercentBar, ProgressView, RevisionHeader, dayText, pill } from "../shared";
 import { RichText } from "../RichText";
 import { AnswerReview } from "../AnswerReview";
 import { AiWriter, EditorAccess, StarterButton } from "./AdminTools";
@@ -23,6 +24,8 @@ import { BringInButton, UpdateMarkingButton } from "./BringIn";
 import { ChangeMarks } from "./ChangeMarks";
 import { MarkingCard } from "./MarkingCard";
 import { NewPaperForm } from "./NewPaperForm";
+import { PrintedPaper } from "./PrintedPaper";
+import { PrintPaperButton } from "./PrintPaperButton";
 import { PaperBadge, PaperEditor, PublishButton } from "./PaperEditor";
 import { QuestionEditor } from "./QuestionEditor";
 import { ReviewList } from "./ReviewList";
@@ -55,6 +58,7 @@ export async function ManageRevision({ base, path, search }: { base: string; pat
   if (sub) {
     if (screen === "students") return <StudentTest {...ctx} id={id} attemptId={sub} />;
     if (screen === "papers" && sub === "students" && ctx.home.manage) return <Assign {...ctx} id={id} />;
+    if (screen === "papers" && (sub === "print" || sub === "guide") && ctx.home.manage) return <PrintScreen {...ctx} id={id} guide={sub === "guide"} />;
     notFound();
   }
   if (!screen) return <Home {...ctx} />;
@@ -237,7 +241,7 @@ async function Papers({ base, userId, admin }: Ctx) {
           <li key={p.id}>
             <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0"><p className="font-semibold">{p.title}</p><p className="text-xs text-ink-faint">{assessmentLabel(p.kind)} · {gradeLabel(p.grade_code)} · {p.subject} · {p.questions} questions · taken {p.taken} time{p.taken === 1 ? "" : "s"}{p.assigned > 0 ? ` · set for ${p.assigned}` : ""}</p></div>
-              <div className="flex flex-wrap items-center gap-2">{p.can_assign && <LinkButton compact variant="outline" href={`${base}/papers/${p.id}/students`} ariaLabel={`Choose students for ${p.title}`}>Set for students</LinkButton>}{p.can_edit ? <><LinkButton compact variant="outline" href={`${base}/papers/${p.id}`} ariaLabel={`Edit ${p.title}`}>Edit</LinkButton><PublishButton id={p.id} published={p.status === "published"} badge /></> : <PaperBadge published={p.status === "published"} />}</div>
+              <div className="flex flex-wrap items-center gap-2">{p.can_assign && p.questions > 0 && <LinkButton compact variant="outline" href={`${base}/papers/${p.id}/print`} ariaLabel={`Download ${p.title} as a PDF`}>PDF</LinkButton>}{p.can_assign && <LinkButton compact variant="outline" href={`${base}/papers/${p.id}/students`} ariaLabel={`Choose students for ${p.title}`}>Set for students</LinkButton>}{p.can_edit ? <><LinkButton compact variant="outline" href={`${base}/papers/${p.id}`} ariaLabel={`Edit ${p.title}`}>Edit</LinkButton><PublishButton id={p.id} published={p.status === "published"} badge /></> : <PaperBadge published={p.status === "published"} />}</div>
             </Card>
           </li>
         ))}
@@ -260,6 +264,28 @@ async function PaperScreen({ base, userId, admin, home, sp, id }: Ctx & { id: st
     <div className="flex min-w-0 flex-col gap-4">
       <RevisionHeader back={{ href: `${base}/papers`, label: "Papers & mock exams" }} title={paper ? paper.title : "New paper"} text={`${gradeLabel(grade)} · ${subject?.name ?? "Subject"}`} />
       {match ? <PaperEditor paper={paper} subjectId={subjectId} grade={grade} bank={bank} base={base} admin={home.admin} /> : <EmptyState title={`That subject isn't taught in ${gradeLabel(grade)}`} description="Go back and choose a subject for the same level of school." />}
+    </div>
+  );
+}
+
+/** The paper as it is printed, and its marking guide. Another teacher's paper can be printed once it is published. */
+async function PrintScreen({ base, userId, admin, home, id, guide }: Ctx & { id: string; guide: boolean }) {
+  const paper = isUuid(id) ? await s.getAssessment(admin, userId, id) : null;
+  if (!paper || !mayPrint(home.admin, userId, paper)) notFound();
+  const [subjects, bank] = await Promise.all([getSubjects(), s.listQuestions(admin, userId, { status: "approved", grade: paper.grade_code, subjectId: paper.subject_id }, 500, 0)]);
+  const found = await Promise.all(paper.question_ids.map((q) => bank.items.find((x) => x.id === q) ?? s.getQuestion(admin, userId, q)));
+  const questions = found.filter((q) => q !== null);
+  const url = `${base}/papers/${id}`;
+  return (
+    <div className="mx-auto flex w-full min-w-0 max-w-3xl flex-col gap-4">
+      <div className="flex flex-col gap-4 print:hidden">
+        <RevisionHeader back={{ href: `${base}/papers`, label: "Papers & mock exams" }} title="Download as PDF" text="The exam paper has no answers on it. The marking guide is for teachers only." />
+        <nav aria-label="What to download" className="flex flex-wrap gap-2">
+          {[["print", "Exam paper"], ["guide", "Marking guide"]].map(([to, label]) => <Link key={to} href={`${url}/${to}`} aria-current={guide === (to === "guide") ? "page" : undefined} className={pill(guide === (to === "guide"))}>{label}</Link>)}
+        </nav>
+        {questions.length > 0 && <PrintPaperButton fileName={`${paper.title} - ${guide ? "marking guide" : "exam paper"}`} />}
+      </div>
+      {questions.length > 0 ? <PrintedPaper paper={paper} subject={subjects.find((x) => x.id === paper.subject_id)?.name ?? ""} questions={questions} guide={guide} /> : <EmptyState title="No questions in this paper" description="Add approved questions to it first." />}
     </div>
   );
 }

@@ -53,6 +53,7 @@ export function PaperEditor({ paper, subjectId, grade, bank, base, admin }: { pa
       <div className="flex flex-wrap gap-3">
         <Button type="submit" loading={pending} disabled={ids.length === 0}>Save paper</Button>
         {paper && <LinkButton variant="outline" href={`${base}/papers/${paper.id}/students`}>Set for students</LinkButton>}
+        {paper && <LinkButton variant="outline" href={`${base}/papers/${paper.id}/print`}>Download PDF</LinkButton>}
         {paper && <PublishButton id={paper.id} published={paper.status === "published"} />}
       </div>
     </form>

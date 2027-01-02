@@ -245,7 +245,7 @@ export async function saveTopic(admin: Admin, actor: string, t: TopicInput): Pro
 }
 
 export interface AssessmentRow { id: string; title: string; kind: string; status: "draft" | "published"; grade_code: string; subject: string; duration_minutes: number | null; can_edit: boolean; can_assign: boolean; assigned: number; questions: number; taken: number }
-export interface AssessmentFull { id: string; title: string; kind: string; status: string; subject_id: string; grade_code: string; duration_minutes: number | null; instructions: string | null; permission_note: string | null; question_ids: string[] }
+export interface AssessmentFull { id: string; title: string; kind: string; status: string; subject_id: string; grade_code: string; duration_minutes: number | null; instructions: string | null; permission_note: string | null; created_by: string | null; question_ids: string[] }
 export interface AssessmentInput { id: string | null; title: string; kind: string; subjectId: string; grade: string; minutes: number | null; instructions: string; permission: string; questionIds: string[] }
 export const listAssessments = (admin: Admin, actor: string) => call<AssessmentRow[]>(admin, "revision_manage_assessments", { p_actor: actor });
 export const getAssessment = (admin: Admin, actor: string, id: string) => call<AssessmentFull | null>(admin, "revision_assessment", { p_actor: actor, p_id: id });

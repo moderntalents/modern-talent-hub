@@ -29,7 +29,7 @@ const PARTS: Record<Drawing, { name: string; from: [number, number]; to: [number
   ],
   circuit: [
     { name: "Cell", from: [130, 150], to: [130, 178] },
-    { name: "Switch", from: [40, 95], to: [40, 60] },
+    { name: "Switch", from: [46, 95], to: [64, 95] },
     { name: "Bulb", from: [130, 30], to: [130, 12] },
     { name: "Wire", from: [220, 95], to: [238, 95] },
   ],
@@ -92,7 +92,7 @@ function Artwork({ name }: { name: Drawing }) {
   }
 }
 
-const SIZE: Record<Drawing, [number, number]> = { plant: [270, 205], circuit: [290, 190], lever: [285, 145], cell: [300, 185] };
+const SIZE: Record<Drawing, [number, number]> = { plant: [270, 205], circuit: [290, 197], lever: [285, 157], cell: [300, 185] };
 
 
 function draw(f: FigureData) {
